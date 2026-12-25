@@ -29,7 +29,7 @@ function xy(lat, lon) {
   const o = f(38.7, -96.6), p = f(lat, lon);
   return [487.5 + 1300 * (p[0] - o[0]), 305 - 1300 * (p[1] - o[1])];
 }
-const clock = d => d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+const clock = d => d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }).replace(/\s/g, "\u00a0");   // keeps "PM" with its time
 function when(d) {
   const same = d.toDateString() === new Date(nowMs()).toDateString();
   return (same ? "" : d.toLocaleDateString([], { weekday: "short" }) + " ") + clock(d);

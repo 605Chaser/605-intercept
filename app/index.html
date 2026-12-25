@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" sizes="180x180" href="gold-icon-180.png">
 <link rel="icon" href="gold-icon-192.png">
-<link rel="stylesheet" href="app.css?v=24">
+<link rel="stylesheet" href="app.css?v=25">
 </head>
 <body data-mode="tornado">
 <div class="bar">
@@ -30,7 +30,7 @@
   <section id="presult" class="card" hidden></section>
   <div id="here" class="alert" hidden></div>
   <div class="row"><div class="seg" id="days"></div>
-    <label class="range"><span>Within</span> <select id="range" aria-label="Within"><option value="300">300 mi</option><option value="600">600 mi</option><option value="1000">1,000 mi</option><option value="9999">Any distance</option></select></label></div>
+    <label class="range"><span>Within</span> <select id="range" aria-label="Within"><option value="300">300 mi</option><option value="600">600 mi</option><option value="1000">1,000 mi</option><option value="9999">No limit</option></select></label></div>
   <figure class="map"><svg id="map" viewBox="0 0 975 610" role="img" aria-label="Map of ranked targets"></svg></figure>
   <div class="loc"><span id="loctext">Finding your location</span><button id="locbtn" type="button">Change</button></div>
   <form id="locform" hidden><input id="town" list="towns" placeholder="Town, ST" autocomplete="off" aria-label="Starting town"><datalist id="towns"></datalist><button>Set</button><button type="button" id="gps">Use GPS</button></form>
@@ -63,12 +63,12 @@
     <p>Model data: NOAA HRRR, RRFS ensemble and National Blend of Models. Outlooks: Storm Prediction Center. Warnings: National Weather Service. Towns: GeoNames. Highways: Natural Earth.</p>
   </section>
 </main>
-<script src="app.js?v=24"></script>
-<script src="chase.js?v=24"></script>
-<script src="ahead.js?v=24"></script>
-<script src="roads.js?v=24"></script>
-<script src="practice.js?v=24"></script>
-<script src="alerts.js?v=24"></script>
+<script src="app.js?v=25"></script>
+<script src="chase.js?v=25"></script>
+<script src="ahead.js?v=25"></script>
+<script src="roads.js?v=25"></script>
+<script src="practice.js?v=25"></script>
+<script src="alerts.js?v=25"></script>
 <script>start();</script>
 </body>
 </html>

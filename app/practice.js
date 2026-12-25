@@ -34,7 +34,7 @@ async function startPractice() {
     await loadTowns();
     const keep = { data: state.data, me: state.me, mode: state.mode, day: state.day };
     Object.assign(practice, { on: true, file, i: 0, winter, mystery, picks: [], tops: [], keep, result: false });
-    state.mode = winter ? "winter" : state.mode === "winter" ? "tornado" : state.mode;
+    state.mode = winter ? "winter" : "tornado";               // the same start every day, so it gives nothing away
     if ($("pfrom").value === "area") state.me = nearby(file, winter ? "winter" : "tornado") || state.me;
     msg.textContent = "";
     document.body.classList.add("practice");
@@ -79,7 +79,7 @@ function pickBtn(i) {
 function setPick(i) {
   const p = i == null ? null : state.plans[i], at = Date.parse(stopNow().at);
   practice.picks = practice.picks.filter(x => x.i !== practice.i);
-  practice.picks.push(p ? { i: practice.i, mode: state.mode, t: p.t, at, hours: p.hours || 0, from: state.me, score: p.t.score } : { i: practice.i, t: null, at });
+  practice.picks.push(p ? { i: practice.i, mode: state.mode, t: p.t, at, hours: p.hours || 0, from: state.me, score: p.t.score, said: doNow(p, pastWarnings(p.t.lat, p.t.lon)).word } : { i: practice.i, t: null, at });
   render();
 }
 // You start driving when you pick, so by the next stop you are part of the way there.
@@ -89,6 +89,14 @@ function drive(to) {
   const f = Math.min(1, (to - at) / 36e5 / Math.max(l.left ?? l.hours, 0.01)), s = l.t.staging, a = state.me;
   l.left = (l.left ?? l.hours) * (1 - f);
   state.me = f >= 1 ? { lat: s.lat, lon: s.lon, name: s.name } : { lat: a.lat + f * (s.lat - a.lat), lon: a.lon + f * (s.lon - a.lon), name: `the road to ${s.name}` };
+}
+// How an earlier pick looks in the newest update.
+function holding(l) {
+  const c = stopNow().day.modes[l.mode].map(t => ({ t, d: miles(l.t.lat, l.t.lon, t.lat, t.lon) })).filter(x => x.d <= 60).sort((a, b) => a.d - b.d)[0];
+  if (!c) return "The app no longer has a target near it.";
+  const n = c.t.score - l.score;
+  const moved = c.d >= 25 ? `The target shifted ${Math.round(c.d)} mi ${heading(l.t.lat, l.t.lon, c.t.lat, c.t.lon)}. ` : "";
+  return `${moved}${n >= 5 ? "Stronger" : n <= -5 ? "Weaker" : "About as strong"}: score ${l.score} then, ${c.t.score} now.`;
 }
 function nextStop() {
   if (!practice.picks.length) setPick(null);
@@ -111,7 +119,7 @@ function paintPractice(near) {
   practice.tops[practice.i] = practice.tops[practice.i] || {};
   practice.tops[practice.i][state.mode] = near[0] ? { t: near[0].t, hours: near[0].hours } : null;
   $("pnow").innerHTML = !l ? "<b>No pick yet.</b> Pick a target, or stay home." : !l.t ? "<b>You are staying home.</b> You can still pick a target."
-    : `<b>Your pick:</b> ${NAMES[l.mode]} near ${esc(l.t.near)}.${l.i < practice.i ? " Keep it, or pick a different one." : ""}`;
+    : `<b>Your pick:</b> ${NAMES[l.mode]} near ${esc(l.t.near)}.${l.i < practice.i ? ` ${holding(l)}` : ""}`;
   $("phome").hidden = !!l && !l.t; $("phome").textContent = l && l.t ? "Go home" : "Stay home";
   $("pnext").textContent = last ? "See what happened" : `Go to ${hourOf(practice.file.stops[practice.i + 1])}`;
 }
@@ -159,16 +167,18 @@ function showResult() {
     const top = (practice.tops[i] || {})[mode], mine = practice.picks.find(x => x.i === i);
     let app = "No target in your range";
     if (top) { practice.from = Date.parse(s.at); app = `Near ${esc(top.t.near)}, ${top.t.score}. <b class="${judge(mode, top.t, 0).hit ? "yes" : "no"}">${judge(mode, top.t, 0).hit ? "Hit" : "Miss"}</b>`; }
-    const you = mine ? mine.t ? `${mine.mode !== mode ? `${NAMES[mine.mode]} ` : ""}near ${esc(mine.t.near)}` : "Home" : i ? "Same as before" : "No pick";
+    const you = mine ? mine.t ? `${mine.mode !== mode ? `${NAMES[mine.mode]} ` : ""}near ${esc(mine.t.near)}. The app said: ${mine.said}` : "Home" : i ? "Same as before" : "No pick";
     return `<dt>${hourOf(s)}</dt><dd>App: ${app}<br><span class="sub">You: ${you}</span></dd>`;
   }).join("");
   const n = practice.winter ? null : T[mode].length;
   const total = practice.winter ? `The most snow measured anywhere was ${Math.max(0, ...T.snow.map(r => r[2]))} in.`
     : `The country had ${plural(T.tornado.length, "tornado report")}, ${T.hail.length.toLocaleString()} for hail and ${T.wind.length.toLocaleString()} for wind.`;
+  // Point out when a different kind of storm was the story of the day.
+  const big = !practice.winter && mode !== "tornado" && T.tornado.length >= 20 ? " <b>This was a big tornado day.</b> Try it again and look at the Tornado tab." : "";
   const home = !v && `You stayed home. ${practice.winter ? "" : n ? `Dots show the ${NAMES[mode]} reports.` : `There were no ${NAMES[mode]} reports to miss.`}`;
   $("presult").innerHTML = `<h2 class="${v ? v.ok ? "yes" : "no" : ""}">${v ? v.head : "Home"}</h2><p>${v ? v.text : home}</p>${resultMap()}
   <p class="sub">Dots: ${practice.winter ? "6 inches of snow or more" : `${NAMES[mode]} reports, all day`}.${v ? ` White circle: ${practice.winter ? 30 : 50} miles around your pick. Gold: where you started.` : ""}</p>
-  <p class="sub">${esc(date)}. ${total}</p><dl>${rows}</dl>
+  <p class="sub">${esc(date)}. ${total}${big}</p><dl>${rows}</dl>
   <p class="sub">A hit is ${practice.winter ? "6 inches within 30 miles" : "a report within 50 miles, no more than an hour outside the target's times"}, the same as the track record. Reports can be missing or a little off, and this can't tell what you would have seen.</p>
   <button type="button" class="btn" id="pagain">Try another day</button><button type="button" class="btn" id="pexit2">Back to live</button>`;
   $("presult").hidden = false; document.body.classList.add("presult");
