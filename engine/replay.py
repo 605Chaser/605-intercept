@@ -16,8 +16,6 @@ import targets as tg
 VARIANTS = {
     "base": dict(spc=False, blend=False),
     "spc": dict(spc=True, blend=False),
-    "blend": dict(spc=False, blend=True),
-    "both": dict(spc=True, blend=True),
 }
 KINDS = {
     "tornado": ("TORNADO",),
@@ -61,10 +59,7 @@ def main(day, outdir):
     H = lambda n: dt.timedelta(hours=n)
     run = dt.datetime.strptime(day, "%Y-%m-%d").replace(hour=12, tzinfo=tg.UTC)
     g = tg.scores(run, 1, 24)
-    older = []
-    for back in (6, 12):                     # what you would also have had that morning
-        o = tg.scores(run - H(back), 1 + back, 24 + back, severe_only=True)
-        older.append((o["valid"], o["S"]))
+    older = []                               # run blending did not help, so older runs are skipped
     odds = {}
     for m, k in tg.SPC_KIND.items():
         layer = tg.spc_layer(1, k, f"{run:%Y%m%d}_1300")
@@ -87,6 +82,10 @@ def main(day, outdir):
                                                      g["lat"].shape)])) if m in odds else None,
             **check(t, obs[m])) for t in modes[m][:5]] for m in tg.MODES}
     os.makedirs(outdir, exist_ok=True)
+    np.savez_compressed(f"{outdir}/{day}.npz", lat=g["lat"].astype("float32"), lon=g["lon"].astype("float32"),
+                        **{f"S_{m}": np.round(g["S"][m]).astype("uint8") for m in tg.MODES},
+                        **{f"P_{m}": p.astype("uint8") for m, p in odds.items()},
+                        **{f"R_{m}": o for m, o in obs.items()})
     with open(f"{outdir}/{day}.json", "w") as fp:
         json.dump(summary, fp, separators=(",", ":"))
     print(json.dumps(summary, indent=1))
