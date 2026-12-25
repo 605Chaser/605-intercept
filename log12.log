@@ -1,0 +1,8 @@
+2025-06-28 14 1300 watches 0 warnings 2 snow False {'tornado': [('Benson, MN', 48), ('Nowthen, MN', 33)], 'hail': [('Madison, MN', 60), ('Albany, MN', 51)], 'wind': [('Madison, MN', 60), ('Madison, SD', 58)]}
+2025-06-28 20 1630 watches 1 warnings 9 snow False {'tornado': [('Benson, MN', 48), ('Monticello, MN', 34)], 'hail': [('Appleton, MN', 63), ('Volga, SD', 48)], 'wind': [('Benson, MN', 64), ('Howard, SD', 60)]}
+2025-06-28 23 2000 watches 2 warnings 22 snow False {'tornado': [('Benson, MN', 52), ('Foley, MN', 34)], 'hail': [('Morris, MN', 64), ('Pipestone, MN', 50)], 'wind': [('Morris, MN', 61), ('Madison, SD', 54)]}
+2025-06-28 truth {'tornado': 19, 'hail': 52, 'wind': 309}
+2026-12-16 14 1300 watches 0 warnings 0 snow True {'winter': [('Milan, NH', 90), ('Greenville, ME', 82)]}
+2026-12-16 20 1630 watches 0 warnings 0 snow True {'winter': [('Milan, NH', 93), ('Greenville, ME', 90)]}
+2026-12-16 23 2000 watches 0 warnings 0 snow True {'winter': [('Greenville, ME', 84), ('Patten, ME', 75)]}
+2026-12-16 truth {'snow': 423}

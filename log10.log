@@ -1,0 +1,8 @@
+2024-07-29 14 1300 watches 0 warnings 1 snow False {'tornado': [('Bloomington, IN', 54), ('Shadeland, IN', 32)], 'hail': [('Burke, SD', 51), ('Mobridge, SD', 50)], 'wind': [('Ainsworth, NE', 50), ('Timber Lake, SD', 50)]}
+2024-07-29 20 1630 watches 0 warnings 7 snow False {'tornado': [('Nokomis, IL', 35), ('Paris, IL', 33)], 'hail': [('Selby, SD', 57), ('Gregory, SD', 55)], 'wind': [('Burke, SD', 55), ('Mobridge, SD', 48)]}
+2024-07-29 23 2000 watches 1 warnings 17 snow False {'tornado': [('Paris, IL', 38), ('Nokomis, IL', 35)], 'hail': [('Winner, SD', 60), ('Gettysburg, SD', 58)], 'wind': [('Platte, SD', 61), ('Mobridge, SD', 51)]}
+2024-07-29 truth {'tornado': 7, 'hail': 56, 'wind': 296}
+2026-12-04 14 1300 watches 0 warnings 3 snow True {'winter': [('Spring Creek, NV', 79), ('Jackpot, NV', 76)]}
+2026-12-04 20 1630 watches 0 warnings 2 snow True {'winter': [('Battle Mountain, NV', 77), ('Wells, NV', 76)]}
+2026-12-04 23 2000 watches 0 warnings 1 snow True {'winter': [('Silverton, CO', 74), ('Carlin, NV', 74)]}
+2026-12-04 truth {'snow': 997}

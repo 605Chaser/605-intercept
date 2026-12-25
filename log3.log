@@ -1,0 +1,8 @@
+2024-04-26 14 1300 watches 2 warnings 6 snow False {'tornado': [('Lenox, IA', 54), ('Cleora, OK', 37)], 'hail': [('Bedford, IA', 61), ('Elkhorn, NE', 58)], 'wind': [('Mabank, TX', 45), ('Jay, OK', 42)]}
+2024-04-26 20 1630 watches 3 warnings 10 snow False {'tornado': [('Oakland, IA', 59), ('Maryville, MO', 56)], 'hail': [('Savannah, MO', 76), ('Malvern, IA', 71)], 'wind': [('Emory, TX', 44), ('Lawrence, KS', 41)]}
+2024-04-26 23 2000 watches 4 warnings 20 snow False {'tornado': [('Garden City, MO', 70), ('Corning, IA', 69)], 'hail': [('La Cygne, KS', 72), ('Bedford, IA', 69)], 'wind': [('Winnsboro, TX', 51), ('Greenfield, IA', 46)]}
+2024-04-26 truth {'tornado': 149, 'hail': 79, 'wind': 46}
+2024-03-24 14 1300 watches 0 warnings 0 snow False {'tornado': [('Alva, OK', 51), ('Apache, OK', 30)], 'hail': [('Alva, OK', 57), ('Apache, OK', 33)], 'wind': [('Kinsley, KS', 57), ('Alva, OK', 51)]}
+2024-03-24 20 1630 watches 1 warnings 0 snow False {'tornado': [('Watonga, OK', 42), ('Alva, OK', 33)], 'hail': [('Arnett, OK', 56), ('Pratt, KS', 44)], 'wind': [('Clinton, OK', 52), ('Lawton, OK', 45)]}
+2024-03-24 23 2000 watches 1 warnings 6 snow False {'tornado': [('Alva, OK', 39), ('Burkburnett, TX', 31)], 'hail': [('Buffalo, OK', 69), ('Vernon, TX', 49)], 'wind': [('Ranger, TX', 54), ('Anadarko, OK', 50)]}
+2024-03-24 truth {'tornado': 10, 'hail': 22, 'wind': 8}

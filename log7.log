@@ -1,0 +1,8 @@
+2023-06-15 14 1300 watches 2 warnings 2 snow False {'tornado': [('Krum, TX', 50), ('Apache, OK', 50)], 'hail': [('Cordell, OK', 95), ('Shattuck, OK', 81)], 'wind': [('Rush Springs, OK', 89), ('Taloga, OK', 77)]}
+2023-06-15 20 1630 watches 5 warnings 25 snow False {'tornado': [('Bowie, TX', 62), ('Snyder, OK', 48)], 'hail': [('Apache, OK', 99), ('Lone Grove, OK', 95)], 'wind': [('Bray, OK', 98), ('Taloga, OK', 71)]}
+2023-06-15 23 2000 watches 5 warnings 32 snow False {'tornado': [('Nocona, TX', 64), ('Wheeler, TX', 49)], 'hail': [('Ringling, OK', 97), ('Cordell, OK', 95)], 'wind': [('Dickson, OK', 96), ('Woodward, OK', 78)]}
+2023-06-15 truth {'tornado': 28, 'hail': 203, 'wind': 416}
+2026-11-12 14 1300 watches 0 warnings 0 snow True {'winter': [('Stamford, NY', 30), ('West Ishpeming, MI', 23)]}
+2026-11-12 20 1630 watches 1 warnings 6 snow True {'winter': [('Stamford, NY', 38), ('West Ishpeming, MI', 24)]}
+2026-11-12 23 2000 watches 1 warnings 7 snow True {'winter': [('Stamford, NY', 36), ('West Ishpeming, MI', 24)]}
+2026-11-12 truth {'snow': 156}

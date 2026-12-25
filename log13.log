@@ -1,0 +1,8 @@
+2025-07-28 14 1300 watches 1 warnings 2 snow False {'tornado': [('De Smet, SD', 46), ('Slayton, MN', 38)], 'hail': [('Miller, SD', 55), ('Fort Pierre, SD', 52)], 'wind': [('Platte, SD', 68), ('Morris, MN', 63)]}
+2025-07-28 20 1630 watches 1 warnings 5 snow False {'tornado': [('Volga, SD', 49), ('Plankinton, SD', 36)], 'hail': [('Fort Thompson, SD', 61), ('De Smet, SD', 54)], 'wind': [('Woonsocket, SD', 81), ('Fort Thompson, SD', 59)]}
+2025-07-28 23 2000 watches 2 warnings 23 snow False {'tornado': [('De Smet, SD', 52), ('Fulda, MN', 31)], 'hail': [('De Smet, SD', 59), ('Wagner, SD', 49)], 'wind': [('Madison, SD', 91), ('Sibley, IA', 65)]}
+2025-07-28 truth {'tornado': 8, 'hail': 47, 'wind': 312}
+2026-12-19 14 1300 watches 0 warnings 0 snow True {'winter': [('Cody, WY', 74), ('White Salmon, WA', 72)]}
+2026-12-19 20 1630 watches 0 warnings 0 snow True {'winter': [('Cody, WY', 70), ('Hamilton, MT', 63)]}
+2026-12-19 23 2000 watches 0 warnings 0 snow True {'winter': [('Cody, WY', 71), ('White Salmon, WA', 61)]}
+2026-12-19 truth {'snow': 995}

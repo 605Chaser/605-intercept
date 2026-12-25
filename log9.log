@@ -1,0 +1,8 @@
+2024-06-20 14 1300 watches 0 warnings 3 snow False {'tornado': [('Valentine, NE', 26), ('Chadron, NE', 20)], 'hail': [('Alliance, NE', 53), ('Valentine, NE', 49)], 'wind': [('Bridgeport, NE', 52), ('Martin, SD', 43)]}
+2024-06-20 20 1630 watches 2 warnings 18 snow False {'tornado': [('Torrington, WY', 35), ('Pine Ridge, SD', 23)], 'hail': [('Torrington, WY', 59), ('Pine Ridge, SD', 55)], 'wind': [('Gordon, NE', 61), ('Alliance, NE', 56)]}
+2024-06-20 23 2000 watches 3 warnings 17 snow False {'tornado': [('Pine Ridge, SD', 21), ('Douglas, WY', 12)], 'hail': [('Gordon, NE', 50), ('Valentine, NE', 36)], 'wind': [('Pine Ridge, SD', 59), ('Bassett, NE', 43)]}
+2024-06-20 truth {'tornado': 4, 'hail': 41, 'wind': 180}
+2026-11-27 14 1300 watches 0 warnings 0 snow True {'winter': [('Pinedale, WY', 79), ('Red Lodge, MT', 63)]}
+2026-11-27 20 1630 watches 0 warnings 0 snow True {'winter': [('Jackson, WY', 79), ('Afton, WY', 68)]}
+2026-11-27 23 2000 watches 0 warnings 0 snow True {'winter': [('Jackson, WY', 79), ('Afton, WY', 68)]}
+2026-11-27 truth {'snow': 799}

@@ -1,0 +1,8 @@
+2022-05-12 14 1300 watches 0 warnings 0 snow False {'tornado': [('Milbank, SD', 63), ('Ellendale, ND', 47)], 'hail': [('Webster, SD', 78), ('Elbow Lake, MN', 65)], 'wind': [('Morris, MN', 76), ('Brookings, SD', 70)]}
+2022-05-12 20 1630 watches 3 warnings 11 snow False {'tornado': [('Sisseton, SD', 70), ('Redfield, SD', 57)], 'hail': [('Redfield, SD', 76), ('Battle Creek, NE', 73)], 'wind': [('Volga, SD', 96), ('Alexandria, MN', 76)]}
+2022-05-12 23 2000 watches 6 warnings 25 snow False {'tornado': [('Benson, MN', 60), ('Leola, SD', 42)], 'hail': [('Leola, SD', 75), ('Casselton, ND', 64)], 'wind': [('Benson, MN', 95), ('Clark, SD', 73)]}
+2022-05-12 truth {'tornado': 34, 'hail': 107, 'wind': 453}
+2025-05-24 14 1300 watches 2 warnings 12 snow False {'tornado': [('Crescent, OK', 52), ('Hominy, OK', 32)], 'hail': [('Perkins, OK', 60), ('Mena, AR', 52)], 'wind': [('Luther, OK', 59), ('Rosedale, MS', 53)]}
+2025-05-24 20 1630 watches 3 warnings 11 snow False {'tornado': [('Thomas, OK', 67), ('Slaughterville, OK', 54)], 'hail': [('Yale, OK', 69), ('Watonga, OK', 65)], 'wind': [('Delhi, LA', 57), ('Mustang, OK', 49)]}
+2025-05-24 23 2000 watches 2 warnings 9 snow False {'tornado': [('Thomas, OK', 70), ('Chandler, OK', 51)], 'hail': [('Kellyville, OK', 72), ('Watonga, OK', 70)], 'wind': [('Weatherford, OK', 60), ('Maysville, OK', 51)]}
+2025-05-24 truth {'tornado': 0, 'hail': 50, 'wind': 98}

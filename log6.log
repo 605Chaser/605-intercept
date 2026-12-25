@@ -1,0 +1,8 @@
+2023-04-04 14 1300 watches 0 warnings 1 snow False {'tornado': [('Tipton, IA', 71), ('Reinbeck, IA', 65)], 'hail': [('Muscatine, IA', 71), ('Toledo, IA', 68)], 'wind': [('Independence, IA', 59), ('West Burlington, IA', 56)]}
+2023-04-04 20 1630 watches 2 warnings 4 snow False {'tornado': [('Tipton, IA', 86), ('Newton, IA', 59)], 'hail': [('Tipton, IA', 83), ('Newton, IA', 63)], 'wind': [('Walcott, IA', 59), ('West Des Moines, IA', 58)]}
+2023-04-04 23 2000 watches 1 warnings 8 snow False {'tornado': [('Monroe, IA', 75), ('Harrison, AR', 63)], 'hail': [('Toledo, IA', 67), ('West Burlington, IA', 65)], 'wind': [('Mount Ayr, IA', 66), ('Aledo, IL', 48)]}
+2023-04-04 truth {'tornado': 30, 'hail': 385, 'wind': 98}
+2024-05-15 14 1300 watches 1 warnings 1 snow False {'tornado': [('Poinciana, FL', 29), ('Cherokee, OK', 28)], 'hail': [('Cherokee, OK', 50), ('Woodward, OK', 42)], 'wind': [('Taloga, OK', 65), ('Enid, OK', 49)]}
+2024-05-15 20 1630 watches 2 warnings 5 snow False {'tornado': [('Blackwell, OK', 30), ('Pembroke, NC', 14)], 'hail': [('Cherokee, OK', 60), ('Hutchinson, KS', 43)], 'wind': [('Mooreland, OK', 71), ('Blackwell, OK', 67)]}
+2024-05-15 23 2000 watches 3 warnings 8 snow False {'tornado': [('Tonkawa, OK', 27), ('Crooked Lake Park, FL', 14)], 'hail': [('Medford, OK', 60), ('Taloga, OK', 42)], 'wind': [('Blackwell, OK', 69), ('Canadian, TX', 52)]}
+2024-05-15 truth {'tornado': 1, 'hail': 75, 'wind': 55}

@@ -1,0 +1,8 @@
+2022-05-29 14 1300 watches 1 warnings 0 snow False {'tornado': [('Beresford, SD', 48), ('Olivia, MN', 33)], 'hail': [('Creighton, NE', 79), ('Hawarden, IA', 66)], 'wind': [('Plainview, NE', 67), ('Volga, SD', 64)]}
+2022-05-29 20 1630 watches 0 warnings 1 snow False {'tornado': [('Tea, SD', 73), ('Plainview, NE', 60)], 'hail': [('Tyndall, SD', 84), ('Madison, SD', 64)], 'wind': [('Pipestone, MN', 85), ('Yankton, SD', 79)]}
+2022-05-29 23 2000 watches 2 warnings 6 snow False {'tornado': [('Flandreau, SD', 53), ('Burwell, NE', 48)], 'hail': [('Crooks, SD', 67), ('Burwell, NE', 64)], 'wind': [('Cottonwood, MN', 74), ('Burwell, NE', 63)]}
+2022-05-29 truth {'tornado': 7, 'hail': 67, 'wind': 127}
+2022-05-15 14 1300 watches 2 warnings 2 snow False {'tornado': [('Stilwell, OK', 31), ('Bartlesville, OK', 25)], 'hail': [('Jay, OK', 78), ('Jasper, AR', 66)], 'wind': [('Marionville, MO', 70), ('Oologah, OK', 68)]}
+2022-05-15 20 1630 watches 5 warnings 19 snow False {'tornado': [('Vian, OK', 54), ('Holdenville, OK', 29)], 'hail': [('Stilwell, OK', 81), ('Danville, AR', 64)], 'wind': [('Hot Springs Village, AR', 68), ('Panama, OK', 61)]}
+2022-05-15 23 2000 watches 6 warnings 16 snow False {'tornado': [('Quinton, OK', 55), ('Mena, AR', 37)], 'hail': [('Quinton, OK', 84), ('Dierks, AR', 71)], 'wind': [('Idabel, OK', 71), ('Eufaula, OK', 62)]}
+2022-05-15 truth {'tornado': 2, 'hail': 151, 'wind': 221}

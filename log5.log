@@ -1,0 +1,8 @@
+2024-05-21 14 1300 watches 1 warnings 8 snow False {'tornado': [('Knoxville, IA', 71), ('Jewell, IA', 65)], 'hail': [('Indianola, IA', 91), ('Manning, IA', 85)], 'wind': [('Monticello, IA', 95), ('West Burlington, IA', 66)]}
+2024-05-21 20 1630 watches 3 warnings 11 snow False {'tornado': [('Marshalltown, IA', 84), ('Manchester, IA', 75)], 'hail': [('Polk City, IA', 97), ('Centerville, IA', 93)], 'wind': [('Manchester, IA', 98), ('West Des Moines, IA', 74)]}
+2024-05-21 23 2000 watches 4 warnings 24 snow False {'tornado': [('Sigourney, IA', 71), ('Independence, IA', 67)], 'hail': [('Canton, MO', 75), ('Wellman, IA', 74)], 'wind': [('Geneseo, IL', 90), ('Mount Pleasant, IA', 71)]}
+2024-05-21 truth {'tornado': 50, 'hail': 149, 'wind': 475}
+2022-04-23 14 1300 watches 0 warnings 0 snow False {'tornado': [('Pelican Rapids, MN', 45), ('Stillwater, OK', 37)], 'hail': [('Wahpeton, ND', 61), ('Park Rapids, MN', 50)], 'wind': [('Maryville, MO', 61), ('Fort Dodge, IA', 50)]}
+2022-04-23 20 1630 watches 1 warnings 4 snow False {'tornado': [('Yates Center, KS', 44), ('Luther, OK', 44)], 'hail': [('Glyndon, MN', 60), ('McCord, OK', 42)], 'wind': [('Lenox, IA', 64), ('Yates Center, KS', 48)]}
+2022-04-23 23 2000 watches 4 warnings 11 snow False {'tornado': [('Stillwater, OK', 54), ('Sedan, KS', 38)], 'hail': [('Perry, OK', 54), ('Mahnomen, MN', 51)], 'wind': [('Maryville, MO', 56), ('Prairie City, IA', 54)]}
+2022-04-23 truth {'tornado': 5, 'hail': 23, 'wind': 66}

@@ -1,0 +1,8 @@
+2022-07-05 14 1300 watches 1 warnings 4 snow False {'tornado': [], 'hail': [('Pierre, SD', 61), ('Box Elder, SD', 59)], 'wind': [('Freeman, SD', 82), ('Orange City, IA', 75)]}
+2022-07-05 20 1630 watches 2 warnings 20 snow False {'tornado': [('Crooks, SD', 33), ('Lakefield, MN', 25)], 'hail': [('Freeman, SD', 57), ('Burke, SD', 51)], 'wind': [('Laurens, IA', 82), ('Parkston, SD', 79)]}
+2022-07-05 23 2000 watches 4 warnings 31 snow False {'tornado': [('Britt, IA', 30), ('Sumner, IA', 18)], 'hail': [('Jordan, MT', 53), ('North Spearfish, SD', 45)], 'wind': [('Blue Earth, MN', 79), ('Lake View, IA', 68)]}
+2022-07-05 truth {'tornado': 10, 'hail': 38, 'wind': 398}
+2022-10-23 14 1300 watches 0 warnings 0 snow False {'tornado': [('Pelican Rapids, MN', 34), ('Cottonwood, MN', 29)], 'hail': [('Mahnomen, MN', 28), ('Eden Valley, MN', 25)], 'wind': [('Cottonwood, MN', 53), ('Rock Rapids, IA', 50)]}
+2022-10-23 20 1630 watches 0 warnings 0 snow False {'tornado': [('Clear Lake, SD', 32), ('Adrian, MN', 30)], 'hail': [('New York Mills, MN', 38), ('Benson, MN', 35)], 'wind': [('Hartington, NE', 55), ('Garretson, SD', 39)]}
+2022-10-23 23 2000 watches 0 warnings 2 snow False {'tornado': [('Garretson, SD', 31), ('Granite Falls, MN', 24)], 'hail': [('Frazee, MN', 38), ('Clara City, MN', 33)], 'wind': [('Beatrice, NE', 55), ('Canton, SD', 54)]}
+2022-10-23 truth {'tornado': 0, 'hail': 7, 'wind': 21}

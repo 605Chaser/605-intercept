@@ -1,0 +1,8 @@
+2024-05-06 14 1300 watches 0 warnings 0 snow False {'tornado': [('Kingfisher, OK', 93), ('Blackwell, OK', 91)], 'hail': [('Cherokee, OK', 98), ('Thomas, OK', 91)], 'wind': [('Eureka, KS', 71), ('Waukomis, OK', 69)]}
+2024-05-06 20 1630 watches 3 warnings 13 snow False {'tornado': [('Waukomis, OK', 98), ('Kingman, KS', 80)], 'hail': [('Waukomis, OK', 99), ('Kingman, KS', 95)], 'wind': [('Marion, KS', 77), ('Chandler, OK', 71)]}
+2024-05-06 23 2000 watches 4 warnings 19 snow False {'tornado': [('Crescent, OK', 93), ('Wellington, KS', 79)], 'hail': [('Kingfisher, OK', 98), ('Haven, KS', 89)], 'wind': [('Medford, OK', 74), ('Chandler, OK', 66)]}
+2024-05-06 truth {'tornado': 47, 'hail': 112, 'wind': 413}
+2023-06-24 14 1300 watches 0 warnings 0 snow False {'tornado': [('Humboldt, IA', 47), ('Wellman, IA', 45)], 'hail': [('Ogden, IA', 57), ('Sigourney, IA', 53)], 'wind': [('Polk City, IA', 48), ('Britt, IA', 36)]}
+2023-06-24 20 1630 watches 1 warnings 3 snow False {'tornado': [('Prairie City, IA', 49), ('Eagle Grove, IA', 38)], 'hail': [('Prairie City, IA', 64), ('Eagle Grove, IA', 54)], 'wind': [('Wapello, IA', 64), ('Monroe, IA', 45)]}
+2023-06-24 23 2000 watches 2 warnings 9 snow False {'tornado': [('Clarion, IA', 53), ('Monroe, IA', 41)], 'hail': [('Polk City, IA', 60), ('Algona, IA', 59)], 'wind': [('Centerville, IA', 55), ('Wapello, IA', 49)]}
+2023-06-24 truth {'tornado': 17, 'hail': 74, 'wind': 82}

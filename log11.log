@@ -1,0 +1,8 @@
+2025-06-20 14 1300 watches 0 warnings 3 snow False {'tornado': [('Cooperstown, ND', 74), ('Hawley, MN', 63)], 'hail': [('Cooperstown, ND', 74), ('Beulah, ND', 68)], 'wind': [('Mahnomen, MN', 60), ('Cooperstown, ND', 59)]}
+2025-06-20 20 1630 watches 0 warnings 0 snow False {'tornado': [('Jamestown, ND', 69), ('Casselton, ND', 52)], 'hail': [('Fessenden, ND', 81), ('Center, ND', 69)], 'wind': [('Lincoln, ND', 70), ('Carrington, ND', 68)]}
+2025-06-20 23 2000 watches 1 warnings 3 snow False {'tornado': [('Valley City, ND', 73), ('Steele, ND', 60)], 'hail': [('McClusky, ND', 80), ('Cooperstown, ND', 79)], 'wind': [('Jamestown, ND', 84), ('Glyndon, MN', 66)]}
+2025-06-20 truth {'tornado': 23, 'hail': 46, 'wind': 314}
+2026-12-06 14 1300 watches 2 warnings 13 snow True {'winter': [('Fort Kent, ME', 27), ('Cascade-Chipita Park, CO', 21)]}
+2026-12-06 20 1630 watches 3 warnings 31 snow True {'winter': [('Phillips, ME', 16), ('Fort Kent, ME', 16)]}
+2026-12-06 23 2000 watches 4 warnings 22 snow True {'winter': [('Fort Kent, ME', 22), ('Greenville, ME', 21)]}
+2026-12-06 truth {'snow': 31}

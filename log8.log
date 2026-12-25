@@ -1,0 +1,8 @@
+2023-07-12 14 1300 watches 1 warnings 6 snow False {'tornado': [('Butler, MO', 20), ('Sterling, IL', 19)], 'hail': [('Louisburg, KS', 62), ('Holton, KS', 55)], 'wind': [('Macon, MO', 77), ('Louisburg, KS', 55)]}
+2023-07-12 20 1630 watches 0 warnings 3 snow False {'tornado': [('Indian Head Park, IL', 51), ('Constantine, MI', 42)], 'hail': [('Osage City, KS', 64), ('Erie, KS', 45)], 'wind': [('Emporia, KS', 68), ('Butler, MO', 50)]}
+2023-07-12 23 2000 watches 1 warnings 4 snow False {'tornado': [('Sauk Village, IL', 74), ('Cassopolis, MI', 53)], 'hail': [('Burlington, KS', 64), ('Lamar, MO', 50)], 'wind': [('Burlington, KS', 73), ('Bolivar, MO', 64)]}
+2023-07-12 truth {'tornado': 27, 'hail': 8, 'wind': 123}
+2026-11-25 14 1300 watches 0 warnings 0 snow True {'winter': [('Desloge, MO', 62), ('Darrington, WA', 56)]}
+2026-11-25 20 1630 watches 0 warnings 0 snow True {'winter': [('Desloge, MO', 64), ('Darrington, WA', 59)]}
+2026-11-25 23 2000 watches 0 warnings 0 snow True {'winter': [('Desloge, MO', 63), ('Darrington, WA', 59)]}
+2026-11-25 truth {'snow': 226}
