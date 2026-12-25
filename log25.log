@@ -1,0 +1,16 @@
+2022-03-04 blend minus HRRR temperature, K: mean 0.11 typical 1.06 worst 8.9 east step 0.023435281856450274 0.02343145480477915
+2022-03-04 day 2 ValueError no ice at 36
+2022-03-04 day 3 ValueError no ice at 60
+2022-03-04 day 4 ValueError no ice at 84
+2022-03-04 day 5 ValueError no ice at 108
+2022-03-04 day 6 ValueError no ice at 132
+2022-03-04 day 7 ValueError no ice at 156
+2022-03-04 {}
+2023-04-03 blend minus HRRR temperature, K: mean -0.69 typical 1.36 worst 6.0 east step 0.023435281856450274 0.02343145480477915
+2023-04-03 {'snow2': 79, 'ice2': 3, 'snow3': 67, 'ice3': 2, 'snow4': 42, 'ice4': 1, 'snow5': 38, 'ice5': 1, 'snow6': 36, 'ice6': 2, 'snow7': 22, 'ice7': 1}
+2025-01-20 blend minus HRRR temperature, K: mean 0.52 typical 0.99 worst 5.8 east step 0.023435281856450274 0.02343145480477915
+2025-01-20 {'snow2': 52, 'ice2': 21, 'snow3': 24, 'ice3': 11, 'snow4': 18, 'ice4': 4, 'snow5': 26, 'ice5': 8, 'snow6': 23, 'ice6': 8, 'snow7': 13, 'ice7': 2}
+2026-03-14 blend minus HRRR temperature, K: mean 0.03 typical 1.07 worst 8.2 east step 0.023435281856450274 0.02343145480477915
+2026-03-14 {'snow2': 91, 'ice2': 12, 'snow3': 68, 'ice3': 8, 'snow4': 63, 'ice4': 7, 'snow5': 50, 'ice5': 4, 'snow6': 52, 'ice6': 3, 'snow7': 27, 'ice7': 2}
+2026-12-01 blend minus HRRR temperature, K: mean -0.02 typical 1.06 worst 5.6 east step 0.023435281856450274 0.02343145480477915
+2026-12-01 {'snow2': 69, 'ice2': 1, 'snow3': 72, 'ice3': 4, 'snow4': 29, 'ice4': 2, 'snow5': 61, 'ice5': 1, 'snow6': 97, 'ice6': 1, 'snow7': 84, 'ice7': 1}

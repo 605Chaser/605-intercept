@@ -1,0 +1,10 @@
+2022-12-13 blend minus HRRR temperature, K: mean -0.33 typical 0.99 worst 5.9 east step 0.023435281856450274 0.02343145480477915
+2022-12-13 {'snow2': 69, 'ice2': 27, 'snow3': 50, 'ice3': 25, 'snow4': 49, 'ice4': 17, 'snow5': 50, 'ice5': 19, 'snow6': 48, 'ice6': 15, 'snow7': 39, 'ice7': 11}
+2024-01-15 blend minus HRRR temperature, K: mean 0.36 typical 1.03 worst 8.7 east step 0.023435281856450274 0.02343145480477915
+2024-01-15 {'snow2': 24, 'ice2': 8, 'snow3': 29, 'ice3': 13, 'snow4': 31, 'ice4': 4, 'snow5': 22, 'ice5': 5, 'snow6': 16, 'ice6': 5, 'snow7': 16, 'ice7': 2}
+2025-03-15 blend minus HRRR temperature, K: mean -0.07 typical 1.09 worst 6.9 east step 0.023435281856450274 0.02343145480477915
+2025-03-15 {'snow2': 73, 'ice2': 11, 'snow3': 49, 'ice3': 4, 'snow4': 44, 'ice4': 9, 'snow5': 49, 'ice5': 10, 'snow6': 66, 'ice6': 13, 'snow7': 61, 'ice7': 6}
+2026-10-22 blend minus HRRR temperature, K: mean -0.15 typical 1.14 worst 6.3 east step 0.023435281856450274 0.02343145480477915
+2026-10-22 {'snow2': 17, 'ice2': 1, 'snow3': 18, 'ice3': 0, 'snow4': 11, 'ice4': 0, 'snow5': 12, 'ice5': 0, 'snow6': 16, 'ice6': 0, 'snow7': 17, 'ice7': 0}
+2026-12-21 blend minus HRRR temperature, K: mean -0.13 typical 1.2 worst 6.7 east step 0.023435281856450274 0.02343145480477915
+2026-12-21 {'snow2': 70, 'ice2': 1, 'snow3': 54, 'ice3': 1, 'snow4': 45, 'ice4': 1, 'snow5': 37, 'ice5': 3, 'snow6': 55, 'ice6': 1, 'snow7': 43, 'ice7': 0}
