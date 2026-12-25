@@ -1,0 +1,438 @@
+{
+ "day": "2024-04-26",
+ "all_reports": 624,
+ "counts": {
+  "tornado": 149,
+  "hail": 79,
+  "wind": 46,
+  "winter": 3
+ },
+ "spc_max": {
+  "tornado": 10.0,
+  "hail": 30.0,
+  "wind": 15.0
+ },
+ "missing": [],
+ "variants": {
+  "model_only": {
+   "tornado": [
+    {
+     "near": "Gholson, TX",
+     "score": 88,
+     "start": "17:00",
+     "end": "01:00",
+     "spc": 2,
+     "nearest_mi": 4,
+     "within50": 12,
+     "on_time": 12
+    },
+    {
+     "near": "Chouteau, OK",
+     "score": 78,
+     "start": "17:00",
+     "end": "00:00",
+     "spc": 5,
+     "nearest_mi": 89,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Palestine, TX",
+     "score": 73,
+     "start": "19:00",
+     "end": "03:00",
+     "spc": 5,
+     "nearest_mi": 52,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Ash Grove, MO",
+     "score": 59,
+     "start": "18:00",
+     "end": "23:00",
+     "spc": 5,
+     "nearest_mi": 70,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Hartshorne, OK",
+     "score": 59,
+     "start": "17:00",
+     "end": "21:00",
+     "spc": 5,
+     "nearest_mi": 26,
+     "within50": 1,
+     "on_time": 0
+    }
+   ],
+   "hail": [
+    {
+     "near": "Clifton, TX",
+     "score": 94,
+     "start": "15:00",
+     "end": "01:00",
+     "spc": 15,
+     "nearest_mi": 63,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Chelsea, OK",
+     "score": 86,
+     "start": "16:00",
+     "end": "01:00",
+     "spc": 15,
+     "nearest_mi": 9,
+     "within50": 5,
+     "on_time": 5
+    },
+    {
+     "near": "Corsicana, TX",
+     "score": 84,
+     "start": "16:00",
+     "end": "02:00",
+     "spc": 15,
+     "nearest_mi": 40,
+     "within50": 1,
+     "on_time": 1
+    },
+    {
+     "near": "Krebs, OK",
+     "score": 80,
+     "start": "13:00",
+     "end": "22:00",
+     "spc": 15,
+     "nearest_mi": 95,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Whitesboro, TX",
+     "score": 79,
+     "start": "16:00",
+     "end": "23:00",
+     "spc": 15,
+     "nearest_mi": 73,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "wind": [
+    {
+     "near": "Fairfield, TX",
+     "score": 59,
+     "start": "19:00",
+     "end": "21:00",
+     "spc": 15,
+     "nearest_mi": 41,
+     "within50": 4,
+     "on_time": 3
+    },
+    {
+     "near": "De Kalb, TX",
+     "score": 40,
+     "start": "20:00",
+     "end": "23:00",
+     "spc": 15,
+     "nearest_mi": 26,
+     "within50": 9,
+     "on_time": 9
+    },
+    {
+     "near": "Meridian, TX",
+     "score": 40,
+     "start": "17:00",
+     "end": "02:00",
+     "spc": 15,
+     "nearest_mi": 85,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Cleora, OK",
+     "score": 33,
+     "start": "19:00",
+     "end": "00:00",
+     "spc": 15,
+     "nearest_mi": 21,
+     "within50": 1,
+     "on_time": 1
+    },
+    {
+     "near": "Plano, TX",
+     "score": 27,
+     "start": "17:00",
+     "end": "21:00",
+     "spc": 15,
+     "nearest_mi": 40,
+     "within50": 3,
+     "on_time": 2
+    }
+   ],
+   "winter": [
+    {
+     "near": "Breckenridge, CO",
+     "score": 53,
+     "start": "07:00",
+     "end": "12:00",
+     "spc": null,
+     "nearest_mi": 321,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Cody, WY",
+     "score": 48,
+     "start": "20:00",
+     "end": "08:00",
+     "spc": null,
+     "nearest_mi": 124,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Walden, CO",
+     "score": 43,
+     "start": "01:00",
+     "end": "08:00",
+     "spc": null,
+     "nearest_mi": 300,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Lander, WY",
+     "score": 38,
+     "start": "02:00",
+     "end": "12:00",
+     "spc": null,
+     "nearest_mi": 196,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Sun Valley, ID",
+     "score": 36,
+     "start": "21:00",
+     "end": "03:00",
+     "spc": null,
+     "nearest_mi": 96,
+     "within50": 0,
+     "on_time": 0
+    }
+   ]
+  },
+  "live": {
+   "tornado": [
+    {
+     "near": "Lenox, IA",
+     "score": 54,
+     "start": "23:00",
+     "end": "02:00",
+     "spc": 10,
+     "nearest_mi": 10,
+     "within50": 16,
+     "on_time": 15
+    },
+    {
+     "near": "Cleora, OK",
+     "score": 37,
+     "start": "17:00",
+     "end": "01:00",
+     "spc": 5,
+     "nearest_mi": 91,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Clinton, MO",
+     "score": 37,
+     "start": "20:00",
+     "end": "01:00",
+     "spc": 5,
+     "nearest_mi": 9,
+     "within50": 7,
+     "on_time": 7
+    },
+    {
+     "near": "Atchison, KS",
+     "score": 37,
+     "start": "22:00",
+     "end": "01:00",
+     "spc": 10,
+     "nearest_mi": 26,
+     "within50": 4,
+     "on_time": 4
+    },
+    {
+     "near": "Marionville, MO",
+     "score": 35,
+     "start": "18:00",
+     "end": "23:00",
+     "spc": 5,
+     "nearest_mi": 87,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "hail": [
+    {
+     "near": "Red Oak, IA",
+     "score": 62,
+     "start": "21:00",
+     "end": "01:00",
+     "spc": 30,
+     "nearest_mi": 22,
+     "within50": 15,
+     "on_time": 15
+    },
+    {
+     "near": "Fremont, NE",
+     "score": 55,
+     "start": "15:00",
+     "end": "23:00",
+     "spc": 30,
+     "nearest_mi": 21,
+     "within50": 21,
+     "on_time": 21
+    },
+    {
+     "near": "Atchison, KS",
+     "score": 49,
+     "start": "22:00",
+     "end": "02:00",
+     "spc": 30,
+     "nearest_mi": 39,
+     "within50": 3,
+     "on_time": 3
+    },
+    {
+     "near": "Princeton, MO",
+     "score": 48,
+     "start": "21:00",
+     "end": "02:00",
+     "spc": 15,
+     "nearest_mi": 30,
+     "within50": 4,
+     "on_time": 4
+    },
+    {
+     "near": "Lake View, IA",
+     "score": 47,
+     "start": "22:00",
+     "end": "01:00",
+     "spc": 30,
+     "nearest_mi": 36,
+     "within50": 4,
+     "on_time": 0
+    }
+   ],
+   "wind": [
+    {
+     "near": "Mabank, TX",
+     "score": 45,
+     "start": "19:00",
+     "end": "21:00",
+     "spc": 15,
+     "nearest_mi": 9,
+     "within50": 5,
+     "on_time": 4
+    },
+    {
+     "near": "Jay, OK",
+     "score": 42,
+     "start": "20:00",
+     "end": "00:00",
+     "spc": 15,
+     "nearest_mi": 23,
+     "within50": 1,
+     "on_time": 1
+    },
+    {
+     "near": "Clarksville, TX",
+     "score": 42,
+     "start": "19:00",
+     "end": "23:00",
+     "spc": 15,
+     "nearest_mi": 24,
+     "within50": 9,
+     "on_time": 9
+    },
+    {
+     "near": "Springfield, MO",
+     "score": 36,
+     "start": "15:00",
+     "end": "16:00",
+     "spc": 15,
+     "nearest_mi": 92,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Atlantic, IA",
+     "score": 34,
+     "start": "21:00",
+     "end": "01:00",
+     "spc": 15,
+     "nearest_mi": 38,
+     "within50": 1,
+     "on_time": 1
+    }
+   ],
+   "winter": [
+    {
+     "near": "Breckenridge, CO",
+     "score": 53,
+     "start": "07:00",
+     "end": "12:00",
+     "spc": null,
+     "nearest_mi": 321,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Cody, WY",
+     "score": 48,
+     "start": "20:00",
+     "end": "08:00",
+     "spc": null,
+     "nearest_mi": 124,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Walden, CO",
+     "score": 43,
+     "start": "01:00",
+     "end": "08:00",
+     "spc": null,
+     "nearest_mi": 300,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Lander, WY",
+     "score": 38,
+     "start": "02:00",
+     "end": "12:00",
+     "spc": null,
+     "nearest_mi": 196,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Sun Valley, ID",
+     "score": 36,
+     "start": "21:00",
+     "end": "03:00",
+     "spc": null,
+     "nearest_mi": 96,
+     "within50": 0,
+     "on_time": 0
+    }
+   ]
+  }
+ }
+}

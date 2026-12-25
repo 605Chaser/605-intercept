@@ -1,0 +1,336 @@
+{
+ "day": "2025-05-08",
+ "all_reports": 583,
+ "counts": {
+  "tornado": 0,
+  "hail": 246,
+  "wind": 122,
+  "winter": 0
+ },
+ "spc_max": {
+  "tornado": 2.0,
+  "hail": 15.0,
+  "wind": 15.0
+ },
+ "missing": [],
+ "variants": {
+  "model_only": {
+   "tornado": [
+    {
+     "near": "Alma, GA",
+     "score": 30,
+     "start": "22:00",
+     "end": "03:00",
+     "spc": 0,
+     "nearest_mi": null,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Apalachicola, FL",
+     "score": 22,
+     "start": "12:00",
+     "end": "19:00",
+     "spc": 0,
+     "nearest_mi": null,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Crescent City, FL",
+     "score": 18,
+     "start": "20:00",
+     "end": "00:00",
+     "spc": 0,
+     "nearest_mi": null,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Laguna Vista, TX",
+     "score": 16,
+     "start": "17:00",
+     "end": "21:00",
+     "spc": 2,
+     "nearest_mi": null,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Corpus Christi, TX",
+     "score": 12,
+     "start": "13:00",
+     "end": "18:00",
+     "spc": 0,
+     "nearest_mi": null,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "hail": [
+    {
+     "near": "Apalachicola, FL",
+     "score": 71,
+     "start": "12:00",
+     "end": "22:00",
+     "spc": 5,
+     "nearest_mi": 129,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Raymondville, TX",
+     "score": 69,
+     "start": "12:00",
+     "end": "22:00",
+     "spc": 15,
+     "nearest_mi": 48,
+     "within50": 1,
+     "on_time": 1
+    },
+    {
+     "near": "Van Vleck, TX",
+     "score": 67,
+     "start": "17:00",
+     "end": "01:00",
+     "spc": 5,
+     "nearest_mi": 231,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Bourg, LA",
+     "score": 61,
+     "start": "21:00",
+     "end": "01:00",
+     "spc": 5,
+     "nearest_mi": 287,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Port Aransas, TX",
+     "score": 61,
+     "start": "18:00",
+     "end": "02:00",
+     "spc": 5,
+     "nearest_mi": 130,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "wind": [
+    {
+     "near": "San Diego, TX",
+     "score": 47,
+     "start": "21:00",
+     "end": "23:00",
+     "spc": 5,
+     "nearest_mi": 8,
+     "within50": 29,
+     "on_time": 0
+    },
+    {
+     "near": "Laguna Vista, TX",
+     "score": 38,
+     "start": "17:00",
+     "end": "19:00",
+     "spc": 5,
+     "nearest_mi": 56,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Geneva, FL",
+     "score": 37,
+     "start": "21:00",
+     "end": "23:00",
+     "spc": 5,
+     "nearest_mi": 20,
+     "within50": 3,
+     "on_time": 2
+    },
+    {
+     "near": "Apalachicola, FL",
+     "score": 33,
+     "start": "13:00",
+     "end": "16:00",
+     "spc": 5,
+     "nearest_mi": 123,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Medina, TX",
+     "score": 29,
+     "start": "01:00",
+     "end": "04:00",
+     "spc": 15,
+     "nearest_mi": 74,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "winter": []
+  },
+  "live": {
+   "tornado": [
+    {
+     "near": "Wildwood Lake, TN",
+     "score": 20,
+     "start": "20:00",
+     "end": "00:00",
+     "spc": 2,
+     "nearest_mi": null,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Brighton, TN",
+     "score": 19,
+     "start": "20:00",
+     "end": "00:00",
+     "spc": 2,
+     "nearest_mi": null,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Maynardville, TN",
+     "score": 18,
+     "start": "19:00",
+     "end": "00:00",
+     "spc": 2,
+     "nearest_mi": null,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Rutherfordton, NC",
+     "score": 14,
+     "start": "21:00",
+     "end": "00:00",
+     "spc": 2,
+     "nearest_mi": null,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Tompkinsville, KY",
+     "score": 14,
+     "start": "19:00",
+     "end": "22:00",
+     "spc": 2,
+     "nearest_mi": null,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "hail": [
+    {
+     "near": "Wildwood Lake, TN",
+     "score": 50,
+     "start": "20:00",
+     "end": "00:00",
+     "spc": 15,
+     "nearest_mi": 25,
+     "within50": 12,
+     "on_time": 5
+    },
+    {
+     "near": "Brighton, TN",
+     "score": 48,
+     "start": "20:00",
+     "end": "00:00",
+     "spc": 15,
+     "nearest_mi": 46,
+     "within50": 1,
+     "on_time": 0
+    },
+    {
+     "near": "Caryville, TN",
+     "score": 46,
+     "start": "19:00",
+     "end": "00:00",
+     "spc": 15,
+     "nearest_mi": 11,
+     "within50": 36,
+     "on_time": 36
+    },
+    {
+     "near": "Mountain City, GA",
+     "score": 40,
+     "start": "19:00",
+     "end": "00:00",
+     "spc": 15,
+     "nearest_mi": 6,
+     "within50": 7,
+     "on_time": 7
+    },
+    {
+     "near": "Westmoreland, TN",
+     "score": 39,
+     "start": "15:00",
+     "end": "23:00",
+     "spc": 15,
+     "nearest_mi": 28,
+     "within50": 10,
+     "on_time": 10
+    }
+   ],
+   "wind": [
+    {
+     "near": "Dayton, TN",
+     "score": 35,
+     "start": "19:00",
+     "end": "00:00",
+     "spc": 15,
+     "nearest_mi": 103,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Sevierville, TN",
+     "score": 33,
+     "start": "19:00",
+     "end": "00:00",
+     "spc": 15,
+     "nearest_mi": 48,
+     "within50": 1,
+     "on_time": 1
+    },
+    {
+     "near": "Brighton, TN",
+     "score": 31,
+     "start": "20:00",
+     "end": "00:00",
+     "spc": 15,
+     "nearest_mi": 40,
+     "within50": 1,
+     "on_time": 1
+    },
+    {
+     "near": "Marion, NC",
+     "score": 29,
+     "start": "19:00",
+     "end": "00:00",
+     "spc": 15,
+     "nearest_mi": 16,
+     "within50": 3,
+     "on_time": 3
+    },
+    {
+     "near": "London, KY",
+     "score": 28,
+     "start": "18:00",
+     "end": "00:00",
+     "spc": 15,
+     "nearest_mi": 20,
+     "within50": 2,
+     "on_time": 2
+    }
+   ],
+   "winter": []
+  }
+ }
+}

@@ -1,0 +1,336 @@
+{
+ "day": "2022-07-04",
+ "all_reports": 492,
+ "counts": {
+  "tornado": 0,
+  "hail": 39,
+  "wind": 123,
+  "winter": 0
+ },
+ "spc_max": {
+  "tornado": 5.0,
+  "hail": 15.0,
+  "wind": 15.0
+ },
+ "missing": [],
+ "variants": {
+  "model_only": {
+   "tornado": [
+    {
+     "near": "Monticello, WI",
+     "score": 65,
+     "start": "19:00",
+     "end": "01:00",
+     "spc": 5,
+     "nearest_mi": null,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Elkader, IA",
+     "score": 40,
+     "start": "18:00",
+     "end": "20:00",
+     "spc": 5,
+     "nearest_mi": null,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "East Dundee, IL",
+     "score": 29,
+     "start": "21:00",
+     "end": "02:00",
+     "spc": 5,
+     "nearest_mi": null,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Harvey, ND",
+     "score": 27,
+     "start": "00:00",
+     "end": "02:00",
+     "spc": 0,
+     "nearest_mi": null,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Gilbert, IA",
+     "score": 25,
+     "start": "12:00",
+     "end": "18:00",
+     "spc": 0,
+     "nearest_mi": null,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "hail": [
+    {
+     "near": "Porcupine, SD",
+     "score": 58,
+     "start": "22:00",
+     "end": "02:00",
+     "spc": 15,
+     "nearest_mi": 41,
+     "within50": 1,
+     "on_time": 1
+    },
+    {
+     "near": "Big Timber, MT",
+     "score": 55,
+     "start": "19:00",
+     "end": "03:00",
+     "spc": 5,
+     "nearest_mi": 22,
+     "within50": 2,
+     "on_time": 0
+    },
+    {
+     "near": "Mobridge, SD",
+     "score": 54,
+     "start": "08:00",
+     "end": "12:00",
+     "spc": 5,
+     "nearest_mi": 132,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Minot Air Force Base, ND",
+     "score": 50,
+     "start": "21:00",
+     "end": "02:00",
+     "spc": 5,
+     "nearest_mi": 179,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Atkinson, NE",
+     "score": 48,
+     "start": "21:00",
+     "end": "01:00",
+     "spc": 5,
+     "nearest_mi": 212,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "wind": [
+    {
+     "near": "Mobridge, SD",
+     "score": 53,
+     "start": "09:00",
+     "end": "12:00",
+     "spc": 5,
+     "nearest_mi": 161,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Box Elder, SD",
+     "score": 42,
+     "start": "23:00",
+     "end": "02:00",
+     "spc": 15,
+     "nearest_mi": 102,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Monticello, WI",
+     "score": 41,
+     "start": "20:00",
+     "end": "21:00",
+     "spc": 15,
+     "nearest_mi": 5,
+     "within50": 11,
+     "on_time": 5
+    },
+    {
+     "near": "Minot Air Force Base, ND",
+     "score": 39,
+     "start": "23:00",
+     "end": "01:00",
+     "spc": 5,
+     "nearest_mi": 192,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Lame Deer, MT",
+     "score": 33,
+     "start": "22:00",
+     "end": "01:00",
+     "spc": 15,
+     "nearest_mi": 45,
+     "within50": 1,
+     "on_time": 0
+    }
+   ],
+   "winter": []
+  },
+  "live": {
+   "tornado": [
+    {
+     "near": "Monticello, WI",
+     "score": 53,
+     "start": "19:00",
+     "end": "01:00",
+     "spc": 5,
+     "nearest_mi": null,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Viroqua, WI",
+     "score": 33,
+     "start": "19:00",
+     "end": "22:00",
+     "spc": 5,
+     "nearest_mi": null,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "East Dundee, IL",
+     "score": 25,
+     "start": "21:00",
+     "end": "02:00",
+     "spc": 5,
+     "nearest_mi": null,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Alto, WI",
+     "score": 17,
+     "start": "23:00",
+     "end": "02:00",
+     "spc": 5,
+     "nearest_mi": null,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Urbana, IA",
+     "score": 16,
+     "start": "17:00",
+     "end": "20:00",
+     "spc": 2,
+     "nearest_mi": null,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "hail": [
+    {
+     "near": "Mazomanie, WI",
+     "score": 50,
+     "start": "20:00",
+     "end": "03:00",
+     "spc": 15,
+     "nearest_mi": 78,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Miles City, MT",
+     "score": 47,
+     "start": "00:00",
+     "end": "04:00",
+     "spc": 15,
+     "nearest_mi": 46,
+     "within50": 2,
+     "on_time": 0
+    },
+    {
+     "near": "Circle, MT",
+     "score": 45,
+     "start": "01:00",
+     "end": "04:00",
+     "spc": 15,
+     "nearest_mi": 87,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Bowman, ND",
+     "score": 44,
+     "start": "02:00",
+     "end": "12:00",
+     "spc": 15,
+     "nearest_mi": 15,
+     "within50": 6,
+     "on_time": 6
+    },
+    {
+     "near": "Box Elder, SD",
+     "score": 42,
+     "start": "22:00",
+     "end": "02:00",
+     "spc": 15,
+     "nearest_mi": 29,
+     "within50": 2,
+     "on_time": 2
+    }
+   ],
+   "wind": [
+    {
+     "near": "Monticello, WI",
+     "score": 54,
+     "start": "20:00",
+     "end": "21:00",
+     "spc": 15,
+     "nearest_mi": 5,
+     "within50": 11,
+     "on_time": 5
+    },
+    {
+     "near": "Butler, WI",
+     "score": 43,
+     "start": "23:00",
+     "end": "02:00",
+     "spc": 15,
+     "nearest_mi": 55,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Sturgis, SD",
+     "score": 40,
+     "start": "23:00",
+     "end": "02:00",
+     "spc": 15,
+     "nearest_mi": 84,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Miles City, MT",
+     "score": 38,
+     "start": "00:00",
+     "end": "03:00",
+     "spc": 15,
+     "nearest_mi": 22,
+     "within50": 1,
+     "on_time": 0
+    },
+    {
+     "near": "Timber Lake, SD",
+     "score": 37,
+     "start": "08:00",
+     "end": "11:00",
+     "spc": 5,
+     "nearest_mi": 125,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "winter": []
+  }
+ }
+}

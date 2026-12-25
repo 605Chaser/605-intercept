@@ -1,0 +1,438 @@
+{
+ "day": "2022-04-23",
+ "all_reports": 1369,
+ "counts": {
+  "tornado": 5,
+  "hail": 23,
+  "wind": 66,
+  "winter": 166
+ },
+ "spc_max": {
+  "tornado": 5.0,
+  "hail": 15.0,
+  "wind": 15.0
+ },
+ "missing": [],
+ "variants": {
+  "model_only": {
+   "tornado": [
+    {
+     "near": "Conrad, IA",
+     "score": 46,
+     "start": "00:00",
+     "end": "01:00",
+     "spc": 2,
+     "nearest_mi": 16,
+     "within50": 1,
+     "on_time": 1
+    },
+    {
+     "near": "Fosston, MN",
+     "score": 40,
+     "start": "20:00",
+     "end": "01:00",
+     "spc": 5,
+     "nearest_mi": 37,
+     "within50": 1,
+     "on_time": 1
+    },
+    {
+     "near": "Rush Springs, OK",
+     "score": 37,
+     "start": "22:00",
+     "end": "02:00",
+     "spc": 5,
+     "nearest_mi": 536,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Breckenridge, MN",
+     "score": 34,
+     "start": "17:00",
+     "end": "22:00",
+     "spc": 5,
+     "nearest_mi": 86,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Carbondale, KS",
+     "score": 34,
+     "start": "23:00",
+     "end": "02:00",
+     "spc": 2,
+     "nearest_mi": 228,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "hail": [
+    {
+     "near": "Casselton, ND",
+     "score": 62,
+     "start": "17:00",
+     "end": "22:00",
+     "spc": 15,
+     "nearest_mi": 74,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Mahnomen, MN",
+     "score": 56,
+     "start": "20:00",
+     "end": "02:00",
+     "spc": 15,
+     "nearest_mi": 54,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Perry, OK",
+     "score": 52,
+     "start": "22:00",
+     "end": "01:00",
+     "spc": 15,
+     "nearest_mi": 54,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Groton, SD",
+     "score": 52,
+     "start": "16:00",
+     "end": "19:00",
+     "spc": 15,
+     "nearest_mi": 144,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Rush Springs, OK",
+     "score": 49,
+     "start": "22:00",
+     "end": "02:00",
+     "spc": 15,
+     "nearest_mi": 28,
+     "within50": 6,
+     "on_time": 5
+    }
+   ],
+   "wind": [
+    {
+     "near": "Highland, KS",
+     "score": 27,
+     "start": "21:00",
+     "end": "00:00",
+     "spc": 15,
+     "nearest_mi": 9,
+     "within50": 3,
+     "on_time": 3
+    },
+    {
+     "near": "Valley City, ND",
+     "score": 25,
+     "start": "17:00",
+     "end": "21:00",
+     "spc": 5,
+     "nearest_mi": 58,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Breckenridge, MN",
+     "score": 22,
+     "start": "18:00",
+     "end": "21:00",
+     "spc": 15,
+     "nearest_mi": 68,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Holliday, TX",
+     "score": 19,
+     "start": "22:00",
+     "end": "02:00",
+     "spc": 5,
+     "nearest_mi": 65,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Creston, IA",
+     "score": 19,
+     "start": "22:00",
+     "end": "00:00",
+     "spc": 15,
+     "nearest_mi": 7,
+     "within50": 11,
+     "on_time": 10
+    }
+   ],
+   "winter": [
+    {
+     "near": "Sundance, WY",
+     "score": 93,
+     "start": "12:00",
+     "end": "11:00",
+     "spc": null,
+     "nearest_mi": 4,
+     "within50": 23,
+     "on_time": 23
+    },
+    {
+     "near": "Kenmare, ND",
+     "score": 89,
+     "start": "13:00",
+     "end": "11:00",
+     "spc": null,
+     "nearest_mi": 18,
+     "within50": 2,
+     "on_time": 2
+    },
+    {
+     "near": "Lusk, WY",
+     "score": 85,
+     "start": "12:00",
+     "end": "20:00",
+     "spc": null,
+     "nearest_mi": 29,
+     "within50": 3,
+     "on_time": 3
+    },
+    {
+     "near": "Beach, ND",
+     "score": 84,
+     "start": "12:00",
+     "end": "03:00",
+     "spc": null,
+     "nearest_mi": 8,
+     "within50": 7,
+     "on_time": 4
+    },
+    {
+     "near": "Ekalaka, MT",
+     "score": 76,
+     "start": "12:00",
+     "end": "02:00",
+     "spc": null,
+     "nearest_mi": 12,
+     "within50": 6,
+     "on_time": 5
+    }
+   ]
+  },
+  "live": {
+   "tornado": [
+    {
+     "near": "Pelican Rapids, MN",
+     "score": 45,
+     "start": "18:00",
+     "end": "23:00",
+     "spc": 5,
+     "nearest_mi": 69,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Stillwater, OK",
+     "score": 37,
+     "start": "22:00",
+     "end": "02:00",
+     "spc": 5,
+     "nearest_mi": 429,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Sisseton, SD",
+     "score": 35,
+     "start": "18:00",
+     "end": "20:00",
+     "spc": 5,
+     "nearest_mi": 100,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Sedan, KS",
+     "score": 34,
+     "start": "23:00",
+     "end": "01:00",
+     "spc": 5,
+     "nearest_mi": 346,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Blanchard, OK",
+     "score": 32,
+     "start": "22:00",
+     "end": "02:00",
+     "spc": 5,
+     "nearest_mi": 512,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "hail": [
+    {
+     "near": "Wahpeton, ND",
+     "score": 61,
+     "start": "17:00",
+     "end": "22:00",
+     "spc": 15,
+     "nearest_mi": 87,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Park Rapids, MN",
+     "score": 50,
+     "start": "21:00",
+     "end": "01:00",
+     "spc": 15,
+     "nearest_mi": 79,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Sauk Centre, MN",
+     "score": 46,
+     "start": "17:00",
+     "end": "20:00",
+     "spc": 15,
+     "nearest_mi": 59,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Perry, OK",
+     "score": 44,
+     "start": "22:00",
+     "end": "01:00",
+     "spc": 15,
+     "nearest_mi": 54,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Clay Center, KS",
+     "score": 42,
+     "start": "23:00",
+     "end": "01:00",
+     "spc": 15,
+     "nearest_mi": 136,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "wind": [
+    {
+     "near": "Maryville, MO",
+     "score": 61,
+     "start": "21:00",
+     "end": "00:00",
+     "spc": 15,
+     "nearest_mi": 32,
+     "within50": 6,
+     "on_time": 3
+    },
+    {
+     "near": "Fort Dodge, IA",
+     "score": 50,
+     "start": "20:00",
+     "end": "00:00",
+     "spc": 15,
+     "nearest_mi": 13,
+     "within50": 11,
+     "on_time": 11
+    },
+    {
+     "near": "Topeka, KS",
+     "score": 44,
+     "start": "20:00",
+     "end": "01:00",
+     "spc": 15,
+     "nearest_mi": 5,
+     "within50": 5,
+     "on_time": 5
+    },
+    {
+     "near": "Elbow Lake, MN",
+     "score": 44,
+     "start": "18:00",
+     "end": "21:00",
+     "spc": 15,
+     "nearest_mi": 92,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Glencoe, MN",
+     "score": 43,
+     "start": "20:00",
+     "end": "22:00",
+     "spc": 15,
+     "nearest_mi": 49,
+     "within50": 1,
+     "on_time": 0
+    }
+   ],
+   "winter": [
+    {
+     "near": "Sundance, WY",
+     "score": 93,
+     "start": "12:00",
+     "end": "11:00",
+     "spc": null,
+     "nearest_mi": 4,
+     "within50": 23,
+     "on_time": 23
+    },
+    {
+     "near": "Kenmare, ND",
+     "score": 89,
+     "start": "13:00",
+     "end": "11:00",
+     "spc": null,
+     "nearest_mi": 18,
+     "within50": 2,
+     "on_time": 2
+    },
+    {
+     "near": "Lusk, WY",
+     "score": 85,
+     "start": "12:00",
+     "end": "20:00",
+     "spc": null,
+     "nearest_mi": 29,
+     "within50": 3,
+     "on_time": 3
+    },
+    {
+     "near": "Beach, ND",
+     "score": 84,
+     "start": "12:00",
+     "end": "03:00",
+     "spc": null,
+     "nearest_mi": 8,
+     "within50": 7,
+     "on_time": 4
+    },
+    {
+     "near": "Ekalaka, MT",
+     "score": 76,
+     "start": "12:00",
+     "end": "02:00",
+     "spc": null,
+     "nearest_mi": 12,
+     "within50": 6,
+     "on_time": 5
+    }
+   ]
+  }
+ }
+}

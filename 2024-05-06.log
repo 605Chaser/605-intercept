@@ -1,0 +1,438 @@
+{
+ "day": "2024-05-06",
+ "all_reports": 1588,
+ "counts": {
+  "tornado": 47,
+  "hail": 112,
+  "wind": 413,
+  "winter": 18
+ },
+ "spc_max": {
+  "tornado": 30.0,
+  "hail": 45.0,
+  "wind": 30.0
+ },
+ "missing": [],
+ "variants": {
+  "model_only": {
+   "tornado": [
+    {
+     "near": "Geary, OK",
+     "score": 88,
+     "start": "22:00",
+     "end": "04:00",
+     "spc": 30,
+     "nearest_mi": 28,
+     "within50": 4,
+     "on_time": 4
+    },
+    {
+     "near": "Wellington, KS",
+     "score": 87,
+     "start": "20:00",
+     "end": "01:00",
+     "spc": 30,
+     "nearest_mi": 41,
+     "within50": 2,
+     "on_time": 2
+    },
+    {
+     "near": "Yates Center, KS",
+     "score": 69,
+     "start": "23:00",
+     "end": "03:00",
+     "spc": 15,
+     "nearest_mi": 62,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Ellsworth, KS",
+     "score": 67,
+     "start": "19:00",
+     "end": "23:00",
+     "spc": 10,
+     "nearest_mi": 98,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Stroud, OK",
+     "score": 52,
+     "start": "01:00",
+     "end": "08:00",
+     "spc": 15,
+     "nearest_mi": 19,
+     "within50": 2,
+     "on_time": 2
+    }
+   ],
+   "hail": [
+    {
+     "near": "Kingfisher, OK",
+     "score": 91,
+     "start": "19:00",
+     "end": "05:00",
+     "spc": 45,
+     "nearest_mi": 17,
+     "within50": 12,
+     "on_time": 12
+    },
+    {
+     "near": "Wellington, KS",
+     "score": 90,
+     "start": "19:00",
+     "end": "01:00",
+     "spc": 45,
+     "nearest_mi": 72,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Elk City, OK",
+     "score": 83,
+     "start": "21:00",
+     "end": "01:00",
+     "spc": 45,
+     "nearest_mi": 46,
+     "within50": 2,
+     "on_time": 2
+    },
+    {
+     "near": "Lyons, KS",
+     "score": 82,
+     "start": "19:00",
+     "end": "01:00",
+     "spc": 30,
+     "nearest_mi": 14,
+     "within50": 14,
+     "on_time": 14
+    },
+    {
+     "near": "Yates Center, KS",
+     "score": 72,
+     "start": "22:00",
+     "end": "03:00",
+     "spc": 15,
+     "nearest_mi": 92,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "wind": [
+    {
+     "near": "Watonga, OK",
+     "score": 60,
+     "start": "22:00",
+     "end": "01:00",
+     "spc": 30,
+     "nearest_mi": 17,
+     "within50": 12,
+     "on_time": 6
+    },
+    {
+     "near": "Russell, KS",
+     "score": 54,
+     "start": "19:00",
+     "end": "23:00",
+     "spc": 30,
+     "nearest_mi": 32,
+     "within50": 1,
+     "on_time": 1
+    },
+    {
+     "near": "Eureka, KS",
+     "score": 46,
+     "start": "23:00",
+     "end": "01:00",
+     "spc": 30,
+     "nearest_mi": 32,
+     "within50": 3,
+     "on_time": 1
+    },
+    {
+     "near": "McLoud, OK",
+     "score": 44,
+     "start": "02:00",
+     "end": "06:00",
+     "spc": 30,
+     "nearest_mi": 5,
+     "within50": 30,
+     "on_time": 26
+    },
+    {
+     "near": "Alva, OK",
+     "score": 40,
+     "start": "20:00",
+     "end": "00:00",
+     "spc": 15,
+     "nearest_mi": 27,
+     "within50": 2,
+     "on_time": 2
+    }
+   ],
+   "winter": [
+    {
+     "near": "Glenrock, WY",
+     "score": 67,
+     "start": "14:00",
+     "end": "22:00",
+     "spc": null,
+     "nearest_mi": 11,
+     "within50": 2,
+     "on_time": 0
+    },
+    {
+     "near": "Basin, WY",
+     "score": 61,
+     "start": "15:00",
+     "end": "01:00",
+     "spc": null,
+     "nearest_mi": 12,
+     "within50": 4,
+     "on_time": 0
+    },
+    {
+     "near": "Lead, SD",
+     "score": 58,
+     "start": "01:00",
+     "end": "12:00",
+     "spc": null,
+     "nearest_mi": 147,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Saratoga, WY",
+     "score": 42,
+     "start": "12:00",
+     "end": "19:00",
+     "spc": null,
+     "nearest_mi": 7,
+     "within50": 4,
+     "on_time": 0
+    },
+    {
+     "near": "Sun Valley, ID",
+     "score": 39,
+     "start": "03:00",
+     "end": "12:00",
+     "spc": null,
+     "nearest_mi": 202,
+     "within50": 0,
+     "on_time": 0
+    }
+   ]
+  },
+  "live": {
+   "tornado": [
+    {
+     "near": "Kingfisher, OK",
+     "score": 93,
+     "start": "22:00",
+     "end": "04:00",
+     "spc": 30,
+     "nearest_mi": 17,
+     "within50": 7,
+     "on_time": 7
+    },
+    {
+     "near": "Blackwell, OK",
+     "score": 91,
+     "start": "20:00",
+     "end": "01:00",
+     "spc": 30,
+     "nearest_mi": 27,
+     "within50": 2,
+     "on_time": 2
+    },
+    {
+     "near": "Fredonia, KS",
+     "score": 65,
+     "start": "23:00",
+     "end": "03:00",
+     "spc": 15,
+     "nearest_mi": 46,
+     "within50": 1,
+     "on_time": 1
+    },
+    {
+     "near": "Prague, OK",
+     "score": 56,
+     "start": "02:00",
+     "end": "08:00",
+     "spc": 15,
+     "nearest_mi": 30,
+     "within50": 2,
+     "on_time": 2
+    },
+    {
+     "near": "Hutchinson, KS",
+     "score": 49,
+     "start": "20:00",
+     "end": "23:00",
+     "spc": 15,
+     "nearest_mi": 103,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "hail": [
+    {
+     "near": "Cherokee, OK",
+     "score": 98,
+     "start": "19:00",
+     "end": "01:00",
+     "spc": 45,
+     "nearest_mi": 47,
+     "within50": 2,
+     "on_time": 2
+    },
+    {
+     "near": "Thomas, OK",
+     "score": 91,
+     "start": "19:00",
+     "end": "04:00",
+     "spc": 45,
+     "nearest_mi": 18,
+     "within50": 10,
+     "on_time": 10
+    },
+    {
+     "near": "Sterling, KS",
+     "score": 82,
+     "start": "19:00",
+     "end": "01:00",
+     "spc": 45,
+     "nearest_mi": 14,
+     "within50": 19,
+     "on_time": 19
+    },
+    {
+     "near": "Clay Center, KS",
+     "score": 71,
+     "start": "20:00",
+     "end": "02:00",
+     "spc": 30,
+     "nearest_mi": 97,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Minneapolis, KS",
+     "score": 63,
+     "start": "20:00",
+     "end": "01:00",
+     "spc": 30,
+     "nearest_mi": 30,
+     "within50": 13,
+     "on_time": 13
+    }
+   ],
+   "wind": [
+    {
+     "near": "Eureka, KS",
+     "score": 71,
+     "start": "23:00",
+     "end": "01:00",
+     "spc": 30,
+     "nearest_mi": 32,
+     "within50": 3,
+     "on_time": 1
+    },
+    {
+     "near": "Waukomis, OK",
+     "score": 69,
+     "start": "22:00",
+     "end": "04:00",
+     "spc": 30,
+     "nearest_mi": 7,
+     "within50": 9,
+     "on_time": 9
+    },
+    {
+     "near": "Russell, KS",
+     "score": 62,
+     "start": "19:00",
+     "end": "23:00",
+     "spc": 30,
+     "nearest_mi": 32,
+     "within50": 1,
+     "on_time": 1
+    },
+    {
+     "near": "Stroud, OK",
+     "score": 61,
+     "start": "01:00",
+     "end": "07:00",
+     "spc": 30,
+     "nearest_mi": 23,
+     "within50": 17,
+     "on_time": 16
+    },
+    {
+     "near": "Nowata, OK",
+     "score": 53,
+     "start": "02:00",
+     "end": "05:00",
+     "spc": 30,
+     "nearest_mi": 15,
+     "within50": 11,
+     "on_time": 10
+    }
+   ],
+   "winter": [
+    {
+     "near": "Glenrock, WY",
+     "score": 67,
+     "start": "14:00",
+     "end": "22:00",
+     "spc": null,
+     "nearest_mi": 11,
+     "within50": 2,
+     "on_time": 0
+    },
+    {
+     "near": "Basin, WY",
+     "score": 61,
+     "start": "15:00",
+     "end": "01:00",
+     "spc": null,
+     "nearest_mi": 12,
+     "within50": 4,
+     "on_time": 0
+    },
+    {
+     "near": "Lead, SD",
+     "score": 58,
+     "start": "01:00",
+     "end": "12:00",
+     "spc": null,
+     "nearest_mi": 147,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Saratoga, WY",
+     "score": 42,
+     "start": "12:00",
+     "end": "19:00",
+     "spc": null,
+     "nearest_mi": 7,
+     "within50": 4,
+     "on_time": 0
+    },
+    {
+     "near": "Sun Valley, ID",
+     "score": 39,
+     "start": "03:00",
+     "end": "12:00",
+     "spc": null,
+     "nearest_mi": 202,
+     "within50": 0,
+     "on_time": 0
+    }
+   ]
+  }
+ }
+}

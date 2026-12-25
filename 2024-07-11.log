@@ -1,0 +1,245 @@
+{
+ "day": "2024-07-11",
+ "all_reports": 228,
+ "counts": {
+  "tornado": 0,
+  "hail": 35,
+  "wind": 33,
+  "winter": 0
+ },
+ "spc_max": {
+  "tornado": 0.0,
+  "hail": 5.0,
+  "wind": 15.0
+ },
+ "missing": [],
+ "variants": {
+  "model_only": {
+   "tornado": [
+    {
+     "near": "Oakland, ME",
+     "score": 17,
+     "start": "18:00",
+     "end": "22:00",
+     "spc": 0,
+     "nearest_mi": null,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "hail": [
+    {
+     "near": "Riverview, MO",
+     "score": 43,
+     "start": "21:00",
+     "end": "02:00",
+     "spc": 0,
+     "nearest_mi": 19,
+     "within50": 7,
+     "on_time": 7
+    },
+    {
+     "near": "Licking, MO",
+     "score": 39,
+     "start": "20:00",
+     "end": "01:00",
+     "spc": 0,
+     "nearest_mi": 103,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Mims, FL",
+     "score": 35,
+     "start": "18:00",
+     "end": "00:00",
+     "spc": 0,
+     "nearest_mi": 988,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Bowman, ND",
+     "score": 34,
+     "start": "23:00",
+     "end": "04:00",
+     "spc": 0,
+     "nearest_mi": 31,
+     "within50": 1,
+     "on_time": 1
+    },
+    {
+     "near": "Harkers Island, NC",
+     "score": 31,
+     "start": "09:00",
+     "end": "12:00",
+     "spc": 0,
+     "nearest_mi": 974,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "wind": [
+    {
+     "near": "Sells, AZ",
+     "score": 43,
+     "start": "00:00",
+     "end": "02:00",
+     "spc": 15,
+     "nearest_mi": 59,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Lake Sarasota, FL",
+     "score": 34,
+     "start": "09:00",
+     "end": "12:00",
+     "spc": 0,
+     "nearest_mi": 822,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Nogales, AZ",
+     "score": 27,
+     "start": "21:00",
+     "end": "23:00",
+     "spc": 15,
+     "nearest_mi": 57,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Catalina, AZ",
+     "score": 27,
+     "start": "22:00",
+     "end": "01:00",
+     "spc": 15,
+     "nearest_mi": 18,
+     "within50": 7,
+     "on_time": 7
+    },
+    {
+     "near": "Scobey, MT",
+     "score": 25,
+     "start": "23:00",
+     "end": "02:00",
+     "spc": 5,
+     "nearest_mi": 229,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "winter": []
+  },
+  "live": {
+   "tornado": [],
+   "hail": [
+    {
+     "near": "Pine Ridge, SD",
+     "score": 30,
+     "start": "00:00",
+     "end": "03:00",
+     "spc": 5,
+     "nearest_mi": 195,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Oshkosh, NE",
+     "score": 29,
+     "start": "22:00",
+     "end": "02:00",
+     "spc": 5,
+     "nearest_mi": 286,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Blackhawk, SD",
+     "score": 23,
+     "start": "19:00",
+     "end": "02:00",
+     "spc": 5,
+     "nearest_mi": 117,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Buffalo, SD",
+     "score": 16,
+     "start": "22:00",
+     "end": "05:00",
+     "spc": 5,
+     "nearest_mi": 24,
+     "within50": 1,
+     "on_time": 1
+    },
+    {
+     "near": "Lusk, WY",
+     "score": 11,
+     "start": "20:00",
+     "end": "01:00",
+     "spc": 5,
+     "nearest_mi": 231,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "wind": [
+    {
+     "near": "Catalina, AZ",
+     "score": 46,
+     "start": "22:00",
+     "end": "01:00",
+     "spc": 15,
+     "nearest_mi": 18,
+     "within50": 7,
+     "on_time": 7
+    },
+    {
+     "near": "Tubac, AZ",
+     "score": 44,
+     "start": "22:00",
+     "end": "02:00",
+     "spc": 15,
+     "nearest_mi": 40,
+     "within50": 1,
+     "on_time": 1
+    },
+    {
+     "near": "Willcox, AZ",
+     "score": 27,
+     "start": "21:00",
+     "end": "00:00",
+     "spc": 15,
+     "nearest_mi": 3,
+     "within50": 4,
+     "on_time": 4
+    },
+    {
+     "near": "Ajo, AZ",
+     "score": 24,
+     "start": "01:00",
+     "end": "02:00",
+     "spc": 5,
+     "nearest_mi": 84,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Rio Verde, AZ",
+     "score": 21,
+     "start": "21:00",
+     "end": "00:00",
+     "spc": 5,
+     "nearest_mi": 76,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "winter": []
+  }
+ }
+}

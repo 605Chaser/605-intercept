@@ -1,0 +1,438 @@
+{
+ "day": "2022-05-11",
+ "all_reports": 551,
+ "counts": {
+  "tornado": 12,
+  "hail": 98,
+  "wind": 120,
+  "winter": 1
+ },
+ "spc_max": {
+  "tornado": 10.0,
+  "hail": 30.0,
+  "wind": 30.0
+ },
+ "missing": [],
+ "variants": {
+  "model_only": {
+   "tornado": [
+    {
+     "near": "Mountain Lake, MN",
+     "score": 53,
+     "start": "23:00",
+     "end": "01:00",
+     "spc": 10,
+     "nearest_mi": 6,
+     "within50": 10,
+     "on_time": 10
+    },
+    {
+     "near": "Fremont, NE",
+     "score": 52,
+     "start": "18:00",
+     "end": "20:00",
+     "spc": 5,
+     "nearest_mi": 168,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Bayport, MN",
+     "score": 46,
+     "start": "23:00",
+     "end": "06:00",
+     "spc": 5,
+     "nearest_mi": 28,
+     "within50": 1,
+     "on_time": 1
+    },
+    {
+     "near": "Atlantic, IA",
+     "score": 43,
+     "start": "20:00",
+     "end": "22:00",
+     "spc": 2,
+     "nearest_mi": 170,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Cherokee, IA",
+     "score": 36,
+     "start": "20:00",
+     "end": "23:00",
+     "spc": 5,
+     "nearest_mi": 84,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "hail": [
+    {
+     "near": "Blair, NE",
+     "score": 82,
+     "start": "17:00",
+     "end": "21:00",
+     "spc": 15,
+     "nearest_mi": 92,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Corning, IA",
+     "score": 79,
+     "start": "19:00",
+     "end": "23:00",
+     "spc": 0,
+     "nearest_mi": 169,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Saint James, MN",
+     "score": 77,
+     "start": "21:00",
+     "end": "01:00",
+     "spc": 30,
+     "nearest_mi": 16,
+     "within50": 2,
+     "on_time": 2
+    },
+    {
+     "near": "Paullina, IA",
+     "score": 75,
+     "start": "20:00",
+     "end": "00:00",
+     "spc": 30,
+     "nearest_mi": 56,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Foley, MN",
+     "score": 69,
+     "start": "23:00",
+     "end": "01:00",
+     "spc": 15,
+     "nearest_mi": 15,
+     "within50": 10,
+     "on_time": 1
+    }
+   ],
+   "wind": [
+    {
+     "near": "Luverne, MN",
+     "score": 68,
+     "start": "20:00",
+     "end": "23:00",
+     "spc": 15,
+     "nearest_mi": 22,
+     "within50": 10,
+     "on_time": 10
+    },
+    {
+     "near": "Vermillion, SD",
+     "score": 61,
+     "start": "19:00",
+     "end": "21:00",
+     "spc": 15,
+     "nearest_mi": 49,
+     "within50": 1,
+     "on_time": 1
+    },
+    {
+     "near": "Storm Lake, IA",
+     "score": 55,
+     "start": "20:00",
+     "end": "22:00",
+     "spc": 15,
+     "nearest_mi": 35,
+     "within50": 1,
+     "on_time": 0
+    },
+    {
+     "near": "Le Sueur, MN",
+     "score": 54,
+     "start": "23:00",
+     "end": "02:00",
+     "spc": 30,
+     "nearest_mi": 15,
+     "within50": 34,
+     "on_time": 34
+    },
+    {
+     "near": "Blair, NE",
+     "score": 49,
+     "start": "17:00",
+     "end": "20:00",
+     "spc": 15,
+     "nearest_mi": 95,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "winter": [
+    {
+     "near": "Mountain View, WY",
+     "score": 30,
+     "start": "09:00",
+     "end": "12:00",
+     "spc": null,
+     "nearest_mi": 358,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "West Yellowstone, MT",
+     "score": 27,
+     "start": "07:00",
+     "end": "12:00",
+     "spc": null,
+     "nearest_mi": 492,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "McCall, ID",
+     "score": 26,
+     "start": "00:00",
+     "end": "05:00",
+     "spc": null,
+     "nearest_mi": 391,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Battle Mountain, NV",
+     "score": 23,
+     "start": "12:00",
+     "end": "00:00",
+     "spc": null,
+     "nearest_mi": 18,
+     "within50": 1,
+     "on_time": 0
+    },
+    {
+     "near": "Spring Creek, NV",
+     "score": 23,
+     "start": "23:00",
+     "end": "03:00",
+     "spc": null,
+     "nearest_mi": 110,
+     "within50": 0,
+     "on_time": 0
+    }
+   ]
+  },
+  "live": {
+   "tornado": [
+    {
+     "near": "Mountain Lake, MN",
+     "score": 73,
+     "start": "23:00",
+     "end": "01:00",
+     "spc": 10,
+     "nearest_mi": 6,
+     "within50": 10,
+     "on_time": 10
+    },
+    {
+     "near": "New Prague, MN",
+     "score": 48,
+     "start": "00:00",
+     "end": "05:00",
+     "spc": 5,
+     "nearest_mi": 21,
+     "within50": 4,
+     "on_time": 4
+    },
+    {
+     "near": "Paullina, IA",
+     "score": 42,
+     "start": "21:00",
+     "end": "23:00",
+     "spc": 5,
+     "nearest_mi": 68,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Albany, MN",
+     "score": 37,
+     "start": "23:00",
+     "end": "01:00",
+     "spc": 10,
+     "nearest_mi": 72,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Oakland, NE",
+     "score": 33,
+     "start": "19:00",
+     "end": "21:00",
+     "spc": 5,
+     "nearest_mi": 151,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "hail": [
+    {
+     "near": "Mountain Lake, MN",
+     "score": 78,
+     "start": "20:00",
+     "end": "01:00",
+     "spc": 30,
+     "nearest_mi": 23,
+     "within50": 3,
+     "on_time": 2
+    },
+    {
+     "near": "Montevideo, MN",
+     "score": 64,
+     "start": "21:00",
+     "end": "23:00",
+     "spc": 30,
+     "nearest_mi": 34,
+     "within50": 7,
+     "on_time": 2
+    },
+    {
+     "near": "Paullina, IA",
+     "score": 62,
+     "start": "19:00",
+     "end": "23:00",
+     "spc": 30,
+     "nearest_mi": 61,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Monticello, MN",
+     "score": 59,
+     "start": "23:00",
+     "end": "01:00",
+     "spc": 15,
+     "nearest_mi": 6,
+     "within50": 16,
+     "on_time": 7
+    },
+    {
+     "near": "Freeman, SD",
+     "score": 47,
+     "start": "19:00",
+     "end": "21:00",
+     "spc": 15,
+     "nearest_mi": 12,
+     "within50": 3,
+     "on_time": 1
+    }
+   ],
+   "wind": [
+    {
+     "near": "Norwood Young America, MN",
+     "score": 70,
+     "start": "23:00",
+     "end": "02:00",
+     "spc": 30,
+     "nearest_mi": 6,
+     "within50": 38,
+     "on_time": 38
+    },
+    {
+     "near": "Tracy, MN",
+     "score": 67,
+     "start": "20:00",
+     "end": "01:00",
+     "spc": 15,
+     "nearest_mi": 15,
+     "within50": 17,
+     "on_time": 17
+    },
+    {
+     "near": "Hull, IA",
+     "score": 53,
+     "start": "19:00",
+     "end": "23:00",
+     "spc": 15,
+     "nearest_mi": 36,
+     "within50": 6,
+     "on_time": 6
+    },
+    {
+     "near": "Glenwood, MN",
+     "score": 52,
+     "start": "23:00",
+     "end": "00:00",
+     "spc": 30,
+     "nearest_mi": 58,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Watertown, SD",
+     "score": 47,
+     "start": "21:00",
+     "end": "23:00",
+     "spc": 15,
+     "nearest_mi": 12,
+     "within50": 2,
+     "on_time": 0
+    }
+   ],
+   "winter": [
+    {
+     "near": "Mountain View, WY",
+     "score": 30,
+     "start": "09:00",
+     "end": "12:00",
+     "spc": null,
+     "nearest_mi": 358,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "West Yellowstone, MT",
+     "score": 27,
+     "start": "07:00",
+     "end": "12:00",
+     "spc": null,
+     "nearest_mi": 492,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "McCall, ID",
+     "score": 26,
+     "start": "00:00",
+     "end": "05:00",
+     "spc": null,
+     "nearest_mi": 391,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Battle Mountain, NV",
+     "score": 23,
+     "start": "12:00",
+     "end": "00:00",
+     "spc": null,
+     "nearest_mi": 18,
+     "within50": 1,
+     "on_time": 0
+    },
+    {
+     "near": "Spring Creek, NV",
+     "score": 23,
+     "start": "23:00",
+     "end": "03:00",
+     "spc": null,
+     "nearest_mi": 110,
+     "within50": 0,
+     "on_time": 0
+    }
+   ]
+  }
+ }
+}

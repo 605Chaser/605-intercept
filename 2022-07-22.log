@@ -1,0 +1,245 @@
+{
+ "day": "2022-07-22",
+ "all_reports": 469,
+ "counts": {
+  "tornado": 19,
+  "hail": 36,
+  "wind": 260,
+  "winter": 0
+ },
+ "spc_max": {
+  "tornado": 0.0,
+  "hail": 5.0,
+  "wind": 5.0
+ },
+ "missing": [],
+ "variants": {
+  "model_only": {
+   "tornado": [
+    {
+     "near": "Jewell, IA",
+     "score": 13,
+     "start": "00:00",
+     "end": "03:00",
+     "spc": 0,
+     "nearest_mi": 284,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "hail": [
+    {
+     "near": "Hinckley, IL",
+     "score": 47,
+     "start": "10:00",
+     "end": "12:00",
+     "spc": 5,
+     "nearest_mi": 37,
+     "within50": 10,
+     "on_time": 0
+    },
+    {
+     "near": "Ashley, ND",
+     "score": 44,
+     "start": "10:00",
+     "end": "12:00",
+     "spc": 5,
+     "nearest_mi": 71,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Ravenna, NE",
+     "score": 40,
+     "start": "23:00",
+     "end": "02:00",
+     "spc": 5,
+     "nearest_mi": 9,
+     "within50": 5,
+     "on_time": 0
+    },
+    {
+     "near": "Mapleton, IA",
+     "score": 37,
+     "start": "23:00",
+     "end": "03:00",
+     "spc": 5,
+     "nearest_mi": 179,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Natchez, MS",
+     "score": 36,
+     "start": "12:00",
+     "end": "13:00",
+     "spc": 0,
+     "nearest_mi": 734,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "wind": [
+    {
+     "near": "Lexington, NE",
+     "score": 35,
+     "start": "23:00",
+     "end": "02:00",
+     "spc": 5,
+     "nearest_mi": 44,
+     "within50": 1,
+     "on_time": 0
+    },
+    {
+     "near": "Mapleton, IA",
+     "score": 32,
+     "start": "01:00",
+     "end": "02:00",
+     "spc": 5,
+     "nearest_mi": 179,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Corona de Tucson, AZ",
+     "score": 32,
+     "start": "19:00",
+     "end": "23:00",
+     "spc": 0,
+     "nearest_mi": 585,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Sells, AZ",
+     "score": 30,
+     "start": "19:00",
+     "end": "22:00",
+     "spc": 0,
+     "nearest_mi": 585,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Leoti, KS",
+     "score": 30,
+     "start": "00:00",
+     "end": "01:00",
+     "spc": 0,
+     "nearest_mi": 14,
+     "within50": 5,
+     "on_time": 5
+    }
+   ],
+   "winter": []
+  },
+  "live": {
+   "tornado": [],
+   "hail": [
+    {
+     "near": "Byron, IL",
+     "score": 37,
+     "start": "07:00",
+     "end": "12:00",
+     "spc": 5,
+     "nearest_mi": 21,
+     "within50": 1,
+     "on_time": 1
+    },
+    {
+     "near": "Jewell, IA",
+     "score": 30,
+     "start": "01:00",
+     "end": "04:00",
+     "spc": 5,
+     "nearest_mi": 206,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Denison, IA",
+     "score": 30,
+     "start": "23:00",
+     "end": "02:00",
+     "spc": 5,
+     "nearest_mi": 195,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Lancaster, WI",
+     "score": 30,
+     "start": "04:00",
+     "end": "11:00",
+     "spc": 5,
+     "nearest_mi": 63,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Ravenna, NE",
+     "score": 28,
+     "start": "23:00",
+     "end": "02:00",
+     "spc": 5,
+     "nearest_mi": 9,
+     "within50": 5,
+     "on_time": 0
+    }
+   ],
+   "wind": [
+    {
+     "near": "Mapleton, IA",
+     "score": 33,
+     "start": "01:00",
+     "end": "02:00",
+     "spc": 5,
+     "nearest_mi": 179,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Lexington, NE",
+     "score": 31,
+     "start": "22:00",
+     "end": "01:00",
+     "spc": 5,
+     "nearest_mi": 37,
+     "within50": 1,
+     "on_time": 0
+    },
+    {
+     "near": "Poplar Grove, IL",
+     "score": 31,
+     "start": "10:00",
+     "end": "12:00",
+     "spc": 5,
+     "nearest_mi": 33,
+     "within50": 12,
+     "on_time": 9
+    },
+    {
+     "near": "Aplington, IA",
+     "score": 24,
+     "start": "01:00",
+     "end": "05:00",
+     "spc": 5,
+     "nearest_mi": 76,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Asbury, IA",
+     "score": 21,
+     "start": "02:00",
+     "end": "07:00",
+     "spc": 5,
+     "nearest_mi": 7,
+     "within50": 5,
+     "on_time": 2
+    }
+   ],
+   "winter": []
+  }
+ }
+}

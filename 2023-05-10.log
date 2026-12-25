@@ -1,0 +1,358 @@
+{
+ "day": "2023-05-10",
+ "all_reports": 279,
+ "counts": {
+  "tornado": 13,
+  "hail": 88,
+  "wind": 47,
+  "winter": 0
+ },
+ "spc_max": {
+  "tornado": 10.0,
+  "hail": 30.0,
+  "wind": 15.0
+ },
+ "missing": [],
+ "variants": {
+  "model_only": {
+   "tornado": [
+    {
+     "near": "Wray, CO",
+     "score": 39,
+     "start": "21:00",
+     "end": "00:00",
+     "spc": 10,
+     "nearest_mi": 55,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Corpus Christi, TX",
+     "score": 30,
+     "start": "17:00",
+     "end": "21:00",
+     "spc": 0,
+     "nearest_mi": 406,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Winters, TX",
+     "score": 29,
+     "start": "11:00",
+     "end": "12:00",
+     "spc": 0,
+     "nearest_mi": 353,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "McCook, NE",
+     "score": 27,
+     "start": "00:00",
+     "end": "01:00",
+     "spc": 5,
+     "nearest_mi": 41,
+     "within50": 2,
+     "on_time": 0
+    },
+    {
+     "near": "Sutherland, NE",
+     "score": 27,
+     "start": "23:00",
+     "end": "02:00",
+     "spc": 2,
+     "nearest_mi": 122,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "hail": [
+    {
+     "near": "Wray, CO",
+     "score": 81,
+     "start": "21:00",
+     "end": "00:00",
+     "spc": 30,
+     "nearest_mi": 6,
+     "within50": 8,
+     "on_time": 8
+    },
+    {
+     "near": "Ricardo, TX",
+     "score": 75,
+     "start": "12:00",
+     "end": "23:00",
+     "spc": 0,
+     "nearest_mi": 430,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Byers, CO",
+     "score": 62,
+     "start": "21:00",
+     "end": "01:00",
+     "spc": 30,
+     "nearest_mi": 5,
+     "within50": 42,
+     "on_time": 42
+    },
+    {
+     "near": "North Platte, NE",
+     "score": 58,
+     "start": "21:00",
+     "end": "01:00",
+     "spc": 15,
+     "nearest_mi": 64,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Laguna Vista, TX",
+     "score": 54,
+     "start": "12:00",
+     "end": "15:00",
+     "spc": 0,
+     "nearest_mi": 507,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "wind": [
+    {
+     "near": "Trenton, NE",
+     "score": 34,
+     "start": "20:00",
+     "end": "02:00",
+     "spc": 15,
+     "nearest_mi": 29,
+     "within50": 1,
+     "on_time": 1
+    },
+    {
+     "near": "Danbury, TX",
+     "score": 28,
+     "start": "12:00",
+     "end": "17:00",
+     "spc": 5,
+     "nearest_mi": 183,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Seadrift, TX",
+     "score": 28,
+     "start": "12:00",
+     "end": "20:00",
+     "spc": 0,
+     "nearest_mi": 297,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Brush, CO",
+     "score": 27,
+     "start": "22:00",
+     "end": "01:00",
+     "spc": 15,
+     "nearest_mi": 32,
+     "within50": 1,
+     "on_time": 1
+    },
+    {
+     "near": "Lamar, CO",
+     "score": 26,
+     "start": "22:00",
+     "end": "00:00",
+     "spc": 15,
+     "nearest_mi": 49,
+     "within50": 1,
+     "on_time": 1
+    }
+   ],
+   "winter": [
+    {
+     "near": "Leadville North, CO",
+     "score": 15,
+     "start": "03:00",
+     "end": "12:00",
+     "spc": null,
+     "nearest_mi": null,
+     "within50": 0,
+     "on_time": 0
+    }
+   ]
+  },
+  "live": {
+   "tornado": [
+    {
+     "near": "Wray, CO",
+     "score": 72,
+     "start": "21:00",
+     "end": "00:00",
+     "spc": 10,
+     "nearest_mi": 55,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Byers, CO",
+     "score": 40,
+     "start": "22:00",
+     "end": "00:00",
+     "spc": 10,
+     "nearest_mi": 33,
+     "within50": 8,
+     "on_time": 8
+    },
+    {
+     "near": "North Platte, NE",
+     "score": 35,
+     "start": "21:00",
+     "end": "02:00",
+     "spc": 5,
+     "nearest_mi": 81,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Colby, KS",
+     "score": 26,
+     "start": "22:00",
+     "end": "00:00",
+     "spc": 5,
+     "nearest_mi": 15,
+     "within50": 2,
+     "on_time": 2
+    },
+    {
+     "near": "Hugo, CO",
+     "score": 25,
+     "start": "07:00",
+     "end": "12:00",
+     "spc": 2,
+     "nearest_mi": 86,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "hail": [
+    {
+     "near": "Wray, CO",
+     "score": 82,
+     "start": "21:00",
+     "end": "00:00",
+     "spc": 30,
+     "nearest_mi": 6,
+     "within50": 8,
+     "on_time": 8
+    },
+    {
+     "near": "Byers, CO",
+     "score": 65,
+     "start": "21:00",
+     "end": "01:00",
+     "spc": 30,
+     "nearest_mi": 5,
+     "within50": 42,
+     "on_time": 42
+    },
+    {
+     "near": "Ogallala, NE",
+     "score": 46,
+     "start": "22:00",
+     "end": "02:00",
+     "spc": 15,
+     "nearest_mi": 53,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Atwood, KS",
+     "score": 46,
+     "start": "20:00",
+     "end": "02:00",
+     "spc": 30,
+     "nearest_mi": 16,
+     "within50": 9,
+     "on_time": 9
+    },
+    {
+     "near": "Kimball, NE",
+     "score": 38,
+     "start": "00:00",
+     "end": "02:00",
+     "spc": 15,
+     "nearest_mi": 23,
+     "within50": 2,
+     "on_time": 2
+    }
+   ],
+   "wind": [
+    {
+     "near": "Imperial, NE",
+     "score": 62,
+     "start": "21:00",
+     "end": "01:00",
+     "spc": 15,
+     "nearest_mi": 38,
+     "within50": 1,
+     "on_time": 1
+    },
+    {
+     "near": "Brush, CO",
+     "score": 52,
+     "start": "22:00",
+     "end": "01:00",
+     "spc": 15,
+     "nearest_mi": 32,
+     "within50": 1,
+     "on_time": 1
+    },
+    {
+     "near": "Lamar, CO",
+     "score": 50,
+     "start": "22:00",
+     "end": "00:00",
+     "spc": 15,
+     "nearest_mi": 49,
+     "within50": 1,
+     "on_time": 1
+    },
+    {
+     "near": "Goodland, KS",
+     "score": 45,
+     "start": "20:00",
+     "end": "01:00",
+     "spc": 15,
+     "nearest_mi": 9,
+     "within50": 8,
+     "on_time": 8
+    },
+    {
+     "near": "Oshkosh, NE",
+     "score": 39,
+     "start": "00:00",
+     "end": "03:00",
+     "spc": 15,
+     "nearest_mi": 85,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "winter": [
+    {
+     "near": "Leadville North, CO",
+     "score": 15,
+     "start": "03:00",
+     "end": "12:00",
+     "spc": null,
+     "nearest_mi": null,
+     "within50": 0,
+     "on_time": 0
+    }
+   ]
+  }
+ }
+}

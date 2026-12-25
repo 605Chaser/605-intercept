@@ -1,0 +1,398 @@
+{
+ "day": "2025-05-17",
+ "all_reports": 512,
+ "counts": {
+  "tornado": 1,
+  "hail": 99,
+  "wind": 184,
+  "winter": 0
+ },
+ "spc_max": {
+  "tornado": 5.0,
+  "hail": 30.0,
+  "wind": 30.0
+ },
+ "missing": [],
+ "variants": {
+  "model_only": {
+   "tornado": [
+    {
+     "near": "Gatesville, TX",
+     "score": 50,
+     "start": "21:00",
+     "end": "01:00",
+     "spc": 5,
+     "nearest_mi": 238,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Midlothian, TX",
+     "score": 40,
+     "start": "21:00",
+     "end": "01:00",
+     "spc": 5,
+     "nearest_mi": 162,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Langston, OK",
+     "score": 32,
+     "start": "23:00",
+     "end": "01:00",
+     "spc": 2,
+     "nearest_mi": 81,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Hilltop Lakes, TX",
+     "score": 31,
+     "start": "22:00",
+     "end": "03:00",
+     "spc": 0,
+     "nearest_mi": 264,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Quinton, OK",
+     "score": 31,
+     "start": "23:00",
+     "end": "01:00",
+     "spc": 2,
+     "nearest_mi": 113,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "hail": [
+    {
+     "near": "Balch Springs, TX",
+     "score": 85,
+     "start": "21:00",
+     "end": "01:00",
+     "spc": 30,
+     "nearest_mi": 64,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Gatesville, TX",
+     "score": 79,
+     "start": "21:00",
+     "end": "01:00",
+     "spc": 30,
+     "nearest_mi": 54,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Muenster, TX",
+     "score": 76,
+     "start": "20:00",
+     "end": "00:00",
+     "spc": 30,
+     "nearest_mi": 5,
+     "within50": 3,
+     "on_time": 3
+    },
+    {
+     "near": "Elm Creek, TX",
+     "score": 76,
+     "start": "21:00",
+     "end": "01:00",
+     "spc": 15,
+     "nearest_mi": 143,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Holly Lake Ranch, TX",
+     "score": 76,
+     "start": "22:00",
+     "end": "03:00",
+     "spc": 30,
+     "nearest_mi": 142,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "wind": [
+    {
+     "near": "Rosita North, TX",
+     "score": 73,
+     "start": "22:00",
+     "end": "01:00",
+     "spc": 5,
+     "nearest_mi": 159,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Lake Kiowa, TX",
+     "score": 72,
+     "start": "20:00",
+     "end": "00:00",
+     "spc": 30,
+     "nearest_mi": 13,
+     "within50": 8,
+     "on_time": 8
+    },
+    {
+     "near": "Hamilton, TX",
+     "score": 69,
+     "start": "21:00",
+     "end": "01:00",
+     "spc": 30,
+     "nearest_mi": 43,
+     "within50": 1,
+     "on_time": 1
+    },
+    {
+     "near": "Eden, TX",
+     "score": 62,
+     "start": "21:00",
+     "end": "23:00",
+     "spc": 15,
+     "nearest_mi": 43,
+     "within50": 1,
+     "on_time": 1
+    },
+    {
+     "near": "Langston, OK",
+     "score": 54,
+     "start": "23:00",
+     "end": "01:00",
+     "spc": 15,
+     "nearest_mi": 40,
+     "within50": 2,
+     "on_time": 0
+    }
+   ],
+   "winter": [
+    {
+     "near": "Jackson, WY",
+     "score": 21,
+     "start": "02:00",
+     "end": "08:00",
+     "spc": null,
+     "nearest_mi": null,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Dillon, MT",
+     "score": 19,
+     "start": "03:00",
+     "end": "12:00",
+     "spc": null,
+     "nearest_mi": null,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Challis, ID",
+     "score": 19,
+     "start": "02:00",
+     "end": "12:00",
+     "spc": null,
+     "nearest_mi": null,
+     "within50": 0,
+     "on_time": 0
+    }
+   ]
+  },
+  "live": {
+   "tornado": [
+    {
+     "near": "Balch Springs, TX",
+     "score": 47,
+     "start": "21:00",
+     "end": "01:00",
+     "spc": 5,
+     "nearest_mi": 147,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Gatesville, TX",
+     "score": 40,
+     "start": "21:00",
+     "end": "01:00",
+     "spc": 5,
+     "nearest_mi": 238,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Holly Lake Ranch, TX",
+     "score": 31,
+     "start": "23:00",
+     "end": "03:00",
+     "spc": 5,
+     "nearest_mi": 192,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Muenster, TX",
+     "score": 27,
+     "start": "20:00",
+     "end": "23:00",
+     "spc": 5,
+     "nearest_mi": 68,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Palo Pinto, TX",
+     "score": 26,
+     "start": "21:00",
+     "end": "22:00",
+     "spc": 5,
+     "nearest_mi": 153,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "hail": [
+    {
+     "near": "Balch Springs, TX",
+     "score": 83,
+     "start": "21:00",
+     "end": "01:00",
+     "spc": 30,
+     "nearest_mi": 64,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Muenster, TX",
+     "score": 71,
+     "start": "20:00",
+     "end": "00:00",
+     "spc": 30,
+     "nearest_mi": 5,
+     "within50": 3,
+     "on_time": 3
+    },
+    {
+     "near": "Glen Rose, TX",
+     "score": 68,
+     "start": "20:00",
+     "end": "01:00",
+     "spc": 30,
+     "nearest_mi": 29,
+     "within50": 3,
+     "on_time": 3
+    },
+    {
+     "near": "Bogata, TX",
+     "score": 64,
+     "start": "22:00",
+     "end": "01:00",
+     "spc": 30,
+     "nearest_mi": 85,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Byng, OK",
+     "score": 59,
+     "start": "21:00",
+     "end": "00:00",
+     "spc": 15,
+     "nearest_mi": 6,
+     "within50": 8,
+     "on_time": 5
+    }
+   ],
+   "wind": [
+    {
+     "near": "Lake Kiowa, TX",
+     "score": 82,
+     "start": "20:00",
+     "end": "00:00",
+     "spc": 30,
+     "nearest_mi": 13,
+     "within50": 8,
+     "on_time": 8
+    },
+    {
+     "near": "DeCordova, TX",
+     "score": 70,
+     "start": "20:00",
+     "end": "01:00",
+     "spc": 30,
+     "nearest_mi": 37,
+     "within50": 4,
+     "on_time": 4
+    },
+    {
+     "near": "Emory, TX",
+     "score": 57,
+     "start": "23:00",
+     "end": "02:00",
+     "spc": 30,
+     "nearest_mi": 31,
+     "within50": 3,
+     "on_time": 3
+    },
+    {
+     "near": "Goldthwaite, TX",
+     "score": 53,
+     "start": "21:00",
+     "end": "01:00",
+     "spc": 15,
+     "nearest_mi": 69,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Antlers, OK",
+     "score": 47,
+     "start": "23:00",
+     "end": "00:00",
+     "spc": 15,
+     "nearest_mi": 30,
+     "within50": 4,
+     "on_time": 1
+    }
+   ],
+   "winter": [
+    {
+     "near": "Jackson, WY",
+     "score": 21,
+     "start": "02:00",
+     "end": "08:00",
+     "spc": null,
+     "nearest_mi": null,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Dillon, MT",
+     "score": 19,
+     "start": "03:00",
+     "end": "12:00",
+     "spc": null,
+     "nearest_mi": null,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Challis, ID",
+     "score": 19,
+     "start": "02:00",
+     "end": "12:00",
+     "spc": null,
+     "nearest_mi": null,
+     "within50": 0,
+     "on_time": 0
+    }
+   ]
+  }
+ }
+}

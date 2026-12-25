@@ -1,0 +1,336 @@
+{
+ "day": "2024-06-23",
+ "all_reports": 677,
+ "counts": {
+  "tornado": 1,
+  "hail": 15,
+  "wind": 205,
+  "winter": 0
+ },
+ "spc_max": {
+  "tornado": 10.0,
+  "hail": 15.0,
+  "wind": 30.0
+ },
+ "missing": [],
+ "variants": {
+  "model_only": {
+   "tornado": [
+    {
+     "near": "Farmington, NH",
+     "score": 73,
+     "start": "20:00",
+     "end": "00:00",
+     "spc": 10,
+     "nearest_mi": 65,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Woodsville, NH",
+     "score": 39,
+     "start": "19:00",
+     "end": "21:00",
+     "spc": 10,
+     "nearest_mi": 94,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Dover, VT",
+     "score": 33,
+     "start": "18:00",
+     "end": "23:00",
+     "spc": 10,
+     "nearest_mi": 34,
+     "within50": 1,
+     "on_time": 1
+    },
+    {
+     "near": "Warrensburg, NY",
+     "score": 19,
+     "start": "17:00",
+     "end": "20:00",
+     "spc": 5,
+     "nearest_mi": 113,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Wagner, SD",
+     "score": 16,
+     "start": "22:00",
+     "end": "03:00",
+     "spc": 0,
+     "nearest_mi": 1326,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "hail": [
+    {
+     "near": "Minot, ND",
+     "score": 51,
+     "start": "10:00",
+     "end": "12:00",
+     "spc": 5,
+     "nearest_mi": 44,
+     "within50": 1,
+     "on_time": 0
+    },
+    {
+     "near": "Farmington, NH",
+     "score": 42,
+     "start": "19:00",
+     "end": "23:00",
+     "spc": 5,
+     "nearest_mi": 29,
+     "within50": 2,
+     "on_time": 2
+    },
+    {
+     "near": "McClusky, ND",
+     "score": 38,
+     "start": "10:00",
+     "end": "12:00",
+     "spc": 5,
+     "nearest_mi": 126,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Watford City, ND",
+     "score": 34,
+     "start": "10:00",
+     "end": "12:00",
+     "spc": 5,
+     "nearest_mi": 77,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Jamestown, ND",
+     "score": 34,
+     "start": "10:00",
+     "end": "12:00",
+     "spc": 0,
+     "nearest_mi": 199,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "wind": [
+    {
+     "near": "Harrisburg, AR",
+     "score": 35,
+     "start": "22:00",
+     "end": "01:00",
+     "spc": 5,
+     "nearest_mi": 386,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Montgomery, VT",
+     "score": 27,
+     "start": "18:00",
+     "end": "20:00",
+     "spc": 15,
+     "nearest_mi": 35,
+     "within50": 4,
+     "on_time": 4
+    },
+    {
+     "near": "Gilford, NH",
+     "score": 26,
+     "start": "19:00",
+     "end": "00:00",
+     "spc": 30,
+     "nearest_mi": 11,
+     "within50": 16,
+     "on_time": 16
+    },
+    {
+     "near": "Nantucket, MA",
+     "score": 23,
+     "start": "07:00",
+     "end": "09:00",
+     "spc": 5,
+     "nearest_mi": 112,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Nogales, AZ",
+     "score": 19,
+     "start": "20:00",
+     "end": "23:00",
+     "spc": 0,
+     "nearest_mi": 22,
+     "within50": 2,
+     "on_time": 2
+    }
+   ],
+   "winter": []
+  },
+  "live": {
+   "tornado": [
+    {
+     "near": "Gilford, NH",
+     "score": 65,
+     "start": "20:00",
+     "end": "00:00",
+     "spc": 10,
+     "nearest_mi": 56,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Montpelier, VT",
+     "score": 40,
+     "start": "17:00",
+     "end": "21:00",
+     "spc": 10,
+     "nearest_mi": 103,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Gill, MA",
+     "score": 39,
+     "start": "18:00",
+     "end": "23:00",
+     "spc": 10,
+     "nearest_mi": 28,
+     "within50": 1,
+     "on_time": 1
+    },
+    {
+     "near": "Warrensburg, NY",
+     "score": 30,
+     "start": "17:00",
+     "end": "20:00",
+     "spc": 5,
+     "nearest_mi": 90,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Milan, NH",
+     "score": 18,
+     "start": "19:00",
+     "end": "23:00",
+     "spc": 5,
+     "nearest_mi": 146,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "hail": [
+    {
+     "near": "Williston, ND",
+     "score": 43,
+     "start": "10:00",
+     "end": "12:00",
+     "spc": 5,
+     "nearest_mi": 60,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Minot, ND",
+     "score": 37,
+     "start": "10:00",
+     "end": "12:00",
+     "spc": 5,
+     "nearest_mi": 44,
+     "within50": 1,
+     "on_time": 0
+    },
+    {
+     "near": "Alstead, NH",
+     "score": 36,
+     "start": "18:00",
+     "end": "23:00",
+     "spc": 5,
+     "nearest_mi": 19,
+     "within50": 3,
+     "on_time": 3
+    },
+    {
+     "near": "Plentywood, MT",
+     "score": 34,
+     "start": "02:00",
+     "end": "05:00",
+     "spc": 15,
+     "nearest_mi": 64,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Mineville, NY",
+     "score": 30,
+     "start": "17:00",
+     "end": "22:00",
+     "spc": 5,
+     "nearest_mi": 98,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "wind": [
+    {
+     "near": "Gilford, NH",
+     "score": 64,
+     "start": "19:00",
+     "end": "00:00",
+     "spc": 30,
+     "nearest_mi": 11,
+     "within50": 16,
+     "on_time": 16
+    },
+    {
+     "near": "Danby, VT",
+     "score": 53,
+     "start": "17:00",
+     "end": "23:00",
+     "spc": 30,
+     "nearest_mi": 11,
+     "within50": 13,
+     "on_time": 13
+    },
+    {
+     "near": "Morrisville, VT",
+     "score": 50,
+     "start": "18:00",
+     "end": "20:00",
+     "spc": 15,
+     "nearest_mi": 18,
+     "within50": 8,
+     "on_time": 8
+    },
+    {
+     "near": "Westfield, MA",
+     "score": 37,
+     "start": "21:00",
+     "end": "23:00",
+     "spc": 30,
+     "nearest_mi": 14,
+     "within50": 12,
+     "on_time": 8
+    },
+    {
+     "near": "Tupper Lake, NY",
+     "score": 34,
+     "start": "15:00",
+     "end": "20:00",
+     "spc": 15,
+     "nearest_mi": 28,
+     "within50": 5,
+     "on_time": 5
+    }
+   ],
+   "winter": []
+  }
+ }
+}

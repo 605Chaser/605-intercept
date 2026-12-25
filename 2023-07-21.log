@@ -1,0 +1,316 @@
+{
+ "day": "2023-07-21",
+ "all_reports": 413,
+ "counts": {
+  "tornado": 1,
+  "hail": 16,
+  "wind": 236,
+  "winter": 0
+ },
+ "spc_max": {
+  "tornado": 2.0,
+  "hail": 15.0,
+  "wind": 15.0
+ },
+ "missing": [],
+ "variants": {
+  "model_only": {
+   "tornado": [
+    {
+     "near": "Hot Springs National Park, AR",
+     "score": 45,
+     "start": "20:00",
+     "end": "23:00",
+     "spc": 0,
+     "nearest_mi": 374,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Prairie Grove, AR",
+     "score": 38,
+     "start": "12:00",
+     "end": "14:00",
+     "spc": 0,
+     "nearest_mi": 449,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Friars Point, MS",
+     "score": 21,
+     "start": "20:00",
+     "end": "00:00",
+     "spc": 0,
+     "nearest_mi": 245,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Uniontown, AL",
+     "score": 17,
+     "start": "09:00",
+     "end": "12:00",
+     "spc": 0,
+     "nearest_mi": 158,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Duck Hill, MS",
+     "score": 15,
+     "start": "00:00",
+     "end": "01:00",
+     "spc": 0,
+     "nearest_mi": 185,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "hail": [
+    {
+     "near": "Hot Springs National Park, AR",
+     "score": 66,
+     "start": "17:00",
+     "end": "01:00",
+     "spc": 5,
+     "nearest_mi": 627,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "De Witt, AR",
+     "score": 62,
+     "start": "12:00",
+     "end": "01:00",
+     "spc": 5,
+     "nearest_mi": 677,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Grenada, MS",
+     "score": 57,
+     "start": "23:00",
+     "end": "01:00",
+     "spc": 5,
+     "nearest_mi": 749,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Germantown, TN",
+     "score": 52,
+     "start": "19:00",
+     "end": "01:00",
+     "spc": 5,
+     "nearest_mi": 675,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Hatfield, MA",
+     "score": 47,
+     "start": "16:00",
+     "end": "00:00",
+     "spc": 5,
+     "nearest_mi": 57,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "wind": [
+    {
+     "near": "Mikoma, MS",
+     "score": 61,
+     "start": "23:00",
+     "end": "01:00",
+     "spc": 15,
+     "nearest_mi": 82,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Stuttgart, AR",
+     "score": 59,
+     "start": "19:00",
+     "end": "01:00",
+     "spc": 15,
+     "nearest_mi": 49,
+     "within50": 1,
+     "on_time": 0
+    },
+    {
+     "near": "Perryville, AR",
+     "score": 46,
+     "start": "19:00",
+     "end": "23:00",
+     "spc": 15,
+     "nearest_mi": 11,
+     "within50": 5,
+     "on_time": 0
+    },
+    {
+     "near": "Memphis, TN",
+     "score": 32,
+     "start": "12:00",
+     "end": "14:00",
+     "spc": 15,
+     "nearest_mi": 6,
+     "within50": 20,
+     "on_time": 0
+    },
+    {
+     "near": "Florida City, FL",
+     "score": 31,
+     "start": "17:00",
+     "end": "19:00",
+     "spc": 0,
+     "nearest_mi": 103,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "winter": []
+  },
+  "live": {
+   "tornado": [
+    {
+     "near": "Woodbridge, CT",
+     "score": 26,
+     "start": "17:00",
+     "end": "01:00",
+     "spc": 2,
+     "nearest_mi": 866,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Gill, MA",
+     "score": 26,
+     "start": "15:00",
+     "end": "00:00",
+     "spc": 2,
+     "nearest_mi": 932,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Woodstock, NY",
+     "score": 12,
+     "start": "20:00",
+     "end": "23:00",
+     "spc": 2,
+     "nearest_mi": 841,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "hail": [
+    {
+     "near": "Clarendon, AR",
+     "score": 39,
+     "start": "12:00",
+     "end": "01:00",
+     "spc": 5,
+     "nearest_mi": 662,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Salem, AR",
+     "score": 37,
+     "start": "17:00",
+     "end": "01:00",
+     "spc": 5,
+     "nearest_mi": 617,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Charleston, MS",
+     "score": 35,
+     "start": "23:00",
+     "end": "01:00",
+     "spc": 5,
+     "nearest_mi": 734,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Las Vegas, NM",
+     "score": 33,
+     "start": "23:00",
+     "end": "01:00",
+     "spc": 15,
+     "nearest_mi": 35,
+     "within50": 2,
+     "on_time": 2
+    },
+    {
+     "near": "Bolivar, TN",
+     "score": 32,
+     "start": "21:00",
+     "end": "01:00",
+     "spc": 5,
+     "nearest_mi": 699,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "wind": [
+    {
+     "near": "Clarendon, AR",
+     "score": 58,
+     "start": "19:00",
+     "end": "01:00",
+     "spc": 15,
+     "nearest_mi": 47,
+     "within50": 4,
+     "on_time": 0
+    },
+    {
+     "near": "Grenada, MS",
+     "score": 56,
+     "start": "23:00",
+     "end": "01:00",
+     "spc": 15,
+     "nearest_mi": 69,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Morrilton, AR",
+     "score": 40,
+     "start": "19:00",
+     "end": "23:00",
+     "spc": 15,
+     "nearest_mi": 29,
+     "within50": 4,
+     "on_time": 0
+    },
+    {
+     "near": "Memphis, TN",
+     "score": 37,
+     "start": "12:00",
+     "end": "14:00",
+     "spc": 15,
+     "nearest_mi": 6,
+     "within50": 20,
+     "on_time": 0
+    },
+    {
+     "near": "Booneville, MS",
+     "score": 30,
+     "start": "22:00",
+     "end": "03:00",
+     "spc": 15,
+     "nearest_mi": 30,
+     "within50": 14,
+     "on_time": 3
+    }
+   ],
+   "winter": []
+  }
+ }
+}

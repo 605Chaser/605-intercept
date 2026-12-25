@@ -1,0 +1,184 @@
+{
+ "day": "2023-05-01",
+ "all_reports": 341,
+ "counts": {
+  "tornado": 0,
+  "hail": 0,
+  "wind": 5,
+  "winter": 66
+ },
+ "spc_max": {
+  "tornado": 0.0,
+  "hail": 0.0,
+  "wind": 5.0
+ },
+ "missing": [],
+ "variants": {
+  "model_only": {
+   "tornado": [],
+   "hail": [
+    {
+     "near": "Orofino, ID",
+     "score": 28,
+     "start": "21:00",
+     "end": "01:00",
+     "spc": 0,
+     "nearest_mi": null,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "wind": [],
+   "winter": [
+    {
+     "near": "West Ishpeming, MI",
+     "score": 48,
+     "start": "12:00",
+     "end": "12:00",
+     "spc": null,
+     "nearest_mi": 0,
+     "within50": 45,
+     "on_time": 45
+    },
+    {
+     "near": "Parsons, WV",
+     "score": 19,
+     "start": "05:00",
+     "end": "12:00",
+     "spc": null,
+     "nearest_mi": 3,
+     "within50": 3,
+     "on_time": 3
+    },
+    {
+     "near": "Cadillac, MI",
+     "score": 19,
+     "start": "22:00",
+     "end": "06:00",
+     "spc": null,
+     "nearest_mi": 56,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Twain Harte, CA",
+     "score": 17,
+     "start": "03:00",
+     "end": "12:00",
+     "spc": null,
+     "nearest_mi": 1603,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Newberry, MI",
+     "score": 17,
+     "start": "18:00",
+     "end": "12:00",
+     "spc": null,
+     "nearest_mi": 31,
+     "within50": 4,
+     "on_time": 4
+    }
+   ]
+  },
+  "live": {
+   "tornado": [],
+   "hail": [],
+   "wind": [
+    {
+     "near": "Burns, OR",
+     "score": 32,
+     "start": "22:00",
+     "end": "01:00",
+     "spc": 5,
+     "nearest_mi": 14,
+     "within50": 5,
+     "on_time": 5
+    },
+    {
+     "near": "Hines, OR",
+     "score": 18,
+     "start": "02:00",
+     "end": "03:00",
+     "spc": 5,
+     "nearest_mi": 68,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Lakeview, OR",
+     "score": 14,
+     "start": "00:00",
+     "end": "01:00",
+     "spc": 5,
+     "nearest_mi": 98,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Alturas, CA",
+     "score": 12,
+     "start": "10:00",
+     "end": "12:00",
+     "spc": 5,
+     "nearest_mi": 181,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "winter": [
+    {
+     "near": "West Ishpeming, MI",
+     "score": 48,
+     "start": "12:00",
+     "end": "12:00",
+     "spc": null,
+     "nearest_mi": 0,
+     "within50": 45,
+     "on_time": 45
+    },
+    {
+     "near": "Parsons, WV",
+     "score": 19,
+     "start": "05:00",
+     "end": "12:00",
+     "spc": null,
+     "nearest_mi": 3,
+     "within50": 3,
+     "on_time": 3
+    },
+    {
+     "near": "Cadillac, MI",
+     "score": 19,
+     "start": "22:00",
+     "end": "06:00",
+     "spc": null,
+     "nearest_mi": 56,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Twain Harte, CA",
+     "score": 17,
+     "start": "03:00",
+     "end": "12:00",
+     "spc": null,
+     "nearest_mi": 1603,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Newberry, MI",
+     "score": 17,
+     "start": "18:00",
+     "end": "12:00",
+     "spc": null,
+     "nearest_mi": 31,
+     "within50": 4,
+     "on_time": 4
+    }
+   ]
+  }
+ }
+}

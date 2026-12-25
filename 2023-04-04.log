@@ -1,0 +1,438 @@
+{
+ "day": "2023-04-04",
+ "all_reports": 2146,
+ "counts": {
+  "tornado": 30,
+  "hail": 385,
+  "wind": 98,
+  "winter": 630
+ },
+ "spc_max": {
+  "tornado": 15.0,
+  "hail": 30.0,
+  "wind": 30.0
+ },
+ "missing": [],
+ "variants": {
+  "model_only": {
+   "tornado": [
+    {
+     "near": "Reinbeck, IA",
+     "score": 87,
+     "start": "22:00",
+     "end": "01:00",
+     "spc": 15,
+     "nearest_mi": 74,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Tipton, IA",
+     "score": 64,
+     "start": "23:00",
+     "end": "02:00",
+     "spc": 15,
+     "nearest_mi": 33,
+     "within50": 4,
+     "on_time": 0
+    },
+    {
+     "near": "Humansville, MO",
+     "score": 48,
+     "start": "02:00",
+     "end": "05:00",
+     "spc": 5,
+     "nearest_mi": 123,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Freeport, IL",
+     "score": 48,
+     "start": "23:00",
+     "end": "04:00",
+     "spc": 10,
+     "nearest_mi": 64,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Harrison, AR",
+     "score": 45,
+     "start": "05:00",
+     "end": "08:00",
+     "spc": 15,
+     "nearest_mi": 15,
+     "within50": 1,
+     "on_time": 0
+    }
+   ],
+   "hail": [
+    {
+     "near": "Reinbeck, IA",
+     "score": 89,
+     "start": "21:00",
+     "end": "01:00",
+     "spc": 30,
+     "nearest_mi": 25,
+     "within50": 17,
+     "on_time": 9
+    },
+    {
+     "near": "Maquoketa, IA",
+     "score": 72,
+     "start": "22:00",
+     "end": "02:00",
+     "spc": 30,
+     "nearest_mi": 12,
+     "within50": 64,
+     "on_time": 2
+    },
+    {
+     "near": "New London, MO",
+     "score": 71,
+     "start": "12:00",
+     "end": "17:00",
+     "spc": 30,
+     "nearest_mi": 25,
+     "within50": 14,
+     "on_time": 0
+    },
+    {
+     "near": "Durand, IL",
+     "score": 68,
+     "start": "15:00",
+     "end": "19:00",
+     "spc": 30,
+     "nearest_mi": 8,
+     "within50": 24,
+     "on_time": 12
+    },
+    {
+     "near": "Decorah, IA",
+     "score": 63,
+     "start": "23:00",
+     "end": "01:00",
+     "spc": 15,
+     "nearest_mi": 39,
+     "within50": 3,
+     "on_time": 2
+    }
+   ],
+   "wind": [
+    {
+     "near": "Fayette, IA",
+     "score": 36,
+     "start": "22:00",
+     "end": "01:00",
+     "spc": 30,
+     "nearest_mi": 59,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Grant City, MO",
+     "score": 32,
+     "start": "23:00",
+     "end": "01:00",
+     "spc": 30,
+     "nearest_mi": 53,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Eldora, IA",
+     "score": 27,
+     "start": "21:00",
+     "end": "00:00",
+     "spc": 15,
+     "nearest_mi": 27,
+     "within50": 1,
+     "on_time": 0
+    },
+    {
+     "near": "Monroe City, MO",
+     "score": 21,
+     "start": "12:00",
+     "end": "15:00",
+     "spc": 30,
+     "nearest_mi": 39,
+     "within50": 2,
+     "on_time": 0
+    },
+    {
+     "near": "Newburg, WI",
+     "score": 21,
+     "start": "02:00",
+     "end": "06:00",
+     "spc": 5,
+     "nearest_mi": 62,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "winter": [
+    {
+     "near": "Rogers City, MI",
+     "score": 85,
+     "start": "00:00",
+     "end": "12:00",
+     "spc": null,
+     "nearest_mi": 39,
+     "within50": 2,
+     "on_time": 2
+    },
+    {
+     "near": "Grand Marais, MN",
+     "score": 70,
+     "start": "05:00",
+     "end": "09:00",
+     "spc": null,
+     "nearest_mi": 2,
+     "within50": 3,
+     "on_time": 0
+    },
+    {
+     "near": "Newberry, MI",
+     "score": 64,
+     "start": "02:00",
+     "end": "12:00",
+     "spc": null,
+     "nearest_mi": 45,
+     "within50": 1,
+     "on_time": 1
+    },
+    {
+     "near": "Jamestown, ND",
+     "score": 63,
+     "start": "19:00",
+     "end": "11:00",
+     "spc": null,
+     "nearest_mi": 8,
+     "within50": 11,
+     "on_time": 11
+    },
+    {
+     "near": "Cavalier, ND",
+     "score": 62,
+     "start": "01:00",
+     "end": "12:00",
+     "spc": null,
+     "nearest_mi": 2,
+     "within50": 4,
+     "on_time": 4
+    }
+   ]
+  },
+  "live": {
+   "tornado": [
+    {
+     "near": "Tipton, IA",
+     "score": 71,
+     "start": "23:00",
+     "end": "02:00",
+     "spc": 15,
+     "nearest_mi": 33,
+     "within50": 4,
+     "on_time": 0
+    },
+    {
+     "near": "Reinbeck, IA",
+     "score": 65,
+     "start": "22:00",
+     "end": "01:00",
+     "spc": 15,
+     "nearest_mi": 74,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Harrison, AR",
+     "score": 58,
+     "start": "05:00",
+     "end": "08:00",
+     "spc": 15,
+     "nearest_mi": 30,
+     "within50": 1,
+     "on_time": 0
+    },
+    {
+     "near": "Keosauqua, IA",
+     "score": 49,
+     "start": "06:00",
+     "end": "08:00",
+     "spc": 15,
+     "nearest_mi": 71,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Mountain Grove, MO",
+     "score": 48,
+     "start": "10:00",
+     "end": "12:00",
+     "spc": 15,
+     "nearest_mi": 86,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "hail": [
+    {
+     "near": "Muscatine, IA",
+     "score": 71,
+     "start": "23:00",
+     "end": "02:00",
+     "spc": 30,
+     "nearest_mi": 6,
+     "within50": 61,
+     "on_time": 0
+    },
+    {
+     "near": "Toledo, IA",
+     "score": 68,
+     "start": "21:00",
+     "end": "01:00",
+     "spc": 30,
+     "nearest_mi": 11,
+     "within50": 28,
+     "on_time": 11
+    },
+    {
+     "near": "Palmyra, MO",
+     "score": 67,
+     "start": "12:00",
+     "end": "16:00",
+     "spc": 30,
+     "nearest_mi": 7,
+     "within50": 14,
+     "on_time": 0
+    },
+    {
+     "near": "Forreston, IL",
+     "score": 62,
+     "start": "15:00",
+     "end": "19:00",
+     "spc": 30,
+     "nearest_mi": 14,
+     "within50": 23,
+     "on_time": 14
+    },
+    {
+     "near": "Lewistown, IL",
+     "score": 57,
+     "start": "13:00",
+     "end": "19:00",
+     "spc": 30,
+     "nearest_mi": 8,
+     "within50": 9,
+     "on_time": 0
+    }
+   ],
+   "wind": [
+    {
+     "near": "Monroe City, MO",
+     "score": 59,
+     "start": "12:00",
+     "end": "15:00",
+     "spc": 30,
+     "nearest_mi": 39,
+     "within50": 2,
+     "on_time": 0
+    },
+    {
+     "near": "Independence, IA",
+     "score": 59,
+     "start": "22:00",
+     "end": "01:00",
+     "spc": 30,
+     "nearest_mi": 50,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "West Burlington, IA",
+     "score": 56,
+     "start": "14:00",
+     "end": "17:00",
+     "spc": 30,
+     "nearest_mi": 44,
+     "within50": 4,
+     "on_time": 2
+    },
+    {
+     "near": "Osceola, IA",
+     "score": 54,
+     "start": "23:00",
+     "end": "01:00",
+     "spc": 30,
+     "nearest_mi": 1,
+     "within50": 1,
+     "on_time": 1
+    },
+    {
+     "near": "Petersburg, IL",
+     "score": 52,
+     "start": "14:00",
+     "end": "17:00",
+     "spc": 30,
+     "nearest_mi": 29,
+     "within50": 9,
+     "on_time": 0
+    }
+   ],
+   "winter": [
+    {
+     "near": "Rogers City, MI",
+     "score": 85,
+     "start": "00:00",
+     "end": "12:00",
+     "spc": null,
+     "nearest_mi": 39,
+     "within50": 2,
+     "on_time": 2
+    },
+    {
+     "near": "Grand Marais, MN",
+     "score": 70,
+     "start": "05:00",
+     "end": "09:00",
+     "spc": null,
+     "nearest_mi": 2,
+     "within50": 3,
+     "on_time": 0
+    },
+    {
+     "near": "Newberry, MI",
+     "score": 64,
+     "start": "02:00",
+     "end": "12:00",
+     "spc": null,
+     "nearest_mi": 45,
+     "within50": 1,
+     "on_time": 1
+    },
+    {
+     "near": "Jamestown, ND",
+     "score": 63,
+     "start": "19:00",
+     "end": "11:00",
+     "spc": null,
+     "nearest_mi": 8,
+     "within50": 11,
+     "on_time": 11
+    },
+    {
+     "near": "Cavalier, ND",
+     "score": 62,
+     "start": "01:00",
+     "end": "12:00",
+     "spc": null,
+     "nearest_mi": 2,
+     "within50": 4,
+     "on_time": 4
+    }
+   ]
+  }
+ }
+}

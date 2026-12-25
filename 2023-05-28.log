@@ -1,0 +1,265 @@
+{
+ "day": "2023-05-28",
+ "all_reports": 187,
+ "counts": {
+  "tornado": 3,
+  "hail": 46,
+  "wind": 6,
+  "winter": 0
+ },
+ "spc_max": {
+  "tornado": 0.0,
+  "hail": 15.0,
+  "wind": 5.0
+ },
+ "missing": [],
+ "variants": {
+  "model_only": {
+   "tornado": [
+    {
+     "near": "Buxton, NC",
+     "score": 17,
+     "start": "12:00",
+     "end": "19:00",
+     "spc": 0,
+     "nearest_mi": 1463,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Booker, TX",
+     "score": 16,
+     "start": "23:00",
+     "end": "03:00",
+     "spc": 0,
+     "nearest_mi": 89,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Seth Ward, TX",
+     "score": 12,
+     "start": "00:00",
+     "end": "03:00",
+     "spc": 0,
+     "nearest_mi": 22,
+     "within50": 1,
+     "on_time": 0
+    }
+   ],
+   "hail": [
+    {
+     "near": "Liberal, KS",
+     "score": 54,
+     "start": "19:00",
+     "end": "02:00",
+     "spc": 15,
+     "nearest_mi": 18,
+     "within50": 10,
+     "on_time": 10
+    },
+    {
+     "near": "McCamey, TX",
+     "score": 53,
+     "start": "20:00",
+     "end": "01:00",
+     "spc": 5,
+     "nearest_mi": 154,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Portales, NM",
+     "score": 49,
+     "start": "21:00",
+     "end": "01:00",
+     "spc": 5,
+     "nearest_mi": 121,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Lockney, TX",
+     "score": 47,
+     "start": "00:00",
+     "end": "03:00",
+     "spc": 5,
+     "nearest_mi": 28,
+     "within50": 1,
+     "on_time": 1
+    },
+    {
+     "near": "Lexington, NE",
+     "score": 46,
+     "start": "18:00",
+     "end": "02:00",
+     "spc": 5,
+     "nearest_mi": 45,
+     "within50": 3,
+     "on_time": 3
+    }
+   ],
+   "wind": [
+    {
+     "near": "Presidio, TX",
+     "score": 37,
+     "start": "20:00",
+     "end": "23:00",
+     "spc": 5,
+     "nearest_mi": 272,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Sanderson, TX",
+     "score": 34,
+     "start": "21:00",
+     "end": "01:00",
+     "spc": 5,
+     "nearest_mi": 195,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Buffalo, OK",
+     "score": 32,
+     "start": "20:00",
+     "end": "01:00",
+     "spc": 5,
+     "nearest_mi": 100,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Crane, TX",
+     "score": 24,
+     "start": "21:00",
+     "end": "01:00",
+     "spc": 5,
+     "nearest_mi": 106,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Sundown, TX",
+     "score": 23,
+     "start": "00:00",
+     "end": "02:00",
+     "spc": 5,
+     "nearest_mi": 22,
+     "within50": 3,
+     "on_time": 3
+    }
+   ],
+   "winter": []
+  },
+  "live": {
+   "tornado": [],
+   "hail": [
+    {
+     "near": "Plains, KS",
+     "score": 61,
+     "start": "20:00",
+     "end": "01:00",
+     "spc": 15,
+     "nearest_mi": 36,
+     "within50": 10,
+     "on_time": 10
+    },
+    {
+     "near": "Spearman, TX",
+     "score": 38,
+     "start": "00:00",
+     "end": "05:00",
+     "spc": 15,
+     "nearest_mi": 7,
+     "within50": 17,
+     "on_time": 7
+    },
+    {
+     "near": "Leoti, KS",
+     "score": 33,
+     "start": "20:00",
+     "end": "22:00",
+     "spc": 15,
+     "nearest_mi": 80,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Atwood, KS",
+     "score": 30,
+     "start": "00:00",
+     "end": "02:00",
+     "spc": 5,
+     "nearest_mi": 47,
+     "within50": 1,
+     "on_time": 1
+    },
+    {
+     "near": "Tulia, TX",
+     "score": 29,
+     "start": "00:00",
+     "end": "03:00",
+     "spc": 5,
+     "nearest_mi": 5,
+     "within50": 1,
+     "on_time": 1
+    }
+   ],
+   "wind": [
+    {
+     "near": "Beaver, OK",
+     "score": 32,
+     "start": "20:00",
+     "end": "01:00",
+     "spc": 5,
+     "nearest_mi": 63,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Crane, TX",
+     "score": 30,
+     "start": "21:00",
+     "end": "01:00",
+     "spc": 5,
+     "nearest_mi": 124,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Sundown, TX",
+     "score": 29,
+     "start": "00:00",
+     "end": "02:00",
+     "spc": 5,
+     "nearest_mi": 22,
+     "within50": 3,
+     "on_time": 3
+    },
+    {
+     "near": "Sanderson, TX",
+     "score": 27,
+     "start": "22:00",
+     "end": "01:00",
+     "spc": 5,
+     "nearest_mi": 213,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Johnson, KS",
+     "score": 24,
+     "start": "21:00",
+     "end": "01:00",
+     "spc": 5,
+     "nearest_mi": 27,
+     "within50": 1,
+     "on_time": 1
+    }
+   ],
+   "winter": []
+  }
+ }
+}

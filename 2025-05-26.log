@@ -1,0 +1,336 @@
+{
+ "day": "2025-05-26",
+ "all_reports": 392,
+ "counts": {
+  "tornado": 7,
+  "hail": 97,
+  "wind": 159,
+  "winter": 0
+ },
+ "spc_max": {
+  "tornado": 2.0,
+  "hail": 30.0,
+  "wind": 30.0
+ },
+ "missing": [],
+ "variants": {
+  "model_only": {
+   "tornado": [
+    {
+     "near": "Wortham, TX",
+     "score": 50,
+     "start": "22:00",
+     "end": "02:00",
+     "spc": 2,
+     "nearest_mi": 213,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Holland, TX",
+     "score": 50,
+     "start": "22:00",
+     "end": "01:00",
+     "spc": 2,
+     "nearest_mi": 146,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Laughlin Air Force Base, TX",
+     "score": 44,
+     "start": "04:00",
+     "end": "06:00",
+     "spc": 0,
+     "nearest_mi": 113,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Hico, TX",
+     "score": 35,
+     "start": "21:00",
+     "end": "00:00",
+     "spc": 2,
+     "nearest_mi": 129,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Johnson City, TX",
+     "score": 27,
+     "start": "21:00",
+     "end": "01:00",
+     "spc": 2,
+     "nearest_mi": 83,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "hail": [
+    {
+     "near": "Ballinger, TX",
+     "score": 86,
+     "start": "19:00",
+     "end": "01:00",
+     "spc": 30,
+     "nearest_mi": 19,
+     "within50": 19,
+     "on_time": 19
+    },
+    {
+     "near": "Gatesville, TX",
+     "score": 81,
+     "start": "21:00",
+     "end": "01:00",
+     "spc": 15,
+     "nearest_mi": 74,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Wortham, TX",
+     "score": 74,
+     "start": "21:00",
+     "end": "02:00",
+     "spc": 15,
+     "nearest_mi": 72,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Ranger, TX",
+     "score": 70,
+     "start": "19:00",
+     "end": "01:00",
+     "spc": 30,
+     "nearest_mi": 23,
+     "within50": 3,
+     "on_time": 3
+    },
+    {
+     "near": "Big Spring, TX",
+     "score": 70,
+     "start": "19:00",
+     "end": "01:00",
+     "spc": 15,
+     "nearest_mi": 27,
+     "within50": 4,
+     "on_time": 4
+    }
+   ],
+   "wind": [
+    {
+     "near": "Bangs, TX",
+     "score": 85,
+     "start": "22:00",
+     "end": "01:00",
+     "spc": 30,
+     "nearest_mi": 60,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Gatesville, TX",
+     "score": 81,
+     "start": "23:00",
+     "end": "01:00",
+     "spc": 15,
+     "nearest_mi": 24,
+     "within50": 6,
+     "on_time": 3
+    },
+    {
+     "near": "Corsicana, TX",
+     "score": 62,
+     "start": "23:00",
+     "end": "01:00",
+     "spc": 15,
+     "nearest_mi": 98,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Mertzon, TX",
+     "score": 54,
+     "start": "20:00",
+     "end": "23:00",
+     "spc": 15,
+     "nearest_mi": 28,
+     "within50": 1,
+     "on_time": 1
+    },
+    {
+     "near": "Johnson City, TX",
+     "score": 43,
+     "start": "21:00",
+     "end": "01:00",
+     "spc": 30,
+     "nearest_mi": 31,
+     "within50": 4,
+     "on_time": 4
+    }
+   ],
+   "winter": []
+  },
+  "live": {
+   "tornado": [
+    {
+     "near": "Temple, TX",
+     "score": 32,
+     "start": "22:00",
+     "end": "01:00",
+     "spc": 2,
+     "nearest_mi": 147,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Fairfield, TX",
+     "score": 27,
+     "start": "23:00",
+     "end": "03:00",
+     "spc": 2,
+     "nearest_mi": 209,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Kingsland, TX",
+     "score": 27,
+     "start": "21:00",
+     "end": "01:00",
+     "spc": 2,
+     "nearest_mi": 76,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Comanche, TX",
+     "score": 21,
+     "start": "22:00",
+     "end": "00:00",
+     "spc": 2,
+     "nearest_mi": 100,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Yazoo City, MS",
+     "score": 20,
+     "start": "19:00",
+     "end": "21:00",
+     "spc": 2,
+     "nearest_mi": 36,
+     "within50": 2,
+     "on_time": 2
+    }
+   ],
+   "hail": [
+    {
+     "near": "Eden, TX",
+     "score": 81,
+     "start": "20:00",
+     "end": "01:00",
+     "spc": 30,
+     "nearest_mi": 22,
+     "within50": 19,
+     "on_time": 19
+    },
+    {
+     "near": "Goldthwaite, TX",
+     "score": 73,
+     "start": "21:00",
+     "end": "01:00",
+     "spc": 30,
+     "nearest_mi": 71,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Fredericksburg, TX",
+     "score": 55,
+     "start": "21:00",
+     "end": "03:00",
+     "spc": 30,
+     "nearest_mi": 1,
+     "within50": 25,
+     "on_time": 25
+    },
+    {
+     "near": "Sterling City, TX",
+     "score": 52,
+     "start": "19:00",
+     "end": "01:00",
+     "spc": 30,
+     "nearest_mi": 15,
+     "within50": 14,
+     "on_time": 14
+    },
+    {
+     "near": "Cisco, TX",
+     "score": 51,
+     "start": "19:00",
+     "end": "01:00",
+     "spc": 30,
+     "nearest_mi": 4,
+     "within50": 2,
+     "on_time": 2
+    }
+   ],
+   "wind": [
+    {
+     "near": "Brady, TX",
+     "score": 81,
+     "start": "22:00",
+     "end": "01:00",
+     "spc": 30,
+     "nearest_mi": 46,
+     "within50": 1,
+     "on_time": 1
+    },
+    {
+     "near": "Gatesville, TX",
+     "score": 69,
+     "start": "23:00",
+     "end": "01:00",
+     "spc": 15,
+     "nearest_mi": 24,
+     "within50": 6,
+     "on_time": 3
+    },
+    {
+     "near": "Johnson City, TX",
+     "score": 49,
+     "start": "21:00",
+     "end": "01:00",
+     "spc": 30,
+     "nearest_mi": 37,
+     "within50": 4,
+     "on_time": 4
+    },
+    {
+     "near": "Mertzon, TX",
+     "score": 47,
+     "start": "20:00",
+     "end": "23:00",
+     "spc": 15,
+     "nearest_mi": 28,
+     "within50": 1,
+     "on_time": 1
+    },
+    {
+     "near": "Wortham, TX",
+     "score": 43,
+     "start": "23:00",
+     "end": "01:00",
+     "spc": 15,
+     "nearest_mi": 84,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "winter": []
+  }
+ }
+}

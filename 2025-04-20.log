@@ -1,0 +1,438 @@
+{
+ "day": "2025-04-20",
+ "all_reports": 742,
+ "counts": {
+  "tornado": 40,
+  "hail": 2,
+  "wind": 155,
+  "winter": 30
+ },
+ "spc_max": {
+  "tornado": 10.0,
+  "hail": 15.0,
+  "wind": 30.0
+ },
+ "missing": [],
+ "variants": {
+  "model_only": {
+   "tornado": [
+    {
+     "near": "Kahoka, MO",
+     "score": 53,
+     "start": "21:00",
+     "end": "00:00",
+     "spc": 5,
+     "nearest_mi": 38,
+     "within50": 5,
+     "on_time": 5
+    },
+    {
+     "near": "Stockton, MO",
+     "score": 48,
+     "start": "18:00",
+     "end": "21:00",
+     "spc": 10,
+     "nearest_mi": 38,
+     "within50": 1,
+     "on_time": 1
+    },
+    {
+     "near": "Hallsville, MO",
+     "score": 41,
+     "start": "19:00",
+     "end": "23:00",
+     "spc": 10,
+     "nearest_mi": 9,
+     "within50": 4,
+     "on_time": 4
+    },
+    {
+     "near": "Dover, AR",
+     "score": 36,
+     "start": "19:00",
+     "end": "22:00",
+     "spc": 10,
+     "nearest_mi": 62,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Buffalo, IA",
+     "score": 30,
+     "start": "23:00",
+     "end": "01:00",
+     "spc": 2,
+     "nearest_mi": 18,
+     "within50": 12,
+     "on_time": 10
+    }
+   ],
+   "hail": [
+    {
+     "near": "Centralia, MO",
+     "score": 51,
+     "start": "17:00",
+     "end": "22:00",
+     "spc": 15,
+     "nearest_mi": 186,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Coldspring, TX",
+     "score": 47,
+     "start": "19:00",
+     "end": "01:00",
+     "spc": 5,
+     "nearest_mi": 447,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Broken Bow, OK",
+     "score": 44,
+     "start": "13:00",
+     "end": "20:00",
+     "spc": 15,
+     "nearest_mi": 206,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Rockdale, TX",
+     "score": 43,
+     "start": "12:00",
+     "end": "15:00",
+     "spc": 0,
+     "nearest_mi": 472,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Center, TX",
+     "score": 43,
+     "start": "21:00",
+     "end": "01:00",
+     "spc": 5,
+     "nearest_mi": 352,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "wind": [
+    {
+     "near": "Bay City, TX",
+     "score": 20,
+     "start": "16:00",
+     "end": "21:00",
+     "spc": 0,
+     "nearest_mi": 461,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Raymondville, TX",
+     "score": 19,
+     "start": "17:00",
+     "end": "20:00",
+     "spc": 0,
+     "nearest_mi": 639,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Cloverleaf, TX",
+     "score": 19,
+     "start": "12:00",
+     "end": "20:00",
+     "spc": 0,
+     "nearest_mi": 379,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Horatio, AR",
+     "score": 18,
+     "start": "13:00",
+     "end": "22:00",
+     "spc": 15,
+     "nearest_mi": 120,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Centralia, MO",
+     "score": 18,
+     "start": "17:00",
+     "end": "00:00",
+     "spc": 30,
+     "nearest_mi": 23,
+     "within50": 25,
+     "on_time": 25
+    }
+   ],
+   "winter": [
+    {
+     "near": "Livingston, MT",
+     "score": 24,
+     "start": "23:00",
+     "end": "07:00",
+     "spc": null,
+     "nearest_mi": 527,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Pinedale, WY",
+     "score": 21,
+     "start": "07:00",
+     "end": "12:00",
+     "spc": null,
+     "nearest_mi": 399,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Ashland, WI",
+     "score": 18,
+     "start": "08:00",
+     "end": "12:00",
+     "spc": null,
+     "nearest_mi": 41,
+     "within50": 1,
+     "on_time": 1
+    },
+    {
+     "near": "South Browning, MT",
+     "score": 17,
+     "start": "06:00",
+     "end": "12:00",
+     "spc": null,
+     "nearest_mi": 765,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Hamilton, MT",
+     "score": 17,
+     "start": "07:00",
+     "end": "12:00",
+     "spc": null,
+     "nearest_mi": 690,
+     "within50": 0,
+     "on_time": 0
+    }
+   ]
+  },
+  "live": {
+   "tornado": [
+    {
+     "near": "Stockton, MO",
+     "score": 58,
+     "start": "18:00",
+     "end": "21:00",
+     "spc": 10,
+     "nearest_mi": 38,
+     "within50": 1,
+     "on_time": 1
+    },
+    {
+     "near": "Jasper, AR",
+     "score": 51,
+     "start": "19:00",
+     "end": "22:00",
+     "spc": 10,
+     "nearest_mi": 67,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Mansfield, MO",
+     "score": 49,
+     "start": "20:00",
+     "end": "23:00",
+     "spc": 10,
+     "nearest_mi": 2,
+     "within50": 5,
+     "on_time": 5
+    },
+    {
+     "near": "Hallsville, MO",
+     "score": 47,
+     "start": "19:00",
+     "end": "23:00",
+     "spc": 10,
+     "nearest_mi": 9,
+     "within50": 4,
+     "on_time": 4
+    },
+    {
+     "near": "Bella Vista, AR",
+     "score": 38,
+     "start": "15:00",
+     "end": "20:00",
+     "spc": 10,
+     "nearest_mi": 25,
+     "within50": 2,
+     "on_time": 2
+    }
+   ],
+   "hail": [
+    {
+     "near": "Hallsville, MO",
+     "score": 59,
+     "start": "17:00",
+     "end": "22:00",
+     "spc": 15,
+     "nearest_mi": 168,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "London, AR",
+     "score": 52,
+     "start": "19:00",
+     "end": "22:00",
+     "spc": 15,
+     "nearest_mi": 120,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Humansville, MO",
+     "score": 51,
+     "start": "16:00",
+     "end": "21:00",
+     "spc": 15,
+     "nearest_mi": 63,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "De Queen, AR",
+     "score": 48,
+     "start": "14:00",
+     "end": "20:00",
+     "spc": 15,
+     "nearest_mi": 204,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Kissee Mills, MO",
+     "score": 44,
+     "start": "15:00",
+     "end": "22:00",
+     "spc": 15,
+     "nearest_mi": 67,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "wind": [
+    {
+     "near": "Ozark, MO",
+     "score": 75,
+     "start": "14:00",
+     "end": "22:00",
+     "spc": 30,
+     "nearest_mi": 10,
+     "within50": 37,
+     "on_time": 37
+    },
+    {
+     "near": "Four Seasons, MO",
+     "score": 69,
+     "start": "15:00",
+     "end": "23:00",
+     "spc": 30,
+     "nearest_mi": 12,
+     "within50": 12,
+     "on_time": 12
+    },
+    {
+     "near": "Centralia, MO",
+     "score": 61,
+     "start": "17:00",
+     "end": "00:00",
+     "spc": 30,
+     "nearest_mi": 23,
+     "within50": 25,
+     "on_time": 25
+    },
+    {
+     "near": "Clarksville, AR",
+     "score": 58,
+     "start": "18:00",
+     "end": "22:00",
+     "spc": 30,
+     "nearest_mi": 47,
+     "within50": 1,
+     "on_time": 1
+    },
+    {
+     "near": "Salem, AR",
+     "score": 56,
+     "start": "20:00",
+     "end": "00:00",
+     "spc": 30,
+     "nearest_mi": 47,
+     "within50": 1,
+     "on_time": 1
+    }
+   ],
+   "winter": [
+    {
+     "near": "Livingston, MT",
+     "score": 24,
+     "start": "23:00",
+     "end": "07:00",
+     "spc": null,
+     "nearest_mi": 527,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Pinedale, WY",
+     "score": 21,
+     "start": "07:00",
+     "end": "12:00",
+     "spc": null,
+     "nearest_mi": 399,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Ashland, WI",
+     "score": 18,
+     "start": "08:00",
+     "end": "12:00",
+     "spc": null,
+     "nearest_mi": 41,
+     "within50": 1,
+     "on_time": 1
+    },
+    {
+     "near": "South Browning, MT",
+     "score": 17,
+     "start": "06:00",
+     "end": "12:00",
+     "spc": null,
+     "nearest_mi": 765,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Hamilton, MT",
+     "score": 17,
+     "start": "07:00",
+     "end": "12:00",
+     "spc": null,
+     "nearest_mi": 690,
+     "within50": 0,
+     "on_time": 0
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,245 @@
+{
+ "day": "2023-06-06",
+ "all_reports": 349,
+ "counts": {
+  "tornado": 3,
+  "hail": 49,
+  "wind": 122,
+  "winter": 0
+ },
+ "spc_max": {
+  "tornado": 0.0,
+  "hail": 5.0,
+  "wind": 5.0
+ },
+ "missing": [],
+ "variants": {
+  "model_only": {
+   "tornado": [
+    {
+     "near": "Key Largo, FL",
+     "score": 15,
+     "start": "12:00",
+     "end": "20:00",
+     "spc": 0,
+     "nearest_mi": 1745,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "hail": [
+    {
+     "near": "Key Largo, FL",
+     "score": 52,
+     "start": "12:00",
+     "end": "21:00",
+     "spc": 0,
+     "nearest_mi": 573,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Sunnyside-Tahoe City, CA",
+     "score": 44,
+     "start": "20:00",
+     "end": "23:00",
+     "spc": 0,
+     "nearest_mi": 780,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Marco Island, FL",
+     "score": 37,
+     "start": "15:00",
+     "end": "00:00",
+     "spc": 5,
+     "nearest_mi": 517,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Greenville, CA",
+     "score": 37,
+     "start": "20:00",
+     "end": "00:00",
+     "spc": 5,
+     "nearest_mi": 787,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Big Timber, MT",
+     "score": 30,
+     "start": "18:00",
+     "end": "01:00",
+     "spc": 0,
+     "nearest_mi": 102,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "wind": [
+    {
+     "near": "Hooper, UT",
+     "score": 27,
+     "start": "20:00",
+     "end": "23:00",
+     "spc": 5,
+     "nearest_mi": 15,
+     "within50": 3,
+     "on_time": 2
+    },
+    {
+     "near": "Marco Island, FL",
+     "score": 25,
+     "start": "11:00",
+     "end": "12:00",
+     "spc": 5,
+     "nearest_mi": 79,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Key Largo, FL",
+     "score": 22,
+     "start": "10:00",
+     "end": "12:00",
+     "spc": 0,
+     "nearest_mi": 48,
+     "within50": 1,
+     "on_time": 0
+    },
+    {
+     "near": "Farmersville, TX",
+     "score": 20,
+     "start": "21:00",
+     "end": "22:00",
+     "spc": 0,
+     "nearest_mi": 193,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Deming, NM",
+     "score": 19,
+     "start": "22:00",
+     "end": "00:00",
+     "spc": 0,
+     "nearest_mi": 60,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "winter": []
+  },
+  "live": {
+   "tornado": [],
+   "hail": [
+    {
+     "near": "Moriarty, NM",
+     "score": 20,
+     "start": "21:00",
+     "end": "01:00",
+     "spc": 5,
+     "nearest_mi": 33,
+     "within50": 5,
+     "on_time": 5
+    },
+    {
+     "near": "Chester, CA",
+     "score": 19,
+     "start": "21:00",
+     "end": "00:00",
+     "spc": 5,
+     "nearest_mi": 781,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Glenns Ferry, ID",
+     "score": 19,
+     "start": "20:00",
+     "end": "23:00",
+     "spc": 5,
+     "nearest_mi": 482,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Capitan, NM",
+     "score": 18,
+     "start": "19:00",
+     "end": "01:00",
+     "spc": 5,
+     "nearest_mi": 124,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Hooper, UT",
+     "score": 17,
+     "start": "19:00",
+     "end": "23:00",
+     "spc": 5,
+     "nearest_mi": 405,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "wind": [
+    {
+     "near": "Hooper, UT",
+     "score": 27,
+     "start": "20:00",
+     "end": "23:00",
+     "spc": 5,
+     "nearest_mi": 13,
+     "within50": 5,
+     "on_time": 4
+    },
+    {
+     "near": "Marsing, ID",
+     "score": 26,
+     "start": "23:00",
+     "end": "02:00",
+     "spc": 5,
+     "nearest_mi": 63,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Belen, NM",
+     "score": 22,
+     "start": "21:00",
+     "end": "23:00",
+     "spc": 5,
+     "nearest_mi": 138,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Winnemucca, NV",
+     "score": 22,
+     "start": "20:00",
+     "end": "22:00",
+     "spc": 5,
+     "nearest_mi": 81,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Jackpot, NV",
+     "score": 22,
+     "start": "20:00",
+     "end": "03:00",
+     "spc": 5,
+     "nearest_mi": 66,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "winter": []
+  }
+ }
+}

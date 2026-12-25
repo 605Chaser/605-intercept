@@ -1,0 +1,438 @@
+{
+ "day": "2023-04-13",
+ "all_reports": 346,
+ "counts": {
+  "tornado": 1,
+  "hail": 2,
+  "wind": 55,
+  "winter": 112
+ },
+ "spc_max": {
+  "tornado": 10.0,
+  "hail": 5.0,
+  "wind": 15.0
+ },
+ "missing": [],
+ "variants": {
+  "model_only": {
+   "tornado": [
+    {
+     "near": "Carrabelle, FL",
+     "score": 18,
+     "start": "12:00",
+     "end": "14:00",
+     "spc": 2,
+     "nearest_mi": 1107,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "South Patrick Shores, FL",
+     "score": 17,
+     "start": "18:00",
+     "end": "01:00",
+     "spc": 2,
+     "nearest_mi": 1378,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Vienna, GA",
+     "score": 14,
+     "start": "21:00",
+     "end": "00:00",
+     "spc": 10,
+     "nearest_mi": 1122,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Palm Coast, FL",
+     "score": 14,
+     "start": "18:00",
+     "end": "23:00",
+     "spc": 2,
+     "nearest_mi": 1306,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Indiantown, FL",
+     "score": 14,
+     "start": "18:00",
+     "end": "23:00",
+     "spc": 2,
+     "nearest_mi": 1432,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "hail": [
+    {
+     "near": "Bunche Park, FL",
+     "score": 53,
+     "start": "14:00",
+     "end": "23:00",
+     "spc": 5,
+     "nearest_mi": 253,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Palm Coast, FL",
+     "score": 52,
+     "start": "18:00",
+     "end": "00:00",
+     "spc": 5,
+     "nearest_mi": 9,
+     "within50": 1,
+     "on_time": 1
+    },
+    {
+     "near": "Jensen Beach, FL",
+     "score": 47,
+     "start": "12:00",
+     "end": "00:00",
+     "spc": 5,
+     "nearest_mi": 164,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Blackshear, GA",
+     "score": 44,
+     "start": "16:00",
+     "end": "23:00",
+     "spc": 5,
+     "nearest_mi": 137,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Cape Canaveral, FL",
+     "score": 38,
+     "start": "18:00",
+     "end": "00:00",
+     "spc": 5,
+     "nearest_mi": 83,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "wind": [
+    {
+     "near": "Ormond Beach, FL",
+     "score": 24,
+     "start": "13:00",
+     "end": "16:00",
+     "spc": 15,
+     "nearest_mi": 17,
+     "within50": 5,
+     "on_time": 0
+    },
+    {
+     "near": "Indiantown, FL",
+     "score": 21,
+     "start": "17:00",
+     "end": "23:00",
+     "spc": 15,
+     "nearest_mi": 13,
+     "within50": 2,
+     "on_time": 2
+    },
+    {
+     "near": "Awendaw, SC",
+     "score": 20,
+     "start": "10:00",
+     "end": "11:00",
+     "spc": 0,
+     "nearest_mi": 175,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Channing, TX",
+     "score": 20,
+     "start": "21:00",
+     "end": "00:00",
+     "spc": 5,
+     "nearest_mi": 38,
+     "within50": 2,
+     "on_time": 2
+    },
+    {
+     "near": "Homerville, GA",
+     "score": 17,
+     "start": "15:00",
+     "end": "01:00",
+     "spc": 15,
+     "nearest_mi": 46,
+     "within50": 2,
+     "on_time": 2
+    }
+   ],
+   "winter": [
+    {
+     "near": "Big Sky, MT",
+     "score": 50,
+     "start": "12:00",
+     "end": "02:00",
+     "spc": null,
+     "nearest_mi": 9,
+     "within50": 16,
+     "on_time": 16
+    },
+    {
+     "near": "Deer Lodge, MT",
+     "score": 39,
+     "start": "12:00",
+     "end": "23:00",
+     "spc": null,
+     "nearest_mi": 10,
+     "within50": 23,
+     "on_time": 22
+    },
+    {
+     "near": "Big Timber, MT",
+     "score": 36,
+     "start": "16:00",
+     "end": "01:00",
+     "spc": null,
+     "nearest_mi": 18,
+     "within50": 5,
+     "on_time": 2
+    },
+    {
+     "near": "Dubois, ID",
+     "score": 36,
+     "start": "12:00",
+     "end": "23:00",
+     "spc": null,
+     "nearest_mi": 10,
+     "within50": 10,
+     "on_time": 10
+    },
+    {
+     "near": "Meeker, CO",
+     "score": 36,
+     "start": "04:00",
+     "end": "12:00",
+     "spc": null,
+     "nearest_mi": 227,
+     "within50": 0,
+     "on_time": 0
+    }
+   ]
+  },
+  "live": {
+   "tornado": [
+    {
+     "near": "Vienna, GA",
+     "score": 57,
+     "start": "21:00",
+     "end": "00:00",
+     "spc": 10,
+     "nearest_mi": 1122,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Colquitt, GA",
+     "score": 45,
+     "start": "13:00",
+     "end": "20:00",
+     "spc": 10,
+     "nearest_mi": 1094,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Ladonia, AL",
+     "score": 41,
+     "start": "15:00",
+     "end": "00:00",
+     "spc": 5,
+     "nearest_mi": 1030,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Lakeland, GA",
+     "score": 40,
+     "start": "14:00",
+     "end": "00:00",
+     "spc": 10,
+     "nearest_mi": 1185,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "New Brockton, AL",
+     "score": 32,
+     "start": "12:00",
+     "end": "16:00",
+     "spc": 5,
+     "nearest_mi": 1002,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "hail": [
+    {
+     "near": "Dawson, GA",
+     "score": 31,
+     "start": "16:00",
+     "end": "00:00",
+     "spc": 5,
+     "nearest_mi": 41,
+     "within50": 1,
+     "on_time": 1
+    },
+    {
+     "near": "Ray City, GA",
+     "score": 27,
+     "start": "15:00",
+     "end": "23:00",
+     "spc": 5,
+     "nearest_mi": 108,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Nassau Village-Ratliff, FL",
+     "score": 25,
+     "start": "13:00",
+     "end": "00:00",
+     "spc": 5,
+     "nearest_mi": 76,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Tuskegee, AL",
+     "score": 23,
+     "start": "16:00",
+     "end": "00:00",
+     "spc": 5,
+     "nearest_mi": 73,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Marianna, FL",
+     "score": 19,
+     "start": "12:00",
+     "end": "17:00",
+     "spc": 5,
+     "nearest_mi": 120,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "wind": [
+    {
+     "near": "Dawson, GA",
+     "score": 41,
+     "start": "15:00",
+     "end": "23:00",
+     "spc": 15,
+     "nearest_mi": 43,
+     "within50": 4,
+     "on_time": 4
+    },
+    {
+     "near": "Lakeland, GA",
+     "score": 39,
+     "start": "15:00",
+     "end": "23:00",
+     "spc": 15,
+     "nearest_mi": 50,
+     "within50": 1,
+     "on_time": 1
+    },
+    {
+     "near": "Tuskegee, AL",
+     "score": 31,
+     "start": "15:00",
+     "end": "00:00",
+     "spc": 15,
+     "nearest_mi": 109,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Oakleaf Plantation, FL",
+     "score": 30,
+     "start": "17:00",
+     "end": "00:00",
+     "spc": 15,
+     "nearest_mi": 25,
+     "within50": 3,
+     "on_time": 3
+    },
+    {
+     "near": "Marianna, FL",
+     "score": 30,
+     "start": "12:00",
+     "end": "16:00",
+     "spc": 15,
+     "nearest_mi": 122,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "winter": [
+    {
+     "near": "Big Sky, MT",
+     "score": 50,
+     "start": "12:00",
+     "end": "02:00",
+     "spc": null,
+     "nearest_mi": 9,
+     "within50": 16,
+     "on_time": 16
+    },
+    {
+     "near": "Deer Lodge, MT",
+     "score": 39,
+     "start": "12:00",
+     "end": "23:00",
+     "spc": null,
+     "nearest_mi": 10,
+     "within50": 23,
+     "on_time": 22
+    },
+    {
+     "near": "Big Timber, MT",
+     "score": 36,
+     "start": "16:00",
+     "end": "01:00",
+     "spc": null,
+     "nearest_mi": 18,
+     "within50": 5,
+     "on_time": 2
+    },
+    {
+     "near": "Dubois, ID",
+     "score": 36,
+     "start": "12:00",
+     "end": "23:00",
+     "spc": null,
+     "nearest_mi": 10,
+     "within50": 10,
+     "on_time": 10
+    },
+    {
+     "near": "Meeker, CO",
+     "score": 36,
+     "start": "04:00",
+     "end": "12:00",
+     "spc": null,
+     "nearest_mi": 227,
+     "within50": 0,
+     "on_time": 0
+    }
+   ]
+  }
+ }
+}

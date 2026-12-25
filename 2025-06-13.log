@@ -1,0 +1,7 @@
+SPC layer unavailable: https://www.spc.noaa.gov/products/outlook/archive/2025/day1otlk_20250613_1300_wind.nolyr.geojson HTTP Error 504: Gateway Time-out
+Traceback (most recent call last):
+  File "/home/runner/work/605-intercept/605-intercept/engine/replay.py", line 86, in <module>
+    main(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else "out")
+  File "/home/runner/work/605-intercept/605-intercept/engine/replay.py", line 62, in main
+    raise RuntimeError("No archived SPC outlook for " + day)
+RuntimeError: No archived SPC outlook for 2025-06-13

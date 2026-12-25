@@ -1,0 +1,336 @@
+{
+ "day": "2023-06-24",
+ "all_reports": 919,
+ "counts": {
+  "tornado": 17,
+  "hail": 74,
+  "wind": 82,
+  "winter": 1
+ },
+ "spc_max": {
+  "tornado": 5.0,
+  "hail": 15.0,
+  "wind": 15.0
+ },
+ "missing": [],
+ "variants": {
+  "model_only": {
+   "tornado": [
+    {
+     "near": "Algona, IA",
+     "score": 34,
+     "start": "18:00",
+     "end": "20:00",
+     "spc": 5,
+     "nearest_mi": 208,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Winfield, IA",
+     "score": 30,
+     "start": "23:00",
+     "end": "02:00",
+     "spc": 5,
+     "nearest_mi": 53,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Audubon, IA",
+     "score": 27,
+     "start": "18:00",
+     "end": "20:00",
+     "spc": 2,
+     "nearest_mi": 211,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Marshalltown, IA",
+     "score": 21,
+     "start": "20:00",
+     "end": "23:00",
+     "spc": 5,
+     "nearest_mi": 120,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "New Richland, MN",
+     "score": 19,
+     "start": "19:00",
+     "end": "22:00",
+     "spc": 5,
+     "nearest_mi": 218,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "hail": [
+    {
+     "near": "Algona, IA",
+     "score": 65,
+     "start": "17:00",
+     "end": "23:00",
+     "spc": 15,
+     "nearest_mi": 15,
+     "within50": 10,
+     "on_time": 0
+    },
+    {
+     "near": "Stuart, IA",
+     "score": 57,
+     "start": "12:00",
+     "end": "01:00",
+     "spc": 15,
+     "nearest_mi": 42,
+     "within50": 3,
+     "on_time": 3
+    },
+    {
+     "near": "Crowley, LA",
+     "score": 57,
+     "start": "18:00",
+     "end": "22:00",
+     "spc": 5,
+     "nearest_mi": 492,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Port Sulphur, LA",
+     "score": 55,
+     "start": "19:00",
+     "end": "00:00",
+     "spc": 5,
+     "nearest_mi": 644,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "West Palm Beach, FL",
+     "score": 50,
+     "start": "14:00",
+     "end": "00:00",
+     "spc": 0,
+     "nearest_mi": 1102,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "wind": [
+    {
+     "near": "Winters, TX",
+     "score": 63,
+     "start": "00:00",
+     "end": "02:00",
+     "spc": 5,
+     "nearest_mi": 19,
+     "within50": 8,
+     "on_time": 7
+    },
+    {
+     "near": "Perry, IA",
+     "score": 45,
+     "start": "18:00",
+     "end": "20:00",
+     "spc": 15,
+     "nearest_mi": 27,
+     "within50": 1,
+     "on_time": 0
+    },
+    {
+     "near": "Belle Chasse, LA",
+     "score": 41,
+     "start": "20:00",
+     "end": "22:00",
+     "spc": 5,
+     "nearest_mi": 141,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "The Acreage, FL",
+     "score": 40,
+     "start": "18:00",
+     "end": "20:00",
+     "spc": 0,
+     "nearest_mi": 51,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Britt, IA",
+     "score": 36,
+     "start": "20:00",
+     "end": "22:00",
+     "spc": 15,
+     "nearest_mi": 22,
+     "within50": 1,
+     "on_time": 0
+    }
+   ],
+   "winter": []
+  },
+  "live": {
+   "tornado": [
+    {
+     "near": "Humboldt, IA",
+     "score": 47,
+     "start": "17:00",
+     "end": "20:00",
+     "spc": 5,
+     "nearest_mi": 201,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Wellman, IA",
+     "score": 45,
+     "start": "23:00",
+     "end": "02:00",
+     "spc": 5,
+     "nearest_mi": 63,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Wells, MN",
+     "score": 32,
+     "start": "19:00",
+     "end": "21:00",
+     "spc": 5,
+     "nearest_mi": 206,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "West Des Moines, IA",
+     "score": 32,
+     "start": "19:00",
+     "end": "23:00",
+     "spc": 5,
+     "nearest_mi": 155,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Cedar Falls, IA",
+     "score": 29,
+     "start": "21:00",
+     "end": "01:00",
+     "spc": 5,
+     "nearest_mi": 116,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "hail": [
+    {
+     "near": "Ogden, IA",
+     "score": 57,
+     "start": "12:00",
+     "end": "01:00",
+     "spc": 15,
+     "nearest_mi": 57,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Sigourney, IA",
+     "score": 53,
+     "start": "22:00",
+     "end": "02:00",
+     "spc": 15,
+     "nearest_mi": 17,
+     "within50": 12,
+     "on_time": 12
+    },
+    {
+     "near": "Blue Earth, MN",
+     "score": 48,
+     "start": "17:00",
+     "end": "22:00",
+     "spc": 15,
+     "nearest_mi": 26,
+     "within50": 7,
+     "on_time": 0
+    },
+    {
+     "near": "Cedar Falls, IA",
+     "score": 39,
+     "start": "20:00",
+     "end": "02:00",
+     "spc": 15,
+     "nearest_mi": 7,
+     "within50": 15,
+     "on_time": 4
+    },
+    {
+     "near": "Cherokee, IA",
+     "score": 36,
+     "start": "17:00",
+     "end": "21:00",
+     "spc": 15,
+     "nearest_mi": 10,
+     "within50": 3,
+     "on_time": 0
+    }
+   ],
+   "wind": [
+    {
+     "near": "Polk City, IA",
+     "score": 48,
+     "start": "18:00",
+     "end": "20:00",
+     "spc": 15,
+     "nearest_mi": 15,
+     "within50": 1,
+     "on_time": 0
+    },
+    {
+     "near": "Britt, IA",
+     "score": 36,
+     "start": "20:00",
+     "end": "22:00",
+     "spc": 15,
+     "nearest_mi": 22,
+     "within50": 1,
+     "on_time": 0
+    },
+    {
+     "near": "Sigourney, IA",
+     "score": 36,
+     "start": "21:00",
+     "end": "02:00",
+     "spc": 15,
+     "nearest_mi": 47,
+     "within50": 1,
+     "on_time": 1
+    },
+    {
+     "near": "Walcott, IA",
+     "score": 28,
+     "start": "00:00",
+     "end": "01:00",
+     "spc": 15,
+     "nearest_mi": 9,
+     "within50": 10,
+     "on_time": 0
+    },
+    {
+     "near": "Canton, MO",
+     "score": 28,
+     "start": "01:00",
+     "end": "06:00",
+     "spc": 15,
+     "nearest_mi": 33,
+     "within50": 3,
+     "on_time": 2
+    }
+   ],
+   "winter": []
+  }
+ }
+}

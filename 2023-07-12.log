@@ -1,0 +1,336 @@
+{
+ "day": "2023-07-12",
+ "all_reports": 557,
+ "counts": {
+  "tornado": 27,
+  "hail": 8,
+  "wind": 123,
+  "winter": 0
+ },
+ "spc_max": {
+  "tornado": 2.0,
+  "hail": 15.0,
+  "wind": 30.0
+ },
+ "missing": [],
+ "variants": {
+  "model_only": {
+   "tornado": [
+    {
+     "near": "Sterling, IL",
+     "score": 58,
+     "start": "19:00",
+     "end": "22:00",
+     "spc": 2,
+     "nearest_mi": 51,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Indian Head Park, IL",
+     "score": 33,
+     "start": "20:00",
+     "end": "23:00",
+     "spc": 0,
+     "nearest_mi": 2,
+     "within50": 21,
+     "on_time": 20
+    },
+    {
+     "near": "Butler, MO",
+     "score": 25,
+     "start": "23:00",
+     "end": "03:00",
+     "spc": 2,
+     "nearest_mi": 223,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "New Sharon, IA",
+     "score": 23,
+     "start": "12:00",
+     "end": "15:00",
+     "spc": 2,
+     "nearest_mi": 136,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Columbus, KS",
+     "score": 22,
+     "start": "06:00",
+     "end": "12:00",
+     "spc": 2,
+     "nearest_mi": 288,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "hail": [
+    {
+     "near": "La Cygne, KS",
+     "score": 58,
+     "start": "22:00",
+     "end": "03:00",
+     "spc": 15,
+     "nearest_mi": 2,
+     "within50": 3,
+     "on_time": 3
+    },
+    {
+     "near": "Atchison, KS",
+     "score": 58,
+     "start": "00:00",
+     "end": "02:00",
+     "spc": 15,
+     "nearest_mi": 85,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Wilber, NE",
+     "score": 58,
+     "start": "12:00",
+     "end": "15:00",
+     "spc": 0,
+     "nearest_mi": 199,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Ness City, KS",
+     "score": 55,
+     "start": "22:00",
+     "end": "03:00",
+     "spc": 5,
+     "nearest_mi": 268,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Lamoni, IA",
+     "score": 53,
+     "start": "16:00",
+     "end": "21:00",
+     "spc": 5,
+     "nearest_mi": 151,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "wind": [
+    {
+     "near": "Jetmore, KS",
+     "score": 59,
+     "start": "22:00",
+     "end": "02:00",
+     "spc": 5,
+     "nearest_mi": 228,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Shelbina, MO",
+     "score": 56,
+     "start": "20:00",
+     "end": "23:00",
+     "spc": 15,
+     "nearest_mi": 41,
+     "within50": 5,
+     "on_time": 5
+    },
+    {
+     "near": "La Cygne, KS",
+     "score": 51,
+     "start": "23:00",
+     "end": "00:00",
+     "spc": 15,
+     "nearest_mi": 12,
+     "within50": 7,
+     "on_time": 0
+    },
+    {
+     "near": "Forreston, IL",
+     "score": 51,
+     "start": "20:00",
+     "end": "23:00",
+     "spc": 15,
+     "nearest_mi": 76,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Atchison, KS",
+     "score": 34,
+     "start": "00:00",
+     "end": "04:00",
+     "spc": 15,
+     "nearest_mi": 78,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "winter": []
+  },
+  "live": {
+   "tornado": [
+    {
+     "near": "Butler, MO",
+     "score": 20,
+     "start": "23:00",
+     "end": "03:00",
+     "spc": 2,
+     "nearest_mi": 223,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Sterling, IL",
+     "score": 19,
+     "start": "19:00",
+     "end": "22:00",
+     "spc": 2,
+     "nearest_mi": 51,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Trenton, MO",
+     "score": 16,
+     "start": "19:00",
+     "end": "21:00",
+     "spc": 2,
+     "nearest_mi": 131,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Carbondale, KS",
+     "score": 15,
+     "start": "00:00",
+     "end": "03:00",
+     "spc": 2,
+     "nearest_mi": 175,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Lebanon, MO",
+     "score": 15,
+     "start": "04:00",
+     "end": "06:00",
+     "spc": 2,
+     "nearest_mi": 312,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "hail": [
+    {
+     "near": "Louisburg, KS",
+     "score": 62,
+     "start": "22:00",
+     "end": "03:00",
+     "spc": 15,
+     "nearest_mi": 19,
+     "within50": 3,
+     "on_time": 3
+    },
+    {
+     "near": "Holton, KS",
+     "score": 55,
+     "start": "00:00",
+     "end": "02:00",
+     "spc": 15,
+     "nearest_mi": 106,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Hamilton, MO",
+     "score": 47,
+     "start": "22:00",
+     "end": "03:00",
+     "spc": 15,
+     "nearest_mi": 100,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Burlington, KS",
+     "score": 41,
+     "start": "03:00",
+     "end": "12:00",
+     "spc": 15,
+     "nearest_mi": 63,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Minneapolis, KS",
+     "score": 39,
+     "start": "19:00",
+     "end": "02:00",
+     "spc": 15,
+     "nearest_mi": 170,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "wind": [
+    {
+     "near": "Macon, MO",
+     "score": 77,
+     "start": "20:00",
+     "end": "23:00",
+     "spc": 30,
+     "nearest_mi": 38,
+     "within50": 1,
+     "on_time": 1
+    },
+    {
+     "near": "Louisburg, KS",
+     "score": 55,
+     "start": "23:00",
+     "end": "00:00",
+     "spc": 15,
+     "nearest_mi": 19,
+     "within50": 4,
+     "on_time": 0
+    },
+    {
+     "near": "Troy, MO",
+     "score": 53,
+     "start": "21:00",
+     "end": "00:00",
+     "spc": 15,
+     "nearest_mi": 49,
+     "within50": 2,
+     "on_time": 1
+    },
+    {
+     "near": "Sterling, IL",
+     "score": 40,
+     "start": "20:00",
+     "end": "23:00",
+     "spc": 15,
+     "nearest_mi": 72,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Princeton, MO",
+     "score": 40,
+     "start": "17:00",
+     "end": "21:00",
+     "spc": 30,
+     "nearest_mi": 13,
+     "within50": 2,
+     "on_time": 0
+    }
+   ],
+   "winter": []
+  }
+ }
+}

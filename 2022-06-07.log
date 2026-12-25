@@ -1,0 +1,336 @@
+{
+ "day": "2022-06-07",
+ "all_reports": 683,
+ "counts": {
+  "tornado": 20,
+  "hail": 221,
+  "wind": 247,
+  "winter": 0
+ },
+ "spc_max": {
+  "tornado": 5.0,
+  "hail": 30.0,
+  "wind": 30.0
+ },
+ "missing": [],
+ "variants": {
+  "model_only": {
+   "tornado": [
+    {
+     "near": "Stockton, KS",
+     "score": 52,
+     "start": "01:00",
+     "end": "02:00",
+     "spc": 5,
+     "nearest_mi": 95,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Lamar, CO",
+     "score": 46,
+     "start": "00:00",
+     "end": "03:00",
+     "spc": 2,
+     "nearest_mi": 22,
+     "within50": 7,
+     "on_time": 7
+    },
+    {
+     "near": "Sulphur, OK",
+     "score": 39,
+     "start": "12:00",
+     "end": "14:00",
+     "spc": 0,
+     "nearest_mi": 303,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Clayton, NM",
+     "score": 35,
+     "start": "01:00",
+     "end": "06:00",
+     "spc": 2,
+     "nearest_mi": 30,
+     "within50": 1,
+     "on_time": 0
+    },
+    {
+     "near": "Larned, KS",
+     "score": 33,
+     "start": "05:00",
+     "end": "09:00",
+     "spc": 2,
+     "nearest_mi": 155,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "hail": [
+    {
+     "near": "Wynnewood, OK",
+     "score": 70,
+     "start": "12:00",
+     "end": "16:00",
+     "spc": 5,
+     "nearest_mi": 22,
+     "within50": 2,
+     "on_time": 2
+    },
+    {
+     "near": "Stockton, KS",
+     "score": 70,
+     "start": "22:00",
+     "end": "02:00",
+     "spc": 30,
+     "nearest_mi": 62,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Clay Center, NE",
+     "score": 69,
+     "start": "22:00",
+     "end": "02:00",
+     "spc": 30,
+     "nearest_mi": 13,
+     "within50": 20,
+     "on_time": 20
+    },
+    {
+     "near": "Eads, CO",
+     "score": 62,
+     "start": "00:00",
+     "end": "02:00",
+     "spc": 15,
+     "nearest_mi": 32,
+     "within50": 9,
+     "on_time": 9
+    },
+    {
+     "near": "Sidney, IA",
+     "score": 61,
+     "start": "22:00",
+     "end": "02:00",
+     "spc": 15,
+     "nearest_mi": 12,
+     "within50": 18,
+     "on_time": 16
+    }
+   ],
+   "wind": [
+    {
+     "near": "McCook, NE",
+     "score": 62,
+     "start": "23:00",
+     "end": "02:00",
+     "spc": 30,
+     "nearest_mi": 29,
+     "within50": 10,
+     "on_time": 10
+    },
+    {
+     "near": "Stratford, OK",
+     "score": 59,
+     "start": "12:00",
+     "end": "14:00",
+     "spc": 5,
+     "nearest_mi": 1,
+     "within50": 5,
+     "on_time": 5
+    },
+    {
+     "near": "Phillipsburg, KS",
+     "score": 44,
+     "start": "00:00",
+     "end": "02:00",
+     "spc": 30,
+     "nearest_mi": 8,
+     "within50": 8,
+     "on_time": 2
+    },
+    {
+     "near": "Bay, AR",
+     "score": 40,
+     "start": "19:00",
+     "end": "21:00",
+     "spc": 15,
+     "nearest_mi": 41,
+     "within50": 1,
+     "on_time": 1
+    },
+    {
+     "near": "Geneva, NE",
+     "score": 38,
+     "start": "01:00",
+     "end": "02:00",
+     "spc": 30,
+     "nearest_mi": 3,
+     "within50": 46,
+     "on_time": 40
+    }
+   ],
+   "winter": []
+  },
+  "live": {
+   "tornado": [
+    {
+     "near": "Stockton, KS",
+     "score": 50,
+     "start": "01:00",
+     "end": "02:00",
+     "spc": 5,
+     "nearest_mi": 95,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Minden, NE",
+     "score": 31,
+     "start": "00:00",
+     "end": "01:00",
+     "spc": 5,
+     "nearest_mi": 51,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "McCook, NE",
+     "score": 29,
+     "start": "23:00",
+     "end": "00:00",
+     "spc": 5,
+     "nearest_mi": 91,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Lamar, CO",
+     "score": 29,
+     "start": "00:00",
+     "end": "03:00",
+     "spc": 2,
+     "nearest_mi": 22,
+     "within50": 7,
+     "on_time": 7
+    },
+    {
+     "near": "Beatrice, NE",
+     "score": 23,
+     "start": "00:00",
+     "end": "03:00",
+     "spc": 5,
+     "nearest_mi": 50,
+     "within50": 1,
+     "on_time": 1
+    }
+   ],
+   "hail": [
+    {
+     "near": "Phillipsburg, KS",
+     "score": 76,
+     "start": "21:00",
+     "end": "02:00",
+     "spc": 30,
+     "nearest_mi": 40,
+     "within50": 6,
+     "on_time": 6
+    },
+    {
+     "near": "Clay Center, NE",
+     "score": 65,
+     "start": "22:00",
+     "end": "02:00",
+     "spc": 30,
+     "nearest_mi": 13,
+     "within50": 20,
+     "on_time": 20
+    },
+    {
+     "near": "Gothenburg, NE",
+     "score": 65,
+     "start": "22:00",
+     "end": "00:00",
+     "spc": 30,
+     "nearest_mi": 41,
+     "within50": 4,
+     "on_time": 0
+    },
+    {
+     "near": "Julesburg, CO",
+     "score": 60,
+     "start": "20:00",
+     "end": "00:00",
+     "spc": 30,
+     "nearest_mi": 7,
+     "within50": 14,
+     "on_time": 14
+    },
+    {
+     "near": "Atwood, KS",
+     "score": 55,
+     "start": "21:00",
+     "end": "02:00",
+     "spc": 30,
+     "nearest_mi": 12,
+     "within50": 21,
+     "on_time": 21
+    }
+   ],
+   "wind": [
+    {
+     "near": "McCook, NE",
+     "score": 75,
+     "start": "23:00",
+     "end": "02:00",
+     "spc": 30,
+     "nearest_mi": 29,
+     "within50": 10,
+     "on_time": 10
+    },
+    {
+     "near": "Phillipsburg, KS",
+     "score": 68,
+     "start": "00:00",
+     "end": "02:00",
+     "spc": 30,
+     "nearest_mi": 8,
+     "within50": 8,
+     "on_time": 2
+    },
+    {
+     "near": "Hebron, NE",
+     "score": 53,
+     "start": "01:00",
+     "end": "02:00",
+     "spc": 30,
+     "nearest_mi": 6,
+     "within50": 53,
+     "on_time": 37
+    },
+    {
+     "near": "Salina, KS",
+     "score": 41,
+     "start": "02:00",
+     "end": "05:00",
+     "spc": 30,
+     "nearest_mi": 9,
+     "within50": 5,
+     "on_time": 5
+    },
+    {
+     "near": "Cheyenne Wells, CO",
+     "score": 37,
+     "start": "01:00",
+     "end": "02:00",
+     "spc": 15,
+     "nearest_mi": 23,
+     "within50": 5,
+     "on_time": 5
+    }
+   ],
+   "winter": []
+  }
+ }
+}

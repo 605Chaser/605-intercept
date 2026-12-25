@@ -1,0 +1,438 @@
+{
+ "day": "2023-03-31",
+ "all_reports": 3219,
+ "counts": {
+  "tornado": 193,
+  "hail": 334,
+  "wind": 561,
+  "winter": 366
+ },
+ "spc_max": {
+  "tornado": 15.0,
+  "hail": 30.0,
+  "wind": 45.0
+ },
+ "missing": [],
+ "variants": {
+  "model_only": {
+   "tornado": [
+    {
+     "near": "Virginia, IL",
+     "score": 77,
+     "start": "18:00",
+     "end": "23:00",
+     "spc": 15,
+     "nearest_mi": 16,
+     "within50": 15,
+     "on_time": 14
+    },
+    {
+     "near": "Riverside, IA",
+     "score": 74,
+     "start": "19:00",
+     "end": "23:00",
+     "spc": 15,
+     "nearest_mi": 5,
+     "within50": 19,
+     "on_time": 19
+    },
+    {
+     "near": "Carlisle, AR",
+     "score": 70,
+     "start": "18:00",
+     "end": "00:00",
+     "spc": 15,
+     "nearest_mi": 23,
+     "within50": 9,
+     "on_time": 9
+    },
+    {
+     "near": "Staunton, IL",
+     "score": 67,
+     "start": "23:00",
+     "end": "01:00",
+     "spc": 15,
+     "nearest_mi": 37,
+     "within50": 4,
+     "on_time": 4
+    },
+    {
+     "near": "Arkadelphia, AR",
+     "score": 64,
+     "start": "16:00",
+     "end": "22:00",
+     "spc": 10,
+     "nearest_mi": 54,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "hail": [
+    {
+     "near": "Winfield, IA",
+     "score": 88,
+     "start": "17:00",
+     "end": "23:00",
+     "spc": 30,
+     "nearest_mi": 12,
+     "within50": 7,
+     "on_time": 7
+    },
+    {
+     "near": "Gallatin, MO",
+     "score": 82,
+     "start": "15:00",
+     "end": "19:00",
+     "spc": 15,
+     "nearest_mi": 2,
+     "within50": 10,
+     "on_time": 10
+    },
+    {
+     "near": "Clarksville, TX",
+     "score": 81,
+     "start": "13:00",
+     "end": "22:00",
+     "spc": 15,
+     "nearest_mi": 33,
+     "within50": 3,
+     "on_time": 3
+    },
+    {
+     "near": "Wellsville, MO",
+     "score": 81,
+     "start": "16:00",
+     "end": "22:00",
+     "spc": 15,
+     "nearest_mi": 7,
+     "within50": 63,
+     "on_time": 62
+    },
+    {
+     "near": "Jacksonville, IL",
+     "score": 81,
+     "start": "17:00",
+     "end": "00:00",
+     "spc": 15,
+     "nearest_mi": 4,
+     "within50": 19,
+     "on_time": 19
+    }
+   ],
+   "wind": [
+    {
+     "near": "Prairie City, IA",
+     "score": 36,
+     "start": "19:00",
+     "end": "21:00",
+     "spc": 30,
+     "nearest_mi": 20,
+     "within50": 4,
+     "on_time": 4
+    },
+    {
+     "near": "Cedar Falls, IA",
+     "score": 31,
+     "start": "20:00",
+     "end": "22:00",
+     "spc": 30,
+     "nearest_mi": 31,
+     "within50": 8,
+     "on_time": 8
+    },
+    {
+     "near": "Berryville, TX",
+     "score": 29,
+     "start": "20:00",
+     "end": "00:00",
+     "spc": 15,
+     "nearest_mi": 12,
+     "within50": 3,
+     "on_time": 3
+    },
+    {
+     "near": "Knoxville, IL",
+     "score": 27,
+     "start": "22:00",
+     "end": "00:00",
+     "spc": 45,
+     "nearest_mi": 16,
+     "within50": 20,
+     "on_time": 17
+    },
+    {
+     "near": "Riverside, IA",
+     "score": 27,
+     "start": "17:00",
+     "end": "23:00",
+     "spc": 45,
+     "nearest_mi": 15,
+     "within50": 20,
+     "on_time": 17
+    }
+   ],
+   "winter": [
+    {
+     "near": "Olivia, MN",
+     "score": 100,
+     "start": "00:00",
+     "end": "08:00",
+     "spc": null,
+     "nearest_mi": 5,
+     "within50": 7,
+     "on_time": 0
+    },
+    {
+     "near": "Nashville, WI",
+     "score": 99,
+     "start": "02:00",
+     "end": "12:00",
+     "spc": null,
+     "nearest_mi": 4,
+     "within50": 16,
+     "on_time": 11
+    },
+    {
+     "near": "Escanaba, MI",
+     "score": 98,
+     "start": "03:00",
+     "end": "12:00",
+     "spc": null,
+     "nearest_mi": 5,
+     "within50": 19,
+     "on_time": 11
+    },
+    {
+     "near": "Gettysburg, SD",
+     "score": 98,
+     "start": "13:00",
+     "end": "03:00",
+     "spc": null,
+     "nearest_mi": 9,
+     "within50": 18,
+     "on_time": 12
+    },
+    {
+     "near": "Colfax, WI",
+     "score": 94,
+     "start": "02:00",
+     "end": "12:00",
+     "spc": null,
+     "nearest_mi": 6,
+     "within50": 13,
+     "on_time": 13
+    }
+   ]
+  },
+  "live": {
+   "tornado": [
+    {
+     "near": "Virginia, IL",
+     "score": 89,
+     "start": "18:00",
+     "end": "23:00",
+     "spc": 15,
+     "nearest_mi": 16,
+     "within50": 15,
+     "on_time": 14
+    },
+    {
+     "near": "Winfield, IA",
+     "score": 82,
+     "start": "19:00",
+     "end": "23:00",
+     "spc": 15,
+     "nearest_mi": 23,
+     "within50": 18,
+     "on_time": 18
+    },
+    {
+     "near": "Staunton, IL",
+     "score": 80,
+     "start": "23:00",
+     "end": "01:00",
+     "spc": 15,
+     "nearest_mi": 37,
+     "within50": 4,
+     "on_time": 4
+    },
+    {
+     "near": "Millington, TN",
+     "score": 70,
+     "start": "21:00",
+     "end": "02:00",
+     "spc": 15,
+     "nearest_mi": 23,
+     "within50": 14,
+     "on_time": 14
+    },
+    {
+     "near": "Carlisle, AR",
+     "score": 69,
+     "start": "18:00",
+     "end": "00:00",
+     "spc": 15,
+     "nearest_mi": 23,
+     "within50": 9,
+     "on_time": 9
+    }
+   ],
+   "hail": [
+    {
+     "near": "Winfield, IA",
+     "score": 85,
+     "start": "17:00",
+     "end": "23:00",
+     "spc": 30,
+     "nearest_mi": 12,
+     "within50": 7,
+     "on_time": 7
+    },
+    {
+     "near": "Redfield, AR",
+     "score": 71,
+     "start": "17:00",
+     "end": "00:00",
+     "spc": 30,
+     "nearest_mi": 20,
+     "within50": 2,
+     "on_time": 2
+    },
+    {
+     "near": "Cuba, IL",
+     "score": 65,
+     "start": "18:00",
+     "end": "00:00",
+     "spc": 30,
+     "nearest_mi": 16,
+     "within50": 19,
+     "on_time": 19
+    },
+    {
+     "near": "Palmyra, MO",
+     "score": 62,
+     "start": "16:00",
+     "end": "22:00",
+     "spc": 30,
+     "nearest_mi": 15,
+     "within50": 69,
+     "on_time": 68
+    },
+    {
+     "near": "Centerville, IA",
+     "score": 62,
+     "start": "16:00",
+     "end": "21:00",
+     "spc": 30,
+     "nearest_mi": 5,
+     "within50": 27,
+     "on_time": 27
+    }
+   ],
+   "wind": [
+    {
+     "near": "Knoxville, IL",
+     "score": 83,
+     "start": "22:00",
+     "end": "00:00",
+     "spc": 45,
+     "nearest_mi": 16,
+     "within50": 20,
+     "on_time": 17
+    },
+    {
+     "near": "Riverside, IA",
+     "score": 76,
+     "start": "17:00",
+     "end": "23:00",
+     "spc": 45,
+     "nearest_mi": 15,
+     "within50": 20,
+     "on_time": 17
+    },
+    {
+     "near": "Waverly, IL",
+     "score": 70,
+     "start": "18:00",
+     "end": "00:00",
+     "spc": 30,
+     "nearest_mi": 26,
+     "within50": 13,
+     "on_time": 13
+    },
+    {
+     "near": "Melcher-Dallas, IA",
+     "score": 64,
+     "start": "19:00",
+     "end": "21:00",
+     "spc": 30,
+     "nearest_mi": 14,
+     "within50": 4,
+     "on_time": 4
+    },
+    {
+     "near": "Canton, MO",
+     "score": 61,
+     "start": "16:00",
+     "end": "23:00",
+     "spc": 30,
+     "nearest_mi": 13,
+     "within50": 4,
+     "on_time": 4
+    }
+   ],
+   "winter": [
+    {
+     "near": "Olivia, MN",
+     "score": 100,
+     "start": "00:00",
+     "end": "08:00",
+     "spc": null,
+     "nearest_mi": 5,
+     "within50": 7,
+     "on_time": 0
+    },
+    {
+     "near": "Nashville, WI",
+     "score": 99,
+     "start": "02:00",
+     "end": "12:00",
+     "spc": null,
+     "nearest_mi": 4,
+     "within50": 16,
+     "on_time": 11
+    },
+    {
+     "near": "Escanaba, MI",
+     "score": 98,
+     "start": "03:00",
+     "end": "12:00",
+     "spc": null,
+     "nearest_mi": 5,
+     "within50": 19,
+     "on_time": 11
+    },
+    {
+     "near": "Gettysburg, SD",
+     "score": 98,
+     "start": "13:00",
+     "end": "03:00",
+     "spc": null,
+     "nearest_mi": 9,
+     "within50": 18,
+     "on_time": 12
+    },
+    {
+     "near": "Colfax, WI",
+     "score": 94,
+     "start": "02:00",
+     "end": "12:00",
+     "spc": null,
+     "nearest_mi": 6,
+     "within50": 13,
+     "on_time": 13
+    }
+   ]
+  }
+ }
+}

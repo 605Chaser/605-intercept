@@ -1,0 +1,438 @@
+{
+ "day": "2024-01-12",
+ "all_reports": 3063,
+ "counts": {
+  "tornado": 0,
+  "hail": 0,
+  "wind": 46,
+  "winter": 968
+ },
+ "spc_max": {
+  "tornado": 5.0,
+  "hail": 5.0,
+  "wind": 30.0
+ },
+ "missing": [],
+ "variants": {
+  "model_only": {
+   "tornado": [
+    {
+     "near": "Atmore, AL",
+     "score": 44,
+     "start": "14:00",
+     "end": "20:00",
+     "spc": 5,
+     "nearest_mi": null,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "DeFuniak Springs, FL",
+     "score": 43,
+     "start": "16:00",
+     "end": "20:00",
+     "spc": 5,
+     "nearest_mi": null,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Franklinton, LA",
+     "score": 42,
+     "start": "12:00",
+     "end": "16:00",
+     "spc": 2,
+     "nearest_mi": null,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Yazoo City, MS",
+     "score": 40,
+     "start": "12:00",
+     "end": "15:00",
+     "spc": 5,
+     "nearest_mi": null,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Selmont-West Selmont, AL",
+     "score": 39,
+     "start": "16:00",
+     "end": "20:00",
+     "spc": 5,
+     "nearest_mi": null,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "hail": [
+    {
+     "near": "Camden, AL",
+     "score": 52,
+     "start": "15:00",
+     "end": "20:00",
+     "spc": 5,
+     "nearest_mi": null,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Emerald Mountain, AL",
+     "score": 48,
+     "start": "17:00",
+     "end": "21:00",
+     "spc": 5,
+     "nearest_mi": null,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Bude, MS",
+     "score": 47,
+     "start": "12:00",
+     "end": "15:00",
+     "spc": 0,
+     "nearest_mi": null,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Florala, AL",
+     "score": 46,
+     "start": "16:00",
+     "end": "21:00",
+     "spc": 0,
+     "nearest_mi": null,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Richton, MS",
+     "score": 46,
+     "start": "14:00",
+     "end": "18:00",
+     "spc": 0,
+     "nearest_mi": null,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "wind": [
+    {
+     "near": "Yazoo City, MS",
+     "score": 23,
+     "start": "13:00",
+     "end": "14:00",
+     "spc": 30,
+     "nearest_mi": 6,
+     "within50": 18,
+     "on_time": 18
+    },
+    {
+     "near": "Kings Point, FL",
+     "score": 19,
+     "start": "12:00",
+     "end": "20:00",
+     "spc": 0,
+     "nearest_mi": 605,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Fellsmere, FL",
+     "score": 18,
+     "start": "16:00",
+     "end": "23:00",
+     "spc": 0,
+     "nearest_mi": 529,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "North Sea, NY",
+     "score": 18,
+     "start": "09:00",
+     "end": "12:00",
+     "spc": 0,
+     "nearest_mi": 388,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Century, FL",
+     "score": 17,
+     "start": "15:00",
+     "end": "20:00",
+     "spc": 15,
+     "nearest_mi": 132,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "winter": [
+    {
+     "near": "Atlanta, MI",
+     "score": 94,
+     "start": "22:00",
+     "end": "12:00",
+     "spc": null,
+     "nearest_mi": 25,
+     "within50": 2,
+     "on_time": 2
+    },
+    {
+     "near": "Harrison, MI",
+     "score": 82,
+     "start": "21:00",
+     "end": "04:00",
+     "spc": null,
+     "nearest_mi": 23,
+     "within50": 16,
+     "on_time": 5
+    },
+    {
+     "near": "Oakley, UT",
+     "score": 81,
+     "start": "15:00",
+     "end": "07:00",
+     "spc": null,
+     "nearest_mi": 38,
+     "within50": 13,
+     "on_time": 9
+    },
+    {
+     "near": "Manistique, MI",
+     "score": 78,
+     "start": "22:00",
+     "end": "12:00",
+     "spc": null,
+     "nearest_mi": 21,
+     "within50": 3,
+     "on_time": 3
+    },
+    {
+     "near": "Norway, MI",
+     "score": 73,
+     "start": "18:00",
+     "end": "09:00",
+     "spc": null,
+     "nearest_mi": 9,
+     "within50": 3,
+     "on_time": 3
+    }
+   ]
+  },
+  "live": {
+   "tornado": [
+    {
+     "near": "Camden, AL",
+     "score": 52,
+     "start": "15:00",
+     "end": "20:00",
+     "spc": 5,
+     "nearest_mi": null,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "New Brockton, AL",
+     "score": 49,
+     "start": "16:00",
+     "end": "21:00",
+     "spc": 5,
+     "nearest_mi": null,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Stonewall, MS",
+     "score": 46,
+     "start": "14:00",
+     "end": "17:00",
+     "spc": 5,
+     "nearest_mi": null,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Tallassee, AL",
+     "score": 44,
+     "start": "18:00",
+     "end": "21:00",
+     "spc": 5,
+     "nearest_mi": null,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Yazoo City, MS",
+     "score": 41,
+     "start": "12:00",
+     "end": "15:00",
+     "spc": 5,
+     "nearest_mi": null,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "hail": [
+    {
+     "near": "Valley Grande, AL",
+     "score": 33,
+     "start": "16:00",
+     "end": "19:00",
+     "spc": 5,
+     "nearest_mi": null,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Auburn, AL",
+     "score": 27,
+     "start": "18:00",
+     "end": "21:00",
+     "spc": 5,
+     "nearest_mi": null,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Butler, AL",
+     "score": 25,
+     "start": "15:00",
+     "end": "18:00",
+     "spc": 5,
+     "nearest_mi": null,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Hephzibah, GA",
+     "score": 23,
+     "start": "19:00",
+     "end": "22:00",
+     "spc": 5,
+     "nearest_mi": null,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Flora, MS",
+     "score": 20,
+     "start": "12:00",
+     "end": "15:00",
+     "spc": 5,
+     "nearest_mi": null,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "wind": [
+    {
+     "near": "Tchula, MS",
+     "score": 63,
+     "start": "13:00",
+     "end": "14:00",
+     "spc": 30,
+     "nearest_mi": 4,
+     "within50": 19,
+     "on_time": 19
+    },
+    {
+     "near": "Demopolis, AL",
+     "score": 50,
+     "start": "14:00",
+     "end": "19:00",
+     "spc": 15,
+     "nearest_mi": 56,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Emerald Mountain, AL",
+     "score": 47,
+     "start": "15:00",
+     "end": "21:00",
+     "spc": 15,
+     "nearest_mi": 147,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Newton, MS",
+     "score": 47,
+     "start": "12:00",
+     "end": "17:00",
+     "spc": 15,
+     "nearest_mi": 30,
+     "within50": 2,
+     "on_time": 2
+    },
+    {
+     "near": "Monroeville, AL",
+     "score": 44,
+     "start": "13:00",
+     "end": "20:00",
+     "spc": 15,
+     "nearest_mi": 108,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "winter": [
+    {
+     "near": "Atlanta, MI",
+     "score": 94,
+     "start": "22:00",
+     "end": "12:00",
+     "spc": null,
+     "nearest_mi": 25,
+     "within50": 2,
+     "on_time": 2
+    },
+    {
+     "near": "Harrison, MI",
+     "score": 82,
+     "start": "21:00",
+     "end": "04:00",
+     "spc": null,
+     "nearest_mi": 23,
+     "within50": 16,
+     "on_time": 5
+    },
+    {
+     "near": "Oakley, UT",
+     "score": 81,
+     "start": "15:00",
+     "end": "07:00",
+     "spc": null,
+     "nearest_mi": 38,
+     "within50": 13,
+     "on_time": 9
+    },
+    {
+     "near": "Manistique, MI",
+     "score": 78,
+     "start": "22:00",
+     "end": "12:00",
+     "spc": null,
+     "nearest_mi": 21,
+     "within50": 3,
+     "on_time": 3
+    },
+    {
+     "near": "Norway, MI",
+     "score": 73,
+     "start": "18:00",
+     "end": "09:00",
+     "spc": null,
+     "nearest_mi": 9,
+     "within50": 3,
+     "on_time": 3
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,326 @@
+{
+ "day": "2025-07-10",
+ "all_reports": 488,
+ "counts": {
+  "tornado": 2,
+  "hail": 46,
+  "wind": 194,
+  "winter": 0
+ },
+ "spc_max": {
+  "tornado": 2.0,
+  "hail": 15.0,
+  "wind": 15.0
+ },
+ "missing": [],
+ "variants": {
+  "model_only": {
+   "tornado": [
+    {
+     "near": "Albion, NE",
+     "score": 65,
+     "start": "21:00",
+     "end": "00:00",
+     "spc": 2,
+     "nearest_mi": 391,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Woodbine, IA",
+     "score": 49,
+     "start": "00:00",
+     "end": "02:00",
+     "spc": 2,
+     "nearest_mi": 262,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Greenfield, IA",
+     "score": 20,
+     "start": "02:00",
+     "end": "03:00",
+     "spc": 2,
+     "nearest_mi": 198,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Auburn, NE",
+     "score": 13,
+     "start": "01:00",
+     "end": "06:00",
+     "spc": 2,
+     "nearest_mi": 288,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "hail": [
+    {
+     "near": "Burwell, NE",
+     "score": 81,
+     "start": "20:00",
+     "end": "02:00",
+     "spc": 15,
+     "nearest_mi": 45,
+     "within50": 1,
+     "on_time": 1
+    },
+    {
+     "near": "Ogallala, NE",
+     "score": 65,
+     "start": "20:00",
+     "end": "02:00",
+     "spc": 5,
+     "nearest_mi": 136,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Schuyler, NE",
+     "score": 64,
+     "start": "22:00",
+     "end": "02:00",
+     "spc": 15,
+     "nearest_mi": 28,
+     "within50": 4,
+     "on_time": 4
+    },
+    {
+     "near": "Audubon, IA",
+     "score": 55,
+     "start": "23:00",
+     "end": "02:00",
+     "spc": 15,
+     "nearest_mi": 139,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Gothenburg, NE",
+     "score": 51,
+     "start": "21:00",
+     "end": "02:00",
+     "spc": 15,
+     "nearest_mi": 55,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "wind": [
+    {
+     "near": "Norton, KS",
+     "score": 60,
+     "start": "23:00",
+     "end": "01:00",
+     "spc": 15,
+     "nearest_mi": 47,
+     "within50": 2,
+     "on_time": 1
+    },
+    {
+     "near": "Gothenburg, NE",
+     "score": 50,
+     "start": "22:00",
+     "end": "02:00",
+     "spc": 15,
+     "nearest_mi": 59,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Hartington, NE",
+     "score": 48,
+     "start": "22:00",
+     "end": "23:00",
+     "spc": 15,
+     "nearest_mi": 30,
+     "within50": 2,
+     "on_time": 1
+    },
+    {
+     "near": "Burwell, NE",
+     "score": 45,
+     "start": "21:00",
+     "end": "02:00",
+     "spc": 15,
+     "nearest_mi": 35,
+     "within50": 2,
+     "on_time": 2
+    },
+    {
+     "near": "Scott City, KS",
+     "score": 44,
+     "start": "23:00",
+     "end": "02:00",
+     "spc": 15,
+     "nearest_mi": 17,
+     "within50": 8,
+     "on_time": 3
+    }
+   ],
+   "winter": []
+  },
+  "live": {
+   "tornado": [
+    {
+     "near": "Denison, IA",
+     "score": 26,
+     "start": "00:00",
+     "end": "02:00",
+     "spc": 2,
+     "nearest_mi": 243,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Columbus, NE",
+     "score": 23,
+     "start": "21:00",
+     "end": "00:00",
+     "spc": 2,
+     "nearest_mi": 338,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Belmond, IA",
+     "score": 13,
+     "start": "16:00",
+     "end": "06:00",
+     "spc": 2,
+     "nearest_mi": 154,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Fayette, IA",
+     "score": 12,
+     "start": "04:00",
+     "end": "05:00",
+     "spc": 2,
+     "nearest_mi": 69,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "West Des Moines, IA",
+     "score": 11,
+     "start": "23:00",
+     "end": "04:00",
+     "spc": 2,
+     "nearest_mi": 156,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "hail": [
+    {
+     "near": "Ord, NE",
+     "score": 59,
+     "start": "21:00",
+     "end": "02:00",
+     "spc": 15,
+     "nearest_mi": 54,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Schuyler, NE",
+     "score": 55,
+     "start": "22:00",
+     "end": "02:00",
+     "spc": 15,
+     "nearest_mi": 28,
+     "within50": 4,
+     "on_time": 4
+    },
+    {
+     "near": "Gothenburg, NE",
+     "score": 44,
+     "start": "21:00",
+     "end": "02:00",
+     "spc": 15,
+     "nearest_mi": 70,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Harlan, IA",
+     "score": 43,
+     "start": "23:00",
+     "end": "02:00",
+     "spc": 15,
+     "nearest_mi": 120,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Clay Center, NE",
+     "score": 40,
+     "start": "12:00",
+     "end": "16:00",
+     "spc": 15,
+     "nearest_mi": 26,
+     "within50": 2,
+     "on_time": 0
+    }
+   ],
+   "wind": [
+    {
+     "near": "Norton, KS",
+     "score": 64,
+     "start": "23:00",
+     "end": "01:00",
+     "spc": 15,
+     "nearest_mi": 47,
+     "within50": 2,
+     "on_time": 1
+    },
+    {
+     "near": "Cozad, NE",
+     "score": 52,
+     "start": "22:00",
+     "end": "02:00",
+     "spc": 15,
+     "nearest_mi": 48,
+     "within50": 3,
+     "on_time": 3
+    },
+    {
+     "near": "Scott City, KS",
+     "score": 48,
+     "start": "23:00",
+     "end": "02:00",
+     "spc": 15,
+     "nearest_mi": 17,
+     "within50": 8,
+     "on_time": 3
+    },
+    {
+     "near": "Albion, NE",
+     "score": 48,
+     "start": "22:00",
+     "end": "00:00",
+     "spc": 15,
+     "nearest_mi": 4,
+     "within50": 3,
+     "on_time": 3
+    },
+    {
+     "near": "Tekamah, NE",
+     "score": 47,
+     "start": "23:00",
+     "end": "02:00",
+     "spc": 15,
+     "nearest_mi": 50,
+     "within50": 1,
+     "on_time": 0
+    }
+   ],
+   "winter": []
+  }
+ }
+}

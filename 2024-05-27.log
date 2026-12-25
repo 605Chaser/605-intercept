@@ -1,0 +1,336 @@
+{
+ "day": "2024-05-27",
+ "all_reports": 616,
+ "counts": {
+  "tornado": 7,
+  "hail": 139,
+  "wind": 215,
+  "winter": 0
+ },
+ "spc_max": {
+  "tornado": 5.0,
+  "hail": 15.0,
+  "wind": 15.0
+ },
+ "missing": [],
+ "variants": {
+  "model_only": {
+   "tornado": [
+    {
+     "near": "Maysville, NC",
+     "score": 38,
+     "start": "20:00",
+     "end": "00:00",
+     "spc": 5,
+     "nearest_mi": 411,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Mineral Wells, TX",
+     "score": 30,
+     "start": "10:00",
+     "end": "12:00",
+     "spc": 2,
+     "nearest_mi": 462,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Mount Vernon, AL",
+     "score": 27,
+     "start": "12:00",
+     "end": "14:00",
+     "spc": 2,
+     "nearest_mi": 199,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Oxford, NJ",
+     "score": 27,
+     "start": "17:00",
+     "end": "19:00",
+     "spc": 5,
+     "nearest_mi": 57,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Fort Gaines, GA",
+     "score": 27,
+     "start": "20:00",
+     "end": "01:00",
+     "spc": 2,
+     "nearest_mi": 71,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "hail": [
+    {
+     "near": "Des Allemands, LA",
+     "score": 78,
+     "start": "20:00",
+     "end": "00:00",
+     "spc": 5,
+     "nearest_mi": 274,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Ames, TX",
+     "score": 77,
+     "start": "21:00",
+     "end": "00:00",
+     "spc": 5,
+     "nearest_mi": 206,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Nacogdoches, TX",
+     "score": 69,
+     "start": "23:00",
+     "end": "01:00",
+     "spc": 5,
+     "nearest_mi": 117,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Cienegas Terrace, TX",
+     "score": 69,
+     "start": "20:00",
+     "end": "00:00",
+     "spc": 5,
+     "nearest_mi": 170,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Krugerville, TX",
+     "score": 68,
+     "start": "11:00",
+     "end": "12:00",
+     "spc": 15,
+     "nearest_mi": 9,
+     "within50": 95,
+     "on_time": 9
+    }
+   ],
+   "wind": [
+    {
+     "near": "Des Allemands, LA",
+     "score": 48,
+     "start": "21:00",
+     "end": "00:00",
+     "spc": 5,
+     "nearest_mi": 150,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Harper, TX",
+     "score": 46,
+     "start": "23:00",
+     "end": "02:00",
+     "spc": 5,
+     "nearest_mi": 211,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Moyock, NC",
+     "score": 46,
+     "start": "22:00",
+     "end": "00:00",
+     "spc": 15,
+     "nearest_mi": 9,
+     "within50": 15,
+     "on_time": 15
+    },
+    {
+     "near": "New Bern, NC",
+     "score": 40,
+     "start": "21:00",
+     "end": "23:00",
+     "spc": 15,
+     "nearest_mi": 47,
+     "within50": 1,
+     "on_time": 1
+    },
+    {
+     "near": "Cienegas Terrace, TX",
+     "score": 39,
+     "start": "20:00",
+     "end": "00:00",
+     "spc": 5,
+     "nearest_mi": 277,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "winter": []
+  },
+  "live": {
+   "tornado": [
+    {
+     "near": "New Bern, NC",
+     "score": 37,
+     "start": "20:00",
+     "end": "00:00",
+     "spc": 5,
+     "nearest_mi": 392,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Louisburg, NC",
+     "score": 36,
+     "start": "16:00",
+     "end": "18:00",
+     "spc": 5,
+     "nearest_mi": 336,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Prince George, VA",
+     "score": 35,
+     "start": "18:00",
+     "end": "21:00",
+     "spc": 5,
+     "nearest_mi": 260,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Bath, PA",
+     "score": 32,
+     "start": "17:00",
+     "end": "19:00",
+     "spc": 5,
+     "nearest_mi": 40,
+     "within50": 1,
+     "on_time": 0
+    },
+    {
+     "near": "Crofton, MD",
+     "score": 31,
+     "start": "18:00",
+     "end": "00:00",
+     "spc": 5,
+     "nearest_mi": 129,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "hail": [
+    {
+     "near": "Garner, NC",
+     "score": 52,
+     "start": "12:00",
+     "end": "18:00",
+     "spc": 15,
+     "nearest_mi": 59,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Norwood, NC",
+     "score": 45,
+     "start": "12:00",
+     "end": "17:00",
+     "spc": 15,
+     "nearest_mi": 151,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Emporia, VA",
+     "score": 45,
+     "start": "17:00",
+     "end": "20:00",
+     "spc": 15,
+     "nearest_mi": 33,
+     "within50": 1,
+     "on_time": 1
+    },
+    {
+     "near": "Edisto, SC",
+     "score": 42,
+     "start": "20:00",
+     "end": "01:00",
+     "spc": 15,
+     "nearest_mi": 182,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "New Bern, NC",
+     "score": 42,
+     "start": "20:00",
+     "end": "00:00",
+     "spc": 15,
+     "nearest_mi": 80,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "wind": [
+    {
+     "near": "Windsor, NC",
+     "score": 50,
+     "start": "21:00",
+     "end": "00:00",
+     "spc": 15,
+     "nearest_mi": 15,
+     "within50": 11,
+     "on_time": 11
+    },
+    {
+     "near": "Green Level, NC",
+     "score": 45,
+     "start": "12:00",
+     "end": "14:00",
+     "spc": 15,
+     "nearest_mi": 15,
+     "within50": 5,
+     "on_time": 2
+    },
+    {
+     "near": "Timmonsville, SC",
+     "score": 43,
+     "start": "22:00",
+     "end": "00:00",
+     "spc": 15,
+     "nearest_mi": 59,
+     "within50": 0,
+     "on_time": 0
+    },
+    {
+     "near": "Exmore, VA",
+     "score": 36,
+     "start": "22:00",
+     "end": "00:00",
+     "spc": 15,
+     "nearest_mi": 39,
+     "within50": 8,
+     "on_time": 8
+    },
+    {
+     "near": "Lafayette Hill, PA",
+     "score": 36,
+     "start": "16:00",
+     "end": "19:00",
+     "spc": 15,
+     "nearest_mi": 58,
+     "within50": 0,
+     "on_time": 0
+    }
+   ],
+   "winter": []
+  }
+ }
+}
