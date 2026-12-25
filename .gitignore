@@ -1,0 +1,7 @@
+__pycache__/
+.pytest_cache/
+node_modules/
+out/
+.env
+.dev.vars
+*.grib2
