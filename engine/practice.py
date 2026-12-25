@@ -113,3 +113,4 @@ if __name__ == "__main__":
         except Exception as e:
             print(d, "FAILED", type(e).__name__, e, flush=True)
             traceback.print_exc()
+# all days
