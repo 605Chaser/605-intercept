@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0d10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="605 Intercept">
+<title>605 Intercept</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" sizes="180x180" href="gold-icon-180.png">
+<link rel="icon" href="gold-icon-192.png">
+<link rel="stylesheet" href="app.css?v=30">
+</head>
+<body data-mode="tornado">
+<div class="bar">
+<header>
+  <div class="brand"><b>605</b> Intercept</div>
+  <button id="age" class="age" type="button" aria-live="polite">Loading</button>
+</header>
+<nav class="modes" aria-label="What are you chasing?">
+  <button data-m="tornado">Tornado</button><button data-m="hail">Hail</button>
+  <button data-m="wind">Wind</button><button data-m="winter">Winter</button>
+</nav>
+<div id="pbar" hidden><span id="ptitle"></span><button id="pexit" type="button">Exit</button></div>
+</div>
+<div id="stale" class="banner" hidden></div>
+<main>
+  <section id="presult" class="card" hidden></section>
+  <div id="here" class="alert" hidden></div>
+  <div class="row"><div class="seg" id="days"></div>
+    <label class="range"><span>Within</span> <select id="range" aria-label="Within"><option value="300">300 mi</option><option value="600">600 mi</option><option value="1000">1,000 mi</option><option value="9999">No limit</option></select></label></div>
+  <figure class="map"><svg id="map" viewBox="0 0 975 610" role="img" aria-label="Map of ranked targets"></svg></figure>
+  <div class="loc"><span id="loctext">Finding your location</span><button id="locbtn" type="button">Change</button></div>
+  <form id="locform" hidden><input id="town" list="towns" placeholder="Town, ST" autocomplete="off" aria-label="Starting town"><datalist id="towns"></datalist><button>Set</button><button type="button" id="gps">Use GPS</button></form>
+  <div class="loc" id="minerow"><span id="minetext">Have your own spot in mind?</span><button id="minebtn" type="button">Set my own target</button></div>
+  <form id="mineform" hidden><input id="minetown" list="towns" placeholder="Town, ST" autocomplete="off" aria-label="Your target town"><button>Lock it</button></form>
+  <section id="list" aria-live="polite"></section>
+  <section id="pstep" class="card" hidden><p id="pnow"></p><div class="two"><button type="button" class="btn" id="phome">Stay home</button><button type="button" class="btn main" id="pnext"></button></div></section>
+  <section id="alerts" class="card">
+    <h2>Alerts</h2>
+    <p id="alertmsg" class="sub">Checking</p>
+    <ul id="watching"></ul>
+    <button id="test" class="btn" type="button" hidden>Send test alert</button>
+    <p id="testmsg" class="sub" role="status"></p>
+  </section>
+  <section id="practice" class="card">
+    <h2>Practice</h2>
+    <p class="sub">Chase a real past storm day. See what the app would have shown that morning, afternoon and evening, make your call, then see what happened. Nothing in practice is live.</p>
+    <label class="pick2">Day <select id="pday"></select></label>
+    <label class="pick2">Start from <select id="pfrom"><option value="area">A town in the area</option><option value="me">My location</option></select></label>
+    <button type="button" class="btn" id="pgo">Start practice</button>
+    <p id="pmsg" class="sub" role="status"></p>
+  </section>
+  <section class="foot">
+    <label id="navpick" hidden>Open directions in <select id="navapp"><option value="google">Google Maps</option><option value="apple">Apple Maps</option></select></label>
+    <p><b>Use this to pick a target, not to work a storm.</b> The Storm Prediction Center outlook picks the area, and a forecast model picks the spot inside it. For winter, a set of 14 forecasts picks the area and the model adds timing, wind and ice. Blizzard targets come from strong wind over falling or loose snow. It will still bust, often for tornadoes. Near storms, go by live radar and National Weather Service warnings. Keep emergency alerts on.</p>
+    <p><b>What to do now</b> is a suggestion from the score, the timing and how far away you are. It cannot see roads, your safety or what is on radar. You make the call.</p>
+    <p><b>Track record:</b> how the top target in the country did on past days at that score. For tornado, hail and wind, a hit is a report within 50 miles at about the right time, on 212 days across all seasons. For winter it is 6 inches of snow within about 30 miles, on 69 days this fall and early winter. In the evening, only the hours left are scored, so the app switches to how evening targets did on 271 past days. Blizzard targets were checked against airport reports on 321 winter days.</p>
+    <p><b>Your location</b> stays on your phone, except when you ask for warnings on a drive. Then the alert service holds that route until you should be there, and deletes it. Your phone also asks the National Weather Service about spots near you to check for warnings.</p>
+    <p id="src"></p>
+    <p>Model data: NOAA HRRR, RRFS ensemble and National Blend of Models. Outlooks: Storm Prediction Center. Warnings: National Weather Service. Towns: GeoNames. Highways: Natural Earth.</p>
+  </section>
+</main>
+<script src="app.js?v=30"></script>
+<script src="chase.js?v=30"></script>
+<script src="ahead.js?v=30"></script>
+<script src="roads.js?v=30"></script>
+<script src="practice.js?v=30"></script>
+<script src="alerts.js?v=30"></script>
+<script>start();</script>
+</body>
+</html>
