@@ -38,6 +38,8 @@ FIELDS = {
     "asnow": ("ASNOW", "surface", "acc"),
     "frzr": ("FRZR", "surface", "acc"),
     "ustm": ("USTM", f"0-6000 {AG}", "inst"),
+    "u10": ("UGRD", f"10 {AG}", "inst"),
+    "v10": ("VGRD", f"10 {AG}", "inst"),
     "vstm": ("VSTM", f"0-6000 {AG}", "inst"),
 }
 

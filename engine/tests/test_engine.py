@@ -77,7 +77,8 @@ def test_end_to_end_on_made_up_supercell():
         hours.append(dict(stp=4 * w, ship=2 * w, mlcape=3000 * w, mucape=3500 * w, srh1=250 * w,
                           shear6=25 * blob, gust=z + 8, mlcin=z - 10, lcl=z + 900, lr=z + 7, t2=z + 298,
                           vis=z + 16000, asnow=z, frzr=z, ustm=z + 12, vstm=z + 8, uh25=180 * w,
-                          uh02=60 * w, refc=60 * w, hail=0.04 * w, wind10=10 + 5 * w))
+                          uh02=60 * w, refc=60 * w, hail=0.04 * w, wind10=10 + 5 * w,
+                          echo=(w > .5) * .3, echolen=(w > .5) * 9.0, bnd=0.8 * blob))
     S, ex = tg.score_hours(hours, valid, lat, lon)
     t = tg.find_targets("tornado", S["tornado"], hours, ex, valid, lat, lon,
                         tg.land_mask(lat, lon), tg.Places())
@@ -85,3 +86,32 @@ def test_end_to_end_on_made_up_supercell():
     assert t[0]["peak"].startswith("2024-05-20T23")
     assert not tg.find_targets("winter", S["winter"], hours, ex, valid, lat, lon,
                                tg.land_mask(lat, lon), tg.Places())
+
+
+def test_storm_length_tells_a_line_from_a_cell():
+    r = np.zeros((200, 200))
+    r[20:26, 20:26] = 55                      # one storm, 18 km across
+    for k in range(80):
+        r[100 + k // 2:104 + k // 2, 60 + k] = 50   # a line about 270 km long
+    ln = sci.storm_length(r)
+    assert 10 < ln[22, 22] < 35 and 220 < ln[120, 100] < 320 and ln[0, 0] == 0
+
+
+def test_boundary_needs_convergence_and_a_gradient():
+    x = np.linspace(-150, 150, 101)[None, :] * np.ones((101, 1))
+    step = np.tanh(x / 15)
+    f = lambda u, td, refc=0: sci.boundary_strength(u, x * 0 + 5, x * 0 + 303, td, x * 0 + 97000.0, x * 0 + refc)[50]
+    dry = f(-5 * step, 285 + 6 * step)        # dryline: winds meet where moisture jumps
+    assert dry[45:56].max() > 0.6 and dry[:20].max() < 0.1
+    assert f(-5 * step, x * 0 + 290).max() < 0.05     # convergence only
+    assert f(5 * step, 285 + 6 * step).max() < 0.05   # winds spreading apart
+    assert f(-5 * step, 285 + 6 * step, 50).max() == 0  # already raining
+
+
+def test_mode_and_boundary_move_scores_the_right_way():
+    z = np.zeros((9, 9))
+    cell = dict(echo=z + .2, echolen=z + .2 * 25, bnd=z + 1)
+    line = dict(echo=z + .2, echolen=z + .2 * 250, bnd=z)
+    a = tg.adjust([cell], 0, dict(mode=True, boundary=True))
+    b = tg.adjust([line], 0, dict(mode=True, boundary=True))
+    assert a["tornado"].min() > 1.2 and b["tornado"].max() < 0.65 and b["wind"].min() > a["wind"].max()

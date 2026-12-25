@@ -100,6 +100,49 @@ def winter_score(snow6_in, rate_in, gust_mph, vis_mi, ice6_in, t2f):
     return 100.0 * np.clip(np.maximum(snowy, ice) * cold, 0.0, 1.0)
 
 
+def boundary_strength(u, v, t2, td2, psfc, refc, dx_km=3.0):
+    """0 to 1: surface convergence lined up with a moisture or temperature gradient.
+
+    Finds fronts, drylines and old outflow. Ground already under storms is left
+    out, so a storm's own outflow does not count as the boundary that made it.
+    """
+    from scipy.ndimage import gaussian_filter, maximum_filter
+    sm = lambda a: gaussian_filter(np.nan_to_num(a, nan=float(np.nanmean(a))), 4)
+    us, vs = sm(u), sm(v)
+    m = dx_km * 1000.0
+    conv = -(np.gradient(us, m, axis=1) + np.gradient(vs, m, axis=0)) * 1e5
+    q = mixing_ratio(td2, psfc)
+    thv = t2 * (100000.0 / psfc) ** 0.2857 * (1 + 0.00061 * q)
+    grad = lambda a: np.hypot(np.gradient(a, dx_km, axis=0), np.gradient(a, dx_km, axis=1)) * 100.0
+    sharp = np.maximum(ramp(grad(sm(q)), 2, 10), ramp(grad(sm(thv)), 2, 10))
+    stormy = maximum_filter(np.nan_to_num(refc), size=9) >= 30
+    return np.where(stormy, 0.0, ramp(conv, 4, 20) * sharp)
+
+
+def storm_length(refc, dx_km=3.0, dbz=40):
+    """Length in km of the 40 dBZ echo each point belongs to (0 where there is none).
+
+    A lone supercell is short. A squall line is long.
+    """
+    from scipy.ndimage import label, mean
+    mask = np.nan_to_num(refc) >= dbz
+    lab, n = label(mask, structure=np.ones((3, 3)))
+    out = np.zeros(refc.shape, "float32")
+    if not n:
+        return out
+    j, i = np.nonzero(mask)
+    k = lab[j, i]
+    c = np.bincount(k, minlength=n + 1).astype(float)
+    c[0] = 1
+    avg = lambda a: np.bincount(k, a, minlength=n + 1) / c
+    mj, mi = avg(j.astype(float)), avg(i.astype(float))
+    jj, ii = avg((j - mj[k]) ** 2), avg((i - mi[k]) ** 2)
+    ji = avg((j - mj[k]) * (i - mi[k]))
+    big = (jj + ii) / 2 + np.sqrt(((jj - ii) / 2) ** 2 + ji ** 2)
+    out[j, i] = (np.maximum(np.sqrt(12 * big), 1) * dx_km)[k]
+    return out
+
+
 def solar_elevation(lat, lon, when):
     """Sun height in degrees. Good to about half a degree, plenty for daylight."""
     doy = when.timetuple().tm_yday
