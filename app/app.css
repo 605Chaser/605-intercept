@@ -72,3 +72,5 @@ main>*{grid-column:1}
 details{margin-top:2px}summary{min-height:36px}
 .map{margin:8px 0 0}
 }
+.sub.small{font-size:13px;margin:5px 2px 0}#watching li.trip{flex-wrap:wrap;gap:0 12px}#watching .two{display:flex;gap:16px}#watching .two button{padding:0}
+@media(min-width:1000px){.acts .warn{grid-column:1/-1}}

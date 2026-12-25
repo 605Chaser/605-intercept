@@ -1,5 +1,6 @@
 // 605 Intercept alert sender. One Durable Object keeps the watch list and wakes itself every
-// minute while anyone is watching a target. It never receives or stores a phone's location.
+// minute while anyone is watching a target or a drive. The only location it ever gets is the route of a drive you ask
+// it to watch. That is deleted when you stop it or when the drive should be over, and it is never sent back out.
 import { DurableObject } from "cloudflare:workers";
 import { newKeys, send } from "./push.js";
 import * as R from "./rules.js";
@@ -33,6 +34,20 @@ function checkTarget(t) {
     score: num(t.score, 0, 100), run: txt(t.run), fixed: t.fixed === true
   };
 }
+function checkDrive(d) {
+  const bad = () => { throw new Bad("Bad route"); };
+  const num = (v, lo, hi) => typeof v === "number" && v >= lo && v <= hi ? v : bad();
+  const txt = v => typeof v === "string" && v && v.length <= 60 ? v : bad();
+  if (!Array.isArray(d?.pts) || d.pts.length < 2 || d.pts.length > 100) bad();
+  let far = -1;
+  const pts = d.pts.map(p => {
+    if (!Array.isArray(p) || !(num(p[2], 0, 3500) > far)) bad();
+    far = p[2];
+    return [num(p[0], 20, 55), num(p[1], -130, -60), p[2], txt(p[3]), /^[A-Z]{2}Z\d{3}$/.test(p[4] || "") ? p[4] : null];
+  });
+  if (pts.filter(p => p[4]).length < pts.length * 0.8) throw new Bad("Could not look up the warning zones on your route. Try again.");
+  return { to: txt(d.to), hours: num(d.hours, 0.05, 60), pts };
+}
 const targetId = t => `${t.mode}-${t.date}-${t.lat.toFixed(1)}-${t.lon.toFixed(1)}`;
 
 export class Watcher extends DurableObject {
@@ -41,6 +56,7 @@ export class Watcher extends DurableObject {
     this.sql = ctx.storage.sql;
     this.sql.exec(`CREATE TABLE IF NOT EXISTS watch (endpoint TEXT, id TEXT, sub TEXT, tz TEXT, w TEXT, seen TEXT, PRIMARY KEY (endpoint, id));
       CREATE TABLE IF NOT EXISTS test (endpoint TEXT PRIMARY KEY, sub TEXT, due INTEGER, result TEXT);
+      CREATE TABLE IF NOT EXISTS drive (endpoint TEXT PRIMARY KEY, sub TEXT, tz TEXT, d TEXT, seen TEXT);
       CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT);`);
   }
   get(k, d = null) { const r = this.sql.exec("SELECT v FROM kv WHERE k = ?", k).toArray()[0]; return r ? JSON.parse(r.v) : d; }
@@ -77,6 +93,23 @@ export class Watcher extends DurableObject {
     this.sql.exec("DELETE FROM watch WHERE endpoint = ? AND id = ?", endpoint, id);
     return this.status(endpoint);
   }
+  // One drive per phone. Starting again replaces the old route.
+  async drive(sub, d, tz, origin) {
+    const had = this.sql.exec("SELECT seen FROM drive WHERE endpoint = ?", sub.endpoint).toArray()[0];
+    if (!had && this.drives() >= MAX_TOTAL) throw new Bad("The alert list is full");
+    this.sql.exec("INSERT OR REPLACE INTO drive VALUES (?, ?, ?, ?, ?)", sub.endpoint, JSON.stringify(sub), tz,
+      JSON.stringify({ ...d, start: Date.now() }), had ? had.seen : "{}");
+    this.put("origin", origin);
+    this.put("lastRoadTry", 0); this.put("lastRun", 0);     // check this route right away
+    await this.wake(Date.now() + 1000);
+    return this.status(sub.endpoint);
+  }
+  undrive(endpoint) {
+    this.sql.exec("DELETE FROM drive WHERE endpoint = ?", endpoint);
+    return this.status(endpoint);
+  }
+  drives() { return this.sql.exec("SELECT COUNT(*) AS n FROM drive").one().n; }
+  busy() { return this.count("") + this.drives(); }
   async test(sub, origin) {
     const prev = this.sql.exec("SELECT due FROM test WHERE endpoint = ?", sub.endpoint).toArray()[0];
     if (prev && Date.now() - prev.due < 5000) throw new Bad("A test was just sent. Wait a few seconds.");
@@ -89,8 +122,10 @@ export class Watcher extends DurableObject {
   }
   status(endpoint) {
     const rows = this.sql.exec("SELECT id, w FROM watch WHERE endpoint = ?", endpoint).toArray();
+    const dr = this.sql.exec("SELECT d FROM drive WHERE endpoint = ?", endpoint).toArray()[0], d = dr && JSON.parse(dr.d);
     return {
       watching: rows.map(r => { const w = JSON.parse(r.w); return { id: r.id, mode: w.mode, date: w.date, near: w.fixed ? w.near : w.state.near, score: w.state.score, own: !w.score, end: w.end }; }),
+      drive: d ? { to: d.to, start: d.start, end: R.driveEnd(d) } : null, lastRoad: this.get("lastRoad"),
       lastNws: this.get("lastNws"), lastModel: this.get("lastModel"),
       test: this.sql.exec("SELECT due, result FROM test WHERE endpoint = ?", endpoint).toArray()[0] || null
     };
@@ -126,14 +161,14 @@ export class Watcher extends DurableObject {
   }
   async health() {
     await this.tick();
-    return { targetsScored: this.get("lastModel"), lastStart: this.get("dispatch"), watching: this.count(""), warningsChecked: this.get("lastNws"), lastLook: this.get("lastLook") };
+    return { targetsScored: this.get("lastModel"), lastStart: this.get("dispatch"), watching: this.count(""), drives: this.drives(), warningsChecked: this.get("lastNws"), lastLook: this.get("lastLook") };
   }
   // Two timers keep this going: this alarm, which always sets the next one, and Cloudflare's cron.
   nextAlarm() {
     const t = this.sql.exec("SELECT MIN(due) AS d FROM test WHERE result IS NULL").one().d, soon = Date.now() + 1000;
     const next = [Math.max(this.get("lastLook", 0) + 10 * MIN, soon)];
     if (t) next.push(Math.max(t, soon));
-    if (this.count("")) next.push(Math.max(this.get("lastRun", 0) + MIN, soon));
+    if (this.busy()) next.push(Math.max(this.get("lastRun", 0) + MIN, soon));
     return Math.min(...next);
   }
   async tick() { await this.wake(this.nextAlarm()); }
@@ -141,7 +176,7 @@ export class Watcher extends DurableObject {
   async alarm() {
     try { await this.runTests(); } catch (e) { console.log("test error", String(e)); }
     // Checks run at most once a minute, even when a test wakes us early.
-    if (this.count("") && Date.now() - this.get("lastRun", 0) >= 50e3) {
+    if (this.busy() && Date.now() - this.get("lastRun", 0) >= 50e3) {
       this.put("lastRun", Date.now());
       try { await this.check(); } catch (e) { console.log("check error", String(e)); }
     }
@@ -152,7 +187,7 @@ export class Watcher extends DurableObject {
 
   async push(sub, msg, ttl) {
     const r = await send(await this.keys(), sub, { url: "./", ...msg }, this.get("origin"), ttl);
-    if (r === "gone") this.sql.exec("DELETE FROM watch WHERE endpoint = ?", sub.endpoint);
+    if (r === "gone") for (const t of ["watch", "drive"]) this.sql.exec(`DELETE FROM ${t} WHERE endpoint = ?`, sub.endpoint);
     return r;
   }
   async runTests() {
@@ -167,17 +202,46 @@ export class Watcher extends DurableObject {
     return (await r.json()).features;
   }
 
+  async checkDrives(storms, now) {
+    for (const r of this.sql.exec("SELECT endpoint, sub, d FROM drive").toArray()) {
+      const d = JSON.parse(r.d);
+      if (now < R.driveEnd(d)) continue;
+      this.sql.exec("DELETE FROM drive WHERE endpoint = ?", r.endpoint);      // the route goes first, whatever happens next
+      await this.push(JSON.parse(r.sub), { title: "Drive warnings are off", body: `You should be in ${d.to} by now. Your route was deleted. Still driving? Open the app and start it again.`, tag: "drive" }, 3600);
+    }
+    if (!this.drives()) return;
+    // Blizzard, ice and wind warnings cover whole zones and change slowly. One nationwide request every five minutes.
+    let roads = null;
+    if (now - this.get("lastRoadTry", 0) >= 5 * MIN) {
+      this.put("lastRoadTry", now);
+      try { roads = await this.nws(`status=actual&event=${encodeURIComponent([...R.ROAD].join(","))}`); this.put("lastRoad", Date.now()); }
+      catch (e) { this.put("lastRoadTry", now - 4 * MIN); console.log("road check", String(e)); }
+    }
+    for (const r of this.sql.exec("SELECT * FROM drive").toArray()) {
+      const d = JSON.parse(r.d), seen = JSON.parse(r.seen);
+      const hits = R.driveHits(d, [...(storms || []), ...(roads || [])], now).filter(h => !seen[h.key]);
+      if (!hits.length || (await this.push(JSON.parse(r.sub), R.driveMessage(hits, r.tz, now), 900)) !== "ok") continue;
+      hits.forEach(h => { seen[h.key] = now; });
+      this.sql.exec("UPDATE drive SET seen = ? WHERE endpoint = ?", JSON.stringify(seen), r.endpoint);
+      for (const w of this.sql.exec("SELECT id, seen FROM watch WHERE endpoint = ?", r.endpoint).toArray())
+        this.sql.exec("UPDATE watch SET seen = ? WHERE endpoint = ? AND id = ?", JSON.stringify({ ...JSON.parse(w.seen), ...Object.fromEntries(hits.map(h => [h.key, now])) }), r.endpoint, w.id);
+    }
+  }
+
   async check() {
-    const now = Date.now(), modelDue = now - this.get("lastModelTry", 0) >= 10 * MIN, areaDue = now - this.get("lastArea", 0) >= 5 * MIN;
+    const now = Date.now(), any = this.count(""), modelDue = any && now - this.get("lastModelTry", 0) >= 10 * MIN, areaDue = any && now - this.get("lastArea", 0) >= 5 * MIN;
     for (const r of this.sql.exec("SELECT endpoint, id, w FROM watch").toArray())
       if (JSON.parse(r.w).end < now - 2 * 36e5) this.sql.exec("DELETE FROM watch WHERE endpoint = ? AND id = ?", r.endpoint, r.id);
 
     // 1. Storm warnings nationwide, once a minute, in one request.
     let storms = null;
     try {
-      storms = await this.nws(`status=actual&event=${encodeURIComponent(Object.keys(R.STORM).join(","))}`);
+      storms = await this.nws(`status=actual&event=${encodeURIComponent(Object.keys({ ...R.STORM, ...R.DRIVE }).join(","))}`);
       this.put("lastNws", Date.now());
     } catch (e) { console.log("storm check", String(e)); }
+
+    // Drives first, so one warning that touches both your road and your target is only sent once.
+    await this.checkDrives(storms, now);
 
     // 2. Watches and winter products by point, every five minutes.
     const area = new Map();
@@ -252,10 +316,12 @@ export default {
       if (req.method !== "POST") return json({ error: "Not found" }, 404);
       if (req.headers.get("Origin") !== url.origin) return json({ error: "Not allowed" }, 403);
       const raw = await req.text();
-      if (raw.length > 5000) throw new Bad("Too large");
+      if (raw.length > (url.pathname === "/api/drive" ? 12000 : 5000)) throw new Bad("Too large");
       const b = JSON.parse(raw);
       const run = {
         "/api/watch": () => bot.watch(checkSub(b.sub), checkTarget(b.target), String(b.tz || "America/Chicago").slice(0, 40), url.origin),
+        "/api/drive": () => bot.drive(checkSub(b.sub), checkDrive(b.drive), String(b.tz || "America/Chicago").slice(0, 40), url.origin),
+        "/api/undrive": () => bot.undrive(String(b.endpoint)),
         "/api/unwatch": () => bot.unwatch(String(b.endpoint), String(b.id)),
         "/api/test": () => bot.test(checkSub(b.sub), url.origin),
         "/api/status": () => bot.status(String(b.endpoint))

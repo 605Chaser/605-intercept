@@ -106,3 +106,58 @@ export function targetChange(w, data) {
   if (t.score >= s.score + 20) return { state: next, msg: { title: "Target stronger", body: `Near ${t.near}. ${line}`, tag: `t${w.id}` } };
   return { state: s, msg: null };                        // small drift: keep comparing with the last reported spot
 }
+
+// ---------- warnings along a drive ----------
+// The phone sends points about every 10 miles: [lat, lon, miles from the start, nearest town, NWS zone]. Nobody tracks
+// the car. Where it could be now comes from the time since it left, with room for stops, slow roads and fast ones.
+export const DRIVE = { "Tornado Warning": 20, "Severe Thunderstorm Warning": 12, "Snow Squall Warning": 12, "Dust Storm Warning": 12, "Flash Flood Warning": 5 };
+export const ROAD = new Set(["Blizzard Warning", "Ice Storm Warning", "Winter Storm Warning", "Lake Effect Snow Warning", "High Wind Warning"]);
+const HOUR = 36e5;
+export const driveEnd = d => d.start + (d.hours * 1.3 + 1.5) * HOUR;
+export function couldBe(d, now) {
+  const h = Math.max(0, (now - d.start) / HOUR), total = d.pts.at(-1)[2], v = total / d.hours;
+  return { back: Math.max(0, (h - 1) * v * 0.75 - 10), likely: Math.min(h * v * 1.1, total), front: h * v * 1.35 + 15, fast: v * 1.35, slow: v * 0.75, total };
+}
+export function driveHits(d, feats, now) {
+  const at = couldBe(d, now), out = [];
+  for (const f of feats) {
+    const p = f.properties, reach = DRIVE[p.event], road = ROAD.has(p.event);
+    if (!live(f, now) || !(road || (reach && f.geometry))) continue;
+    const ends = Date.parse(p.ends || p.expires || "") || now + HOUR, begins = Date.parse(p.onset || "") || now;
+    let hit = null;
+    if (road) {
+      const zones = new Set(p.geocode?.UGC || []);
+      // Only when you could be there while it is in effect.
+      hit = d.pts.find(q => q[4] && zones.has(q[4]) && q[2] >= at.back
+        && now + Math.max(0, q[2] - at.front) / at.fast * HOUR <= ends && now + (Math.max(0, q[2] - at.back) / at.slow + 1) * HOUR >= begins);
+    } else {
+      const last = at.front + at.fast * ((ends - now) / HOUR + 0.5);
+      const rings = f.geometry.type === "Polygon" ? [f.geometry.coordinates[0]] : f.geometry.coordinates.map(c => c[0]);
+      let near = Infinity;                               // name the town where the road comes closest to it
+      for (let i = 1; i < d.pts.length; i++) {
+        const a = d.pts[i - 1], b = d.pts[i], n = Math.max(1, Math.ceil((b[2] - a[2]) / 4));
+        if (b[2] < at.back || a[2] > last) continue;
+        for (let k = 0; k <= n; k++) {
+          const g = k / n, m = a[2] + g * (b[2] - a[2]), la = a[0] + g * (b[0] - a[0]), lo = a[1] + g * (b[1] - a[1]);
+          if (m < at.back || m > last) continue;
+          const far = Math.min(...rings.map(r => polygonMiles(la, lo, r)));
+          if (far <= reach && far < near) { near = far; hit = [la, lo, m, g < 0.5 ? a[3] : b[3]]; }
+        }
+      }
+    }
+    if (hit) out.push({ key: alertKey(f), event: title(f), town: hit[3], ahead: Math.round((hit[2] - at.likely) / 5) * 5, road, begins, ends });
+  }
+  out.sort((a, b) => rank(a.event) - rank(b.event) || a.ahead - b.ahead);
+  return out.filter((h, i) => out.findIndex(x => x.key === h.key) === i);     // one warning often comes in several pieces
+}
+export function driveMessage(hits, tz, now) {
+  const h = hits[0], day = h.ends - now > 12 * HOUR;
+  const time = h.begins > now + HOUR ? `, from ${clock(h.begins, tz, true)}` : `, until ${clock(h.ends, tz, day)}`;
+  const far = h.ahead > 20 ? ` Roughly ${h.ahead} mi ahead if you have kept moving.` : " Close to where you should be by now.";
+  const others = hits.slice(1, 3).map(x => `${x.event} near ${x.town}`), more = hits.length - 1 - others.length;
+  return {
+    title: `On your drive: ${h.event}`,
+    body: `Near ${h.town}${time}.${far}${others.length ? ` Also: ${others.join(", ")}${more ? ` and ${more} more` : ""}.` : ""} ${h.road ? "Check road reports before you go on." : "Do not drive into it. Check live radar."}`,
+    tag: h.key
+  };
+}

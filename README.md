@@ -19,7 +19,16 @@ The scoring rules are in `engine/science.py`.
 
 `worker/` runs on Cloudflare. While anyone is watching a target it checks NWS storm warnings every minute,
 watches and winter products every five minutes, and new model scoring every ten. It makes and keeps its own keys,
-and it never receives a phone's location. Test: `node worker/tests/alerts.test.mjs`.
+and the only location it ever receives is the route of a drive you ask it to watch.
+Test: `node worker/tests/alerts.test.mjs`.
+
+**Along a drive.** "Leaving now? Warn me on the way" works out a highway route on the phone (`app/roads.js`, Natural Earth
+roads, public domain), looks up the NWS zone about every 10 miles, and sends that to the alert service. The car is not
+tracked. Where it could be comes from the time since it left, with room for stops and fast roads, so a warning only
+counts if you could reach it before it ends. Tornado warnings count within 20 miles of the road, severe, snow squall and
+dust storm within 12, flash flood within 5, and blizzard, ice, winter storm, lake effect and high wind by zone. The route
+is deleted on Stop, or at 1.3 times the drive time plus 1.5 hours, with a notice. Against 2,500 real road routes the
+drive time was off by about 3% on average. Test: `node worker/tests/drive.test.mjs`.
 
 ## Helper and your own target
 

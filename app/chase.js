@@ -130,7 +130,7 @@ function mineCard(p, near, i) {
   <dl>${driveRows(p)}${was}</dl>
   <p class="tw" hidden></p><div class="nws quiet">Checking NWS warnings</div><div class="nws drive" hidden></div>${danger(t)}
   <div class="acts"><a class="go" href="${navUrl(t.staging)}" target="_blank" rel="noopener">Navigate to ${esc(t.staging.name)}</a>${sw}
-  <button type="button" class="btn watch" data-i="${i}">Watch this target</button><button type="button" class="btn" data-unlock="1">Clear my target</button></div></article>`;
+  ${driveBtn(p, i)}<button type="button" class="btn watch" data-i="${i}">Watch this target</button><button type="button" class="btn" data-unlock="1">Clear my target</button></div></article>`;
 }
 function lockShown(i) {
   const t = state.shown[i], day = state.data.days[state.day], old = state.mine;

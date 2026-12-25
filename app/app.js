@@ -136,7 +136,7 @@ function card(p, i) {
   ${danger(t)}
   ${recheck(state.data.days[state.day])}
   <div class="acts"><a class="go" href="${navUrl(s)}" target="_blank" rel="noopener">Navigate to ${esc(s.name)}</a>
-  <button type="button" class="btn watch" data-i="${i}">Watch this target</button>
+  ${driveBtn(p, i)}<button type="button" class="btn watch" data-i="${i}">Watch this target</button>
   ${isMine(t) ? `<p class="sub">This is your target</p>` : `<button type="button" class="btn" data-lock="${i}">Lock as my target</button>`}</div>
   <details><summary>Why this spot</summary><ul>${t.why.map(w => `<li>${esc(w)}</li>`).join("")}</ul>
   <a href="${esc(link)}" target="_blank" rel="noopener">Radar here</a>
@@ -274,17 +274,24 @@ async function checkDrive(el) {
     const all = await stormWarnings(), s = t.staging;
     const dist = (la, lo, w) => Math.min(...w.rings.map(r => ringMiles(la, lo, r)));
     const town = all.filter(w => dist(s.lat, s.lon, w) <= 10);
-    let way = [];
+    let way = [], road = "the straight line there";
     if (state.me) {
-      const n = Math.max(1, Math.ceil(miles(state.me.lat, state.me.lon, s.lat, s.lon) / 10));
-      way = all.filter(w => !town.includes(w) && Array.from({ length: n + 1 }, (_, i) => i / n)
-        .some(f => dist(state.me.lat + f * (s.lat - state.me.lat), state.me.lon + f * (s.lon - state.me.lon), w) <= 15));
+      const far = miles(state.me.lat, state.me.lon, s.lat, s.lon), n = Math.max(1, Math.ceil(far / 10));
+      const line = Array.from({ length: n + 1 }, (_, i) => i / n).map(f => [state.me.lat + f * (s.lat - state.me.lat), state.me.lon + f * (s.lon - state.me.lon)]);
+      const by = (pts, reach) => all.filter(w => !town.includes(w) && pts.some(q => dist(q[0], q[1], w) <= reach));
+      way = by(line, 15);
+      // Only bother with real roads when a storm is anywhere near the way there.
+      if (by(line, 20 + far * 0.25).length) try {
+        await loadRoads();
+        const r = findRoute(state.me, s);
+        if (r) { way = by(everyMiles(r, 8), 15); road = "your route"; }
+      } catch { /* the straight line still works */ }
     }
     const d = el.querySelector(".do");
     if (town.length && d) d.outerHTML = doHtml({ act: "stay", word: "Stay clear", text: `${tally(town)} at or near ${s.name} right now.` }).replace("<p ", '<p data-held="1" ');
     box.hidden = !town.length && !way.length;
     box.innerHTML = (town.length ? `<b>Do not head into ${esc(s.name)} right now.</b> ${tally(town)} at or near town. ` : "")
-      + (way.length ? `<b>Storms on the way.</b> ${tally(way)} near the straight line there. Check radar before you go.` : "");
+      + (way.length ? `<b>Storms on the way.</b> ${tally(way)} near ${road}. Check radar before you go.` : "");
   } catch {
     box.hidden = false;
     box.textContent = "Could not check storm warnings on the way. Check radar before you go.";

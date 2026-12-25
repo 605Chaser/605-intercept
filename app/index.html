@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" sizes="180x180" href="gold-icon-180.png">
 <link rel="icon" href="gold-icon-192.png">
-<link rel="stylesheet" href="app.css?v=21">
+<link rel="stylesheet" href="app.css?v=22">
 </head>
 <body data-mode="tornado">
 <div class="bar">
@@ -47,14 +47,16 @@
     <p><b>Use this to pick a target, not to work a storm.</b> The Storm Prediction Center outlook picks the area, and a forecast model picks the spot inside it. For winter, a set of 14 forecasts picks the area and the model adds timing, wind and ice. Blizzard targets come from strong wind over falling or loose snow. It will still bust, often for tornadoes. Near storms, go by live radar and National Weather Service warnings. Keep emergency alerts on.</p>
     <p><b>What to do now</b> is a suggestion from the score, the timing and how far away you are. It cannot see roads, your safety or what is on radar. You make the call.</p>
     <p><b>Track record:</b> how the top target in the country did on past days at that score. For tornado, hail and wind, a hit is a report within 50 miles at about the right time, on 212 days across all seasons. For winter it is 6 inches of snow within about 30 miles, on 69 days this fall and early winter. Blizzard targets were checked against airport reports on 321 winter days.</p>
+    <p><b>Your location</b> stays on your phone, except when you ask for warnings on a drive. Then the alert service holds that route until you should be there, and deletes it. Your phone also asks the National Weather Service about spots near you to check for warnings.</p>
     <p id="src"></p>
-    <p>Model data: NOAA HRRR, RRFS ensemble and National Blend of Models. Outlooks: Storm Prediction Center. Warnings: National Weather Service. Towns: GeoNames.</p>
+    <p>Model data: NOAA HRRR, RRFS ensemble and National Blend of Models. Outlooks: Storm Prediction Center. Warnings: National Weather Service. Towns: GeoNames. Highways: Natural Earth.</p>
   </section>
 </main>
-<script src="app.js?v=21"></script>
-<script src="chase.js?v=21"></script>
-<script src="ahead.js?v=21"></script>
-<script src="alerts.js?v=21"></script>
+<script src="app.js?v=22"></script>
+<script src="chase.js?v=22"></script>
+<script src="ahead.js?v=22"></script>
+<script src="roads.js?v=22"></script>
+<script src="alerts.js?v=22"></script>
 <script>start();</script>
 </body>
 </html>
