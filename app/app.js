@@ -216,6 +216,11 @@ function render() {
   if (window.paintAlerts) paintAlerts();
 }
 
+// Keeps your own dot from covering a number.
+function clearOf(p, m) {
+  const dx = p.x - m[0] || 0.1, dy = p.y - m[1] || 0.1, d = Math.hypot(dx, dy);
+  if (d < 38) { p.x = m[0] + dx / d * 38; p.y = m[1] + dy / d * 38; }
+}
 function drawMap(all, near, own) {
   if (!state.map) return;
   let g = `<path class="land" d="${state.map.land}"/><path class="lines" d="${state.map.lines}"/>`;
@@ -223,10 +228,10 @@ function drawMap(all, near, own) {
   if (m && near[0]) { const q = xy(near[0].t.lat, near[0].t.lon); g += `<path class="path" d="M${m}L${q}"/>`; }
   all.filter(p => !near.includes(p)).forEach(p => { const q = xy(p.t.lat, p.t.lon); g += `<circle class="pin far" cx="${q[0]}" cy="${q[1]}" r="9"/>`; });
   const spots = near.map(p => { const [x, y] = xy(p.t.lat, p.t.lon); return { x, y, x0: x, y0: y }; });
-  for (let n = 0; n < 60; n++) for (let i = 0; i < spots.length; i++) for (let j = 0; j < i; j++) {
+  for (let n = 0; n < 60; n++) for (let i = 0; i < spots.length; i++) { if (m) clearOf(spots[i], m); for (let j = 0; j < i; j++) {
     const a = spots[i], b = spots[j], dx = a.x - b.x || 0.1, dy = a.y - b.y || 0.1, d = Math.hypot(dx, dy), need = 50 - d;
     if (need > 0) { const k = need / d / 2; a.x += dx * k; a.y += dy * k; b.x -= dx * k; b.y -= dy * k; }
-  }
+  } }
   spots.forEach(p => {
     p.x = Math.max(26, Math.min(949, p.x)); p.y = Math.max(26, Math.min(584, p.y));
     if (Math.hypot(p.x - p.x0, p.y - p.y0) > 6) g += `<path class="lead" d="M${p.x0},${p.y0}L${p.x},${p.y}"/><circle class="dot" cx="${p.x0}" cy="${p.y0}" r="6"/>`;

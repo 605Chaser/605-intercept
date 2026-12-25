@@ -117,10 +117,10 @@ function paintPractice(near) {
   document.querySelectorAll(".modes button").forEach(b => { b.disabled = practice.result ? b.dataset.m !== state.mode : practice.winter !== (b.dataset.m === "winter"); });
   if (practice.result) return;
   practice.tops[practice.i] = practice.tops[practice.i] || {};
-  practice.tops[practice.i][state.mode] = near[0] ? { t: near[0].t, hours: near[0].hours } : null;
+  practice.tops[practice.i][state.mode] = near[0] ? { t: near[0].t, act: doNow(near[0], pastWarnings(near[0].t.lat, near[0].t.lon)) } : null;
   $("pnow").innerHTML = !l ? "<b>No pick yet.</b> Pick a target, or stay home." : !l.t ? "<b>You are staying home.</b> You can still pick a target."
     : `<b>Your pick:</b> ${NAMES[l.mode]} near ${esc(l.t.near)}.${l.i < practice.i ? ` ${holding(l)}` : ""}`;
-  $("phome").hidden = !!l && !l.t; $("phome").textContent = l && l.t ? "Go home" : "Stay home";
+  $("phome").hidden = !!l && !l.t; $("pstep").classList.toggle("one", !!l && !l.t); $("phome").textContent = l && l.t ? "Go home" : "Stay home";
   $("pnext").textContent = last ? "See what happened" : `Go to ${hourOf(practice.file.stops[practice.i + 1])}`;
 }
 
@@ -158,6 +158,17 @@ function nearestReport(l) {
   const zero = Date.parse(practice.file.date + "T12:00:00Z");
   return practice.file.truth[l.mode].filter(r => zero + r[2] * 6e4 >= l.at).reduce((a, b) => miles(l.t.lat, l.t.lon, b[0], b[1]) < miles(l.t.lat, l.t.lon, a[0], a[1]) ? b : a).slice(0, 2);
 }
+// Was staying home the right call? Judged by the app's top picks for this kind of storm, and by the odds it gave.
+function homeCall(mode) {
+  const tops = practice.file.stops.map((s, i) => { const x = (practice.tops[i] || {})[mode]; if (!x) return null; practice.from = Date.parse(s.at); return { ...x, j: judge(mode, x.t, 0) }; }).filter(Boolean);
+  const go = tops.find(x => x.j.hit && ["go", "closer"].includes(x.act.act)), hit = go || tops.filter(x => x.j.hit).pop(), last = tops[tops.length - 1], what = NAMES[mode];
+  if (!last) return { head: "Good call", tone: "yes", text: `You stayed home. The app never had a ${what} target in your range.` };
+  if (!hit) return { head: "Good call", tone: "yes", t: last.t, text: `You stayed home, and the app's top ${what} picks for you all missed.` };
+  const got = mode === "winter" ? `up to ${hit.j.most} in of snow fell within 30 miles` : `it had ${plural(hit.j.near, `${what} report`)} within 50 miles, the closest ${Math.round(hit.j.best.d)} mi away at ${clock(new Date(hit.j.best.at))}`;
+  if (go) return { head: "You missed one", tone: "no", t: hit.t, text: `You stayed home, but the app said "${go.act.word}" and its pick near ${esc(hit.t.near)} hit: ${got}.` };
+  const r = hit.t.kind === "blizzard" ? null : recordOf(mode, hit.t.score);
+  return { head: "Fair call, but it hit", tone: "", t: hit.t, text: `The app never told you to go, so staying home made sense. This time its pick near ${esc(hit.t.near)} hit anyway: ${got}.${r && r[0] / r[1] < 0.4 ? ` Targets like that hit only ${r[0]} of ${r[1]} times, so most of the time it would not have paid off.` : ` Its last word there was "${hit.act.word}."`}` };
+}
 function showResult() {
   practice.result = true;
   const l = lastPick(), v = verdict(l), T = practice.file.truth, mode = l && l.t ? l.mode : state.mode;
@@ -167,7 +178,7 @@ function showResult() {
     const top = (practice.tops[i] || {})[mode], mine = practice.picks.find(x => x.i === i);
     let app = "No target in your range";
     if (top) { practice.from = Date.parse(s.at); app = `Near ${esc(top.t.near)}, ${top.t.score}. <b class="${judge(mode, top.t, 0).hit ? "yes" : "no"}">${judge(mode, top.t, 0).hit ? "Hit" : "Miss"}</b>`; }
-    const you = mine ? mine.t ? `${mine.mode !== mode ? `${NAMES[mine.mode]} ` : ""}near ${esc(mine.t.near)}. The app said: ${mine.said}` : "Home" : i ? "Same as before" : "No pick";
+    const you = mine ? mine.t ? `${mine.mode !== mode ? `${NAMES[mine.mode]} ` : ""}near ${esc(mine.t.near)}. The app said: ${mine.said}` : "Home" : i ? (practice.picks.filter(x => x.i < i).pop() || {}).t ? "Same as before" : "Home" : "Home";
     return `<dt>${hourOf(s)}</dt><dd>App: ${app}<br><span class="sub">You: ${you}</span></dd>`;
   }).join("");
   const n = practice.winter ? null : T[mode].length;
@@ -175,9 +186,9 @@ function showResult() {
     : `The country had ${plural(T.tornado.length, "tornado report")}, ${T.hail.length.toLocaleString()} for hail and ${T.wind.length.toLocaleString()} for wind.`;
   // Point out when a different kind of storm was the story of the day.
   const big = !practice.winter && mode !== "tornado" && T.tornado.length >= 20 ? " <b>This was a big tornado day.</b> Try it again and look at the Tornado tab." : "";
-  const home = !v && `You stayed home. ${practice.winter ? "" : n ? `Dots show the ${NAMES[mode]} reports.` : `There were no ${NAMES[mode]} reports to miss.`}`;
-  $("presult").innerHTML = `<h2 class="${v ? v.ok ? "yes" : "no" : ""}">${v ? v.head : "Home"}</h2><p>${v ? v.text : home}</p>${resultMap()}
-  <p class="sub">Dots: ${practice.winter ? "6 inches of snow or more" : `${NAMES[mode]} reports, all day`}.${v ? ` White circle: ${practice.winter ? 30 : 50} miles around your pick. Gold: where you started.` : ""}</p>
+  const h = v ? null : homeCall(mode);
+  $("presult").innerHTML = `<h2 class="${v ? v.ok ? "yes" : "no" : h.tone}">${v ? v.head : h.head}</h2><p>${v ? v.text : h.text}</p>${resultMap(h && h.t)}
+  <p class="sub">Dots: ${practice.winter ? "6 inches of snow or more" : `${NAMES[mode]} reports, all day`}.${v ? ` White circle: ${practice.winter ? 30 : 50} miles around your pick. Gold: where you started.` : h.t ? ` White circle: ${practice.winter ? 30 : 50} miles around the app's top pick. Gold: you.` : ""}</p>
   <p class="sub">${esc(date)}. ${total}${big}</p><dl>${rows}</dl>
   <p class="sub">A hit is ${practice.winter ? "6 inches within 30 miles" : "a report within 50 miles, no more than an hour outside the target's times"}, the same as the track record. Reports can be missing or a little off, and this can't tell what you would have seen.</p>
   <button type="button" class="btn" id="pagain">Try another day</button><button type="button" class="btn" id="pexit2">Back to live</button>`;
@@ -186,10 +197,10 @@ function showResult() {
   render(); scrollTo(0, 0);
 }
 // Zoomed to your drive and your pick, or the whole country if you stayed home.
-function resultMap() {
+function resultMap(alt) {
   if (!state.map) return "";
-  const T = practice.file.truth, l = lastPick(), R = practice.winter ? T.snow.filter(r => r[2] >= 6) : T[state.mode], reach = practice.winter ? 30 : 50;
-  const way = practice.picks.filter(p => p.from).map(p => p.from).concat(l && l.t ? [l.t.staging] : []).map(p => xy(p.lat, p.lon));
+  const T = practice.file.truth, l = alt ? { t: alt } : lastPick(), R = practice.winter ? T.snow.filter(r => r[2] >= 6) : T[state.mode], reach = practice.winter ? 30 : 50;
+  const way = (alt ? [] : practice.picks.filter(p => p.from).map(p => p.from)).concat(alt ? (state.me ? [state.me] : []) : l && l.t ? [l.t.staging] : []).map(p => xy(p.lat, p.lon));
   let box = [0, 0, 975, 610], ring = "";
   if (l && l.t) {
     const q = xy(l.t.lat, l.t.lon), e = xy(l.t.lat + reach / 69, l.t.lon), rad = Math.hypot(e[0] - q[0], e[1] - q[1]);
