@@ -27,5 +27,7 @@ assert.equal(c.length, 1, "started once, not twice"); assert.equal(c[0][2], "Bea
 assert(c[0][1].endsWith("/605Chaser/605-intercept/actions/workflows/score.yml/dispatches")); assert.equal(h.lastStart.note, "started");
 [c] = await run("k3y", 20); assert.equal(c.length, 0, "fresh targets are left alone");
 [c, h] = await run(null, 120); assert.equal(c.length, 0); assert.equal(h.lastStart.note, "no key");
-[c, h] = await run("bad", 120, 401); assert.equal(h.lastStart.note, "GitHub said 401");
+[c, h] = await run("bad", 120, 401); assert.equal(h.lastStart.note, "GitHub said 401, key does not start with github_pat_");
+[c, h] = await run("github_pat_" + "a".repeat(40), 120, 401); assert.match(h.lastStart.note, /wrong length \(51/);
+[c, h] = await run(' "github_pat_' + "a".repeat(82) + '"\n', 120); assert.equal(c[0][2], "Bearer github_pat_" + "a".repeat(82)); assert.equal(h.lastStart.note, "started");
 console.log("refresh ok");

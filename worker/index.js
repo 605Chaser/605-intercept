@@ -95,8 +95,12 @@ export class Watcher extends DurableObject {
   // Starts the GitHub scoring job when targets are getting old. GitHub's own timer is unreliable.
   async refreshTargets(token) {
     const now = Date.now(), last = this.get("dispatch", {});
+    // Copying can add spaces, quotes or a "Bearer" in front. Clean that up, and describe a bad key without showing it.
+    token = (token || "").replace(/\s+/g, "").replace(/^["']|["']$/g, "").replace(/^Bearer/i, "");
     if (!token) { this.put("dispatch", { ...last, note: "no key" }); return; }
-    if (last.at && now - last.at < 25 * MIN) return;
+    const looks = /^github_pat_\w{82}$/.test(token) ? "key looks right"
+      : token.startsWith("github_pat_") ? `key is the wrong length (${token.length}, expected 93)` : "key does not start with github_pat_";
+    if (last.note === "started" && now - last.at < 25 * MIN) return;
     let age = Infinity;
     try {
       const r = await fetch(DATA, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(20000) });
@@ -109,7 +113,7 @@ export class Watcher extends DurableObject {
         method: "POST", signal: AbortSignal.timeout(20000), body: JSON.stringify({ ref: "main" }),
         headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json", "User-Agent": UA, "Content-Type": "application/json" }
       });
-      note = r.ok ? "started" : `GitHub said ${r.status}`;
+      note = r.ok ? "started" : `GitHub said ${r.status}, ${looks}`;
     } catch (e) { note = "no answer from GitHub"; }
     if (note !== "started") console.log("refresh failed:", note);
     this.put("dispatch", { at: now, note });
