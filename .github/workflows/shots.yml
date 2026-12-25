@@ -1,0 +1,14 @@
+name: Radar page check
+on: { push: { branches: [radar-check] } }
+permissions: { contents: write }
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q playwright pillow && playwright install --with-deps chromium
+      - run: python shots.py
+      - run: |
+          git config user.name 605Chaser; git config user.email 605Chaser@users.noreply.github.com
+          git checkout -q --orphan radar-shots; git rm -rfq --cached .; git add -f out; git commit -qm shots; git push -qf origin radar-shots
