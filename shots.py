@@ -9,8 +9,8 @@ with sync_playwright() as p:
         c=b.new_context(viewport=dict(width=393,height=852),device_scale_factor=2,geolocation=dict(latitude=loc[0],longitude=loc[1]),permissions=['geolocation'],timezone_id='America/Chicago',service_workers='block')
         g=c.new_page();g.on('pageerror',lambda e:say('ERR',e));g.on('console',lambda m:say(m.type,m.text[:200]) if m.type=='error' else None);g.goto(u);return g
     def info(g): return g.evaluate("({n:radarTest.frames.length,f:radarTest.frames.map(f=>[f.key,Math.round((f.posted-f.t)/1000),f.kb]),t:document.querySelector('header').innerText,b:document.getElementById('banner').innerText,note:document.getElementById('note').innerText,layers:radarTest.map.getStyle().layers.length})")
-    for st in ('greenfield','rolling','derecho'):
-        for v in ('N0B','N0G','N0C'):
+    for st in ('derecho',):
+        for v in ('N0B','N0G'):
             g=page(f'{B}?storm={st}&p={v}')
             try: g.wait_for_function("window.radarTest&&radarTest.frames.length>=8",timeout=45000)
             except Exception as e: say('slow',st,v)
