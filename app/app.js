@@ -76,7 +76,7 @@ function card(p, i) {
   <div class="score"><b>${t.score}</b><small>${tier(t.score)}</small></div></div>
   <dl>${drive}<dt>Stage in</dt><dd>${esc(s.name)}</dd><dt>Confidence</dt><dd>${conf}</dd>${spc}
   ${t.motion ? `<dt>Storms move</dt><dd>${t.motion.toward} at ${t.motion.mph} mph</dd>` : ""}</dl>
-  <div class="nws" hidden></div>
+  <div class="nws quiet">Checking NWS warnings</div>
   ${t.dark && state.mode !== "winter" ? `<p class="late" style="margin-bottom:12px">Peaks after dark. Storms and tornadoes are hard to see at night.</p>` : ""}
   <a class="go" href="${navUrl(s)}" target="_blank" rel="noopener">Navigate to ${esc(s.name)}</a>
   <details><summary>Why this spot</summary><ul>${t.why.map(w => `<li>${esc(w)}</li>`).join("")}</ul>
@@ -143,7 +143,7 @@ const seen = new Map();
 async function nws(lat, lon) {
   const k = `${lat.toFixed(2)},${lon.toFixed(2)}`, c = seen.get(k);
   if (c && Date.now() - c.at < 6e4) return c.list;
-  const r = await fetch(`https://api.weather.gov/alerts/active?point=${k}`, { headers: { Accept: "application/geo+json" } });
+  const r = await fetch(`https://api.weather.gov/alerts/active?point=${k}`, { headers: { Accept: "application/geo+json" }, signal: AbortSignal.timeout(15000) });
   if (!r.ok) throw new Error(r.status);
   const list = [...new Set((await r.json()).features.map(f => f.properties.event))];
   seen.set(k, { at: Date.now(), list });
@@ -153,11 +153,11 @@ async function checkWarnings(el) {
   const box = el.querySelector(".nws");
   try {
     const l = await nws(+el.dataset.lat, +el.dataset.lon);
-    box.hidden = !l.length;
-    box.textContent = `Active there now: ${l.join(", ")}`;
+    box.classList.toggle("quiet", !l.length);
+    box.textContent = l.length ? `NWS alerts there: ${l.join(", ")}` : "No NWS alerts there right now";
   } catch {
-    box.hidden = false;
-    box.textContent = "Could not check warnings for this spot.";
+    box.classList.remove("quiet");
+    box.textContent = "Could not check NWS alerts for this spot";
   }
 }
 async function checkHere() {

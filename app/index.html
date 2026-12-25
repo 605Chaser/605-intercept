@@ -14,15 +14,17 @@
 <link rel="stylesheet" href="app.css">
 </head>
 <body data-mode="tornado">
+<div class="bar">
 <header>
   <div class="brand"><b>605</b> Intercept</div>
   <button id="age" class="age" type="button" aria-live="polite">Loading</button>
 </header>
-<div id="stale" class="banner" hidden></div>
 <nav class="modes" aria-label="What are you chasing?">
   <button data-m="tornado">Tornado</button><button data-m="hail">Hail</button>
   <button data-m="wind">Wind</button><button data-m="winter">Winter</button>
 </nav>
+</div>
+<div id="stale" class="banner" hidden></div>
 <main>
   <div id="here" class="alert" hidden></div>
   <div class="row"><div class="seg" id="days"></div>
