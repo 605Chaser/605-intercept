@@ -1,0 +1,3 @@
+2026-09-12 hrrr missing [] {'tornado': 26, 'hail': 69, 'wind': 55, 'winter': 20} snow 2.0 ice 0.0
+2026-09-12 rrfs missing [] {'tornado': 44, 'hail': 75, 'wind': 47, 'winter': 8} snow 2.1 ice 0.01
+2026-09-12 done {'P_tornado': 0.0, 'P_hail': 15.0, 'P_wind': 15.0}

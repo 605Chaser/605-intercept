@@ -1,0 +1,3 @@
+2026-11-11 hrrr missing [] {'tornado': 32, 'hail': 72, 'wind': 60, 'winter': 27} snow 2.7 ice 0.02
+2026-11-11 rrfs missing [] {'tornado': 28, 'hail': 71, 'wind': 52, 'winter': 23} snow 3.0 ice 0.0
+2026-11-11 done {'P_tornado': 2.0, 'P_hail': 5.0, 'P_wind': 5.0, 'obs': 3.8, 'obs_avg': 1.6, 'E0_3in': 54.7, 'E0_6in': 21.4, 'E0_12in': 3.6, 'E6_3in': 56.6, 'E6_6in': 17.3, 'E6_12in': 5.3}
