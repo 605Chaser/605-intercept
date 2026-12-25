@@ -36,6 +36,15 @@ Each card says what to do now (Go now, Get closer, Hold, Stay home and so on), f
 
 You can lock any target, or any town, as your own. The app then only suggests a switch, and alerts for a locked target stay with that spot. A town with no app target within 60 miles gets warnings but no score.
 
+## Practice
+
+30 past days (22 storm days, 8 winter days, `app/practice/`) picked to include outbreaks, days near home and busts. Each has
+three stops with the targets, watches and warnings from that time, built only from data that was out then
+(`engine/practice.py` on the `practice` branch). The app sets its clock back (`nowMs`) and runs the normal screens on it.
+You start driving when you pick, so the next stop starts from part of the way there. Picks are graded like the track
+record. Live data, alerts, location and a locked target are not touched, and practice ends by itself if the phone sits for
+20 minutes. These days are for learning the app. They are hand picked, so do not read a hit rate from them.
+
 ## Keeping targets fresh
 
 GitHub's own timer has been unreliable, so the Cloudflare Worker checks every 15 minutes and starts `score.yml`

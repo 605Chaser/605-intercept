@@ -11,6 +11,9 @@ const state = {
   me: store.get("me", null), data: null, map: null, nav: store.get("nav", "google")
 };
 const isApple = /iPhone|iPad|Macintosh/.test(navigator.userAgent);
+// Practice mode sets the clock back to a past day. See practice.js.
+const practice = { on: false };
+const nowMs = () => practice.on ? Date.parse(practice.file.stops[practice.i].at) : Date.now();
 const NAMES = { tornado: "tornado", hail: "hail", wind: "wind", winter: "winter storm" };
 
 function miles(a, b, c, d) {
@@ -28,7 +31,7 @@ function xy(lat, lon) {
 }
 const clock = d => d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
 function when(d) {
-  const same = d.toDateString() === new Date().toDateString();
+  const same = d.toDateString() === new Date(nowMs()).toDateString();
   return (same ? "" : d.toLocaleDateString([], { weekday: "short" }) + " ") + clock(d);
 }
 function driveTime(p) {
@@ -37,7 +40,7 @@ function driveTime(p) {
   return `${a} to ${b} hr`;
 }
 function plan(t) {
-  const start = new Date(t.start), end = new Date(t.end), now = new Date();
+  const start = new Date(t.start), end = new Date(t.end), now = new Date(nowMs());
   const p = { t, start, end, over: end < now, dist: null, fit: t.score };
   if (state.me) {
     p.dist = miles(state.me.lat, state.me.lon, t.staging.lat, t.staging.lon) * 1.2; // roads run longer than a straight line
@@ -101,8 +104,8 @@ const wordFor = ([a, b]) => a / b >= 0.8 ? "Strong" : a / b >= 0.5 ? "Good" : a 
 function recheck(day) {
   if (state.mode !== "tornado") return "";
   const run = new Date(day.run), at = h => new Date(`${day.date}T${h}:00:00Z`);
-  if (run < at(17) && at(20) > new Date()) return `<p class="again"><b>Check again after ${when(at(20))}.</b> Afternoon tornado targets hit about a third more often than morning ones.</p>`;
-  if (run < at(20) && at(22) > new Date()) return `<p class="again"><b>Check again after ${when(at(22))}.</b> Late updates kept helping on past days.</p>`;
+  if (run < at(17) && at(20) > nowMs()) return `<p class="again"><b>Check again after ${when(at(20))}.</b> Afternoon tornado targets hit about a third more often than morning ones.</p>`;
+  if (run < at(20) && at(22) > nowMs()) return `<p class="again"><b>Check again after ${when(at(22))}.</b> Late updates kept helping on past days.</p>`;
   return "";
 }
 const band = s => s >= 60 ? "high" : s >= 35 ? "mid" : "low";
@@ -142,7 +145,7 @@ function driveRows(p) {
   return `<dt>Drive</dt><dd>About ${Math.round(p.dist).toLocaleString()} mi, ${driveTime(p)}</dd>`
     + (p.late === "missed" ? `<dt>Timing</dt><dd class="late">You would arrive after it ends</dd>`
       : p.late === "tight" ? `<dt>Timing</dt><dd class="late">Already late. Arrive about ${when(p.arrive)}</dd>`
-      : `<dt>Leave by</dt><dd>${p.leave < new Date() ? "Now" : when(p.leave)}</dd>`);
+      : `<dt>Leave by</dt><dd>${p.leave < nowMs() ? "Now" : when(p.leave)}</dd>`);
 }
 function card(p, i) {
   const t = p.t, s = t.staging, label = labelOf(t), weak = label === "Weak" || label === "Long shot" || label === "Untested";
@@ -162,16 +165,16 @@ function card(p, i) {
   ${t.dark && state.mode !== "winter" ? `<p class="late" style="margin-bottom:12px">Peaks after dark. Storms and tornadoes are hard to see at night.</p>` : ""}
   ${danger(t)}
   ${recheck(state.data.days[state.day])}
-  <div class="acts"><a class="go" href="${navUrl(s)}" target="_blank" rel="noopener">Navigate to ${esc(s.name)}</a>
+  ${practice.on ? `<div class="acts">${pickBtn(i)}</div>` : `<div class="acts"><a class="go" href="${navUrl(s)}" target="_blank" rel="noopener">Navigate to ${esc(s.name)}</a>
   ${driveBtn(p, i)}<button type="button" class="btn watch" data-i="${i}">Watch this target</button>
-  ${isMine(t) ? `<p class="sub">This is your target</p>` : `<button type="button" class="btn" data-lock="${i}">Lock as my target</button>`}</div>
-  <details><summary>Why this spot</summary><ul>${t.why.map(w => `<li>${esc(w)}</li>`).join("")}</ul>
+  ${isMine(t) ? `<p class="sub">This is your target</p>` : `<button type="button" class="btn" data-lock="${i}">Lock as my target</button>`}</div>`}
+  <details><summary>Why this spot</summary><ul>${t.why.map(w => `<li>${esc(w)}</li>`).join("")}</ul>${practice.on ? "" : `
   <a href="${esc(link)}" target="_blank" rel="noopener">Radar here</a>
-  ${state.mode === "winter" ? `<a href="https://www.google.com/search?q=511+road+conditions+${esc(s.name.slice(-2))}" target="_blank" rel="noopener">Road conditions</a>` : `<a href="https://www.spc.noaa.gov/products/outlook/" target="_blank" rel="noopener">SPC outlooks</a><a href="https://www.spc.noaa.gov/exper/mesoanalysis/" target="_blank" rel="noopener">SPC mesoanalysis</a>`}</details></article>`;
+  ${state.mode === "winter" ? `<a href="https://www.google.com/search?q=511+road+conditions+${esc(s.name.slice(-2))}" target="_blank" rel="noopener">Road conditions</a>` : `<a href="https://www.spc.noaa.gov/products/outlook/" target="_blank" rel="noopener">SPC outlooks</a><a href="https://www.spc.noaa.gov/exper/mesoanalysis/" target="_blank" rel="noopener">SPC mesoanalysis</a>`}`}</details></article>`;
 }
 
 function dayName(d) {
-  const today = new Date(), k = x => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`;
+  const today = new Date(nowMs()), k = x => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`;
   if (d.date === k(today)) return today.getHours() >= 18 ? "Tonight" : "Today";
   if (d.date < k(today)) return "Overnight";
   return new Date(d.date + "T12:00").toLocaleDateString([], { weekday: "long" });
@@ -193,6 +196,7 @@ function render() {
   const near = all.filter(p => p.dist == null || p.dist <= state.range).sort((a, b) => b.fit - a.fit).slice(0, 3);
   const own = minePlan(day);
   paintMine();
+  if (practice.on && practice.result) { $("list").innerHTML = ""; state.plans = state.shown = []; freshness(); return paintPractice(near); }
   drawMap(all, near, own);
   const what = NAMES[state.mode];
   if (near.length) $("list").innerHTML = near.map(card).join("");
@@ -206,6 +210,7 @@ function render() {
   const gen = new Date(state.data.generated), run = new Date(day.run);
   $("src").textContent = `Scored ${when(gen)} from the ${String(run.getUTCHours()).padStart(2, "0")}Z HRRR run${day.fill ? `, with the ${day.fill.run.slice(11, 13)}Z run for after ${when(new Date(day.fill.start))}` : ""}${state.mode === "winter" ? (day.ensemble ? ` and the ${day.ens_run.slice(11, 13)}Z snow ensemble` :  new Date(day.end) - new Date(day.start) < 6 * 36e5 ? " alone, since under 6 hours are left in this period" : " alone. The snow ensemble was not available") : ""}. Covers ${when(new Date(day.start))} to ${when(new Date(day.end))}. Drive times are a range and Leave by uses the slow end, plus 45 minutes to spare. Your maps app gives the real ETA.`;
   freshness();
+  paintPractice(near);
   state.shown = state.plans.map(p => p.t);
   document.querySelectorAll("#list .card").forEach(el => { checkWarnings(el); checkDrive(el); });
   if (window.paintAlerts) paintAlerts();
@@ -237,8 +242,9 @@ function drawMap(all, near, own) {
 
 function freshness() {
   if (!state.data) return;
-  const h = (Date.now() - new Date(state.data.generated)) / 36e5;
+  const h = (nowMs() - new Date(state.data.generated)) / 36e5;
   $("age").textContent = h < 1 / 60 ? "Updated now" : h < 1 ? `Updated ${Math.round(h * 60)} min ago` : `Updated ${Math.floor(h)} hr ago`;
+  if (practice.on) $("age").textContent = "Not live";
   const old = h > 3;
   $("stale").hidden = !old;
   if (old) $("stale").textContent = `This data is ${Math.floor(h)} hours old. Do not pick a target from it.`;
@@ -246,6 +252,7 @@ function freshness() {
 
 const seen = new Map();
 async function nws(lat, lon) {
+  if (practice.on) return pastWarnings(lat, lon);
   const k = `${lat.toFixed(2)},${lon.toFixed(2)}`, c = seen.get(k);
   if (c && Date.now() - c.at < 6e4) return c.list;
   const r = await fetch(`https://api.weather.gov/alerts/active?point=${k}`, { headers: { Accept: "application/geo+json" }, signal: AbortSignal.timeout(15000) });
@@ -259,7 +266,7 @@ async function checkWarnings(el) {
   try {
     const l = await nws(+el.dataset.lat, +el.dataset.lon);
     box.classList.toggle("quiet", !l.length);
-    box.textContent = l.length ? `NWS alerts there: ${l.join(", ")}` : "No NWS alerts there right now";
+    box.textContent = l.length ? `NWS alerts there: ${l.join(", ")}` : practice.on && practice.winter ? "Winter warnings are not saved in practice" : "No NWS alerts there right now";
     const p = state.plans[el.dataset.i], d = el.querySelector(".do");
     if (p && d && !d.dataset.held) d.outerHTML = doHtml(doNow(p, l));
     if (p) watchLine(el, p.t, l);
@@ -272,6 +279,7 @@ async function checkWarnings(el) {
 const STORM = ["Tornado Warning", "Severe Thunderstorm Warning", "Snow Squall Warning", "Flash Flood Warning"];
 let storms = { at: 0, list: null };
 async function stormWarnings() {
+  if (practice.on) return stopNow().warnings;
   if (Date.now() - storms.at < 6e4) return storms.list;
   const list = fetch(`https://api.weather.gov/alerts/active?status=actual&event=${encodeURIComponent(STORM.join(","))}`,
     { headers: { Accept: "application/geo+json" }, signal: AbortSignal.timeout(20000) })
@@ -325,6 +333,7 @@ async function checkDrive(el) {
   }
 }
 async function checkHere() {
+  if (practice.on) { $("here").hidden = true; return; }
   if (!state.me || !state.me.gps) { $("here").hidden = true; return; }
   try {
     const l = (await nws(state.me.lat, state.me.lon)).filter(e => /Warning|Tornado Watch/.test(e));
@@ -334,19 +343,23 @@ async function checkHere() {
 }
 
 async function load() {
+  if (practice.on) return;
   try {
     const r = await fetch(DATA, { cache: "no-cache" });
     if (!r.ok) throw new Error(r.status);
-    state.data = await r.json();
-    store.set("data", state.data);
+    const d = await r.json();
+    store.set("data", d);
+    if (practice.on) { practice.keep.data = d; return; }
+    state.data = d;
   } catch {
+    if (practice.on) return;
     state.data = state.data || store.get("data", null);
     if (!state.data) { $("age").textContent = "Offline"; $("list").innerHTML = `<div class="empty"><h2>Could not load targets</h2><p>Check your signal, then tap the button.</p><button type="button" id="again">Try again</button></div>`; $("again").onclick = load; return; }
   }
   render();
 }
 function setRange(v) { state.range = +v; store.set("range", state.range); render(); }
-function setMe(me) { state.me = me; store.set("me", me); $("locform").hidden = true; render(); checkHere(); }
+function setMe(me) { if (practice.on) { store.set("me", me); practice.keep.me = me; return; } state.me = me; store.set("me", me); $("locform").hidden = true; render(); checkHere(); }
 function locate() {
   if (!navigator.geolocation) { $("locform").hidden = false; return; }
   $("loctext").textContent = "Finding your location";
@@ -374,7 +387,7 @@ $("locform").onsubmit = e => {
 };
 $("gps").onclick = locate;
 $("locbtn").onclick = () => $("locform").hidden ? openForm() : ($("locform").hidden = true);
-document.querySelector(".modes").onclick = e => { const m = e.target.dataset.m; if (m) { state.mode = m; store.set("mode", m); render(); } };
+document.querySelector(".modes").onclick = e => { const m = e.target.dataset.m; if (m) { state.mode = m; if (!practice.on) store.set("mode", m); render(); } };
 $("days").onclick = e => { if (e.target.dataset.d) { state.day = e.target.dataset.d === "ahead" ? "ahead" : +e.target.dataset.d; render(); } };
 $("range").onchange = e => setRange(e.target.value);
 $("age").onclick = load;

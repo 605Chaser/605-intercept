@@ -10,7 +10,7 @@ function heading(a, b, c, d) {
 // Long drives to a target that starts tomorrow or later: drive part of the way today and sleep there, instead of
 // driving all night. Morning drives start at 6 AM and stay under 8 hours. Evening drives end by 10 PM.
 function overnight(p) {
-  const t = p.t, six = new Date(), ten = new Date();
+  const t = p.t, six = new Date(nowMs()), ten = new Date(nowMs());
   six.setDate(six.getDate() + (six.getHours() >= 6 ? 1 : 0)); six.setHours(6, 0, 0, 0);
   ten.setHours(22, 0, 0, 0);
   if (!state.me || p.late || p.hours < 7 || p.start <= six || p.leave >= six) return null;
@@ -28,7 +28,7 @@ const hoursText = h => `about ${Math.max(1, Math.round(h))} hr`;
 
 // A suggestion from the score, the timing and how far away you are. here = NWS alerts at the target.
 function doNow(p, here = []) {
-  const t = p.t, m = state.mode, b = band(t.score), now = Date.now(), town = t.staging.name;
+  const t = p.t, m = state.mode, b = band(t.score), now = nowMs(), town = t.staging.name;
   const bz = t.kind === "blizzard", good = /Good|Strong/.test(labelOf(t));
   const [hit, n] = bz ? [`about ${blizzardOf(t)[0]}`, 10] : recordOf(m, t.score);
   const nights = !bz && lateRecord(m, t.score) ? "evenings" : "days";
@@ -84,6 +84,7 @@ function changed(t) {
 // 129 past days frozen at 3 PM Central: top tornado targets scoring 35 or more.
 let watches = { at: 0, any: null };
 async function tornadoWatchAnywhere() {
+  if (practice.on) return stopNow().watches.some(w => w.event === "Tornado Watch");
   if (Date.now() - watches.at < 12e4) return watches.any;
   const r = await fetch("https://api.weather.gov/alerts/active?status=actual&event=Tornado%20Watch", { headers: { Accept: "application/geo+json" }, signal: AbortSignal.timeout(15000) });
   if (!r.ok) throw new Error(r.status);
@@ -92,7 +93,7 @@ async function tornadoWatchAnywhere() {
 }
 async function watchLine(el, t, here) {
   const box = el.querySelector(".tw"), day = state.data.days[state.day], from = Date.parse(`${day.date}T17:00:00Z`);
-  if (!box || state.mode !== "tornado" || t.none || t.score < 35 || Date.now() < from || Date.now() > from + 19 * HR) return;
+  if (!box || state.mode !== "tornado" || t.none || t.score < 35 || nowMs() < from || nowMs() > from + 19 * HR) return;
   let s;
   if (here.includes("Tornado Watch")) s = "<b>Tornado watch in effect here.</b> At 3 PM, targets inside one hit on 19 of 33 past days.";
   else try {
@@ -110,6 +111,7 @@ const isMine = t => state.mine && state.mine.mode === state.mode && state.mine.d
 
 function minePlan(day) {
   const m = state.mine;
+  if (practice.on) return null;
   if (m && new Date(m.end) < Date.now() - 2 * HR) { state.mine = null; store.set("mine", null); return null; }
   if (!m || m.mode !== state.mode || m.date !== day.date) return null;
   const cur = day.modes[m.mode].map(t => ({ t, d: miles(m.lat, m.lon, t.lat, t.lon) })).filter(x => x.d <= 60).sort((a, b) => a.d - b.d)[0];

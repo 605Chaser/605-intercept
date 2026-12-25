@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" sizes="180x180" href="gold-icon-180.png">
 <link rel="icon" href="gold-icon-192.png">
-<link rel="stylesheet" href="app.css?v=23">
+<link rel="stylesheet" href="app.css?v=24">
 </head>
 <body data-mode="tornado">
 <div class="bar">
@@ -23,9 +23,11 @@
   <button data-m="tornado">Tornado</button><button data-m="hail">Hail</button>
   <button data-m="wind">Wind</button><button data-m="winter">Winter</button>
 </nav>
+<div id="pbar" hidden><span id="ptitle"></span><button id="pexit" type="button">Exit</button></div>
 </div>
 <div id="stale" class="banner" hidden></div>
 <main>
+  <section id="presult" class="card" hidden></section>
   <div id="here" class="alert" hidden></div>
   <div class="row"><div class="seg" id="days"></div>
     <label class="range"><span>Within</span> <select id="range" aria-label="Within"><option value="300">300 mi</option><option value="600">600 mi</option><option value="1000">1,000 mi</option><option value="9999">Any distance</option></select></label></div>
@@ -35,12 +37,21 @@
   <div class="loc" id="minerow"><span id="minetext">Have your own spot in mind?</span><button id="minebtn" type="button">Set my own target</button></div>
   <form id="mineform" hidden><input id="minetown" list="towns" placeholder="Town, ST" autocomplete="off" aria-label="Your target town"><button>Lock it</button></form>
   <section id="list" aria-live="polite"></section>
+  <section id="pstep" class="card" hidden><p id="pnow"></p><div class="two"><button type="button" class="btn" id="phome">Stay home</button><button type="button" class="btn main" id="pnext"></button></div></section>
   <section id="alerts" class="card">
     <h2>Alerts</h2>
     <p id="alertmsg" class="sub">Checking</p>
     <ul id="watching"></ul>
     <button id="test" class="btn" type="button" hidden>Send test alert</button>
     <p id="testmsg" class="sub" role="status"></p>
+  </section>
+  <section id="practice" class="card">
+    <h2>Practice</h2>
+    <p class="sub">Chase a real past storm day. See what the app would have shown that morning, afternoon and evening, make your call, then see what happened. Nothing in practice is live.</p>
+    <label class="pick2">Day <select id="pday"></select></label>
+    <label class="pick2">Start from <select id="pfrom"><option value="area">A town in the area</option><option value="me">My location</option></select></label>
+    <button type="button" class="btn" id="pgo">Start practice</button>
+    <p id="pmsg" class="sub" role="status"></p>
   </section>
   <section class="foot">
     <label id="navpick" hidden>Open directions in <select id="navapp"><option value="google">Google Maps</option><option value="apple">Apple Maps</option></select></label>
@@ -52,11 +63,12 @@
     <p>Model data: NOAA HRRR, RRFS ensemble and National Blend of Models. Outlooks: Storm Prediction Center. Warnings: National Weather Service. Towns: GeoNames. Highways: Natural Earth.</p>
   </section>
 </main>
-<script src="app.js?v=23"></script>
-<script src="chase.js?v=23"></script>
-<script src="ahead.js?v=23"></script>
-<script src="roads.js?v=23"></script>
-<script src="alerts.js?v=23"></script>
+<script src="app.js?v=24"></script>
+<script src="chase.js?v=24"></script>
+<script src="ahead.js?v=24"></script>
+<script src="roads.js?v=24"></script>
+<script src="practice.js?v=24"></script>
+<script src="alerts.js?v=24"></script>
 <script>start();</script>
 </body>
 </html>
