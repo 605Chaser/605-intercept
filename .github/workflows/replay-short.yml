@@ -1,0 +1,53 @@
+name: Replay short periods
+
+on:
+  push:
+    branches: [replay]
+    paths: ["engine/replay_short.py"]
+
+permissions:
+  contents: write
+
+jobs:
+  day:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      max-parallel: 15
+      fail-fast: false
+      matrix:
+        day: ["2024-05-06 2026-12-19"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: engine/requirements.txt
+      - run: pip install -r engine/requirements.txt h5py pyshp
+      - run: |
+          set -o pipefail
+          mkdir -p out
+          python engine/replay_short.py ${{ matrix.day }} out 2>&1 | tee out/log${{ strategy.job-index }}.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: replay-short-${{ strategy.job-index }}
+          path: out
+
+  publish:
+    needs: day
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      - run: |
+          cd out
+          git init -q -b short-replays
+          git config user.name "605 Intercept bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A && git commit -qm "Replay results"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" short-replays
