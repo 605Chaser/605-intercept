@@ -115,3 +115,9 @@ def test_mode_and_boundary_move_scores_the_right_way():
     a = tg.adjust([cell], 0, dict(mode=True, boundary=True))
     b = tg.adjust([line], 0, dict(mode=True, boundary=True))
     assert a["tornado"].min() > 1.2 and b["tornado"].max() < 0.65 and b["wind"].min() > a["wind"].max()
+
+
+def test_live_settings_only_change_wind():
+    z = np.zeros((9, 9))
+    k = tg.adjust([dict(echo=z + .2, echolen=z + .2 * 250, bnd=z + 1)], 0, tg.OPTS)
+    assert k["tornado"] == 1 and k["hail"] == 1 and k["wind"].min() > 1.05

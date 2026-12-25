@@ -22,22 +22,26 @@ and it never receives a phone's location. Test: `node worker/tests/alerts.test.m
 
 ## Replay results
 
-Each day was scored from its 12Z run and checked against local storm reports.
-Each cell shows the top target, its score, and the distance to the nearest report of that type.
+36 past days, each scored from its 12Z run and checked against local storm reports.
+28 were picked by the calendar (every 9th day, April to July 2023 and 2024). 8 were hand picked, mostly major outbreaks.
+"Hit" means a report of that type within 50 miles, from an hour before the target window to an hour after.
 
-| Day | Tornado | Hail | Wind | Winter |
-|---|---|---|---|---|
-| 2022-07-05 | East Dundee, IL (28): 182 mi | Hot Springs, SD (79): 98 mi | Salem, SD (74): 5 mi | no target / 0 reports |
-| 2022-12-13 | McKinney, TX (60): 17 mi | Jewett, TX (65): 100 mi | Caldwell, TX (24): 126 mi | Sidney, NE (99): 16 mi |
-| 2023-03-31 | Virginia, IL (77): 16 mi | Winfield, IA (88): 12 mi | Berryville, TX (37): 12 mi | Olivia, MN (100): 5 mi |
-| 2024-01-12 | Atmore, AL (44): no reports | Camden, AL (52): no reports | The Acreage, FL (23): 585 mi | Atlanta, MI (94): 25 mi |
-| 2024-04-26 | Gholson, TX (88): 4 mi | Clifton, TX (94): 63 mi | Wortham, TX (55): 40 mi | Breckenridge, CO (53): 321 mi |
-| 2024-05-06 | Geary, OK (88): 28 mi | Kingfisher, OK (91): 17 mi | Watonga, OK (74): 17 mi | Glenrock, WY (67): 11 mi |
-| 2024-05-21 | Durand, WI (82): 32 mi | Harlan, IA (89): 30 mi | Monticello, IA (64): 10 mi | Leadville North, CO (46): 361 mi |
-| 2024-10-15 | no target / 0 reports | Pinecrest, FL (27): no reports | Pinecrest, FL (15): no reports | no target / 2 reports |
+Calendar days only:
 
-These are mostly major outbreak days, so they flatter the scores. Timing was not checked.
-To replay other days: Actions tab, "Replay past storm days", Run workflow.
+| Type | Days with reports | A top 3 target hit |
+|---|---|---|
+| Tornado | 21 | 5 |
+| Hail | 24 | 15 |
+| Wind | 28 | 20 |
+
+Tornado, top target by score, all 36 days: 60 or more hit 6 of 10. 35 to 59 hit 1 of 8. Under 35 hit 0 of 14.
+The hand-picked outbreaks make the 60 and up figure look better than it is. On calendar days it was 1 of 5.
+
+### What was tried
+
+Storm mode and boundaries were tested in tornado and hail scoring and did not help. Hail got worse.
+Boundary detection fires near about two thirds of targets, so it does not separate good spots from bad ones yet.
+Storm mode is used for wind only, where hits were about the same (18 against 17) with fewer high-scoring misses.
 
 ## Not built yet
 

@@ -21,8 +21,10 @@ SEVERE = ("tornado", "hail", "wind")
 MIN_SCORE = {"tornado": 12, "hail": 15, "wind": 15, "winter": 15}
 SEPARATION_MI = 80
 MAX_TARGETS = 12
-# Which extra ingredients count in the live scores. Chosen from the replay comparison.
-OPTS = dict(mode=False, boundary=False)
+# Which extra ingredients count in the live scores. In the 36-day replay comparison (see README)
+# storm mode did not help tornado or hail targets, and neither did boundaries, so both stay out
+# of those scores. Storm mode counts for wind only.
+OPTS = dict(wind_mode=True)
 UTC = dt.timezone.utc
 warnings.filterwarnings("ignore", message="All-NaN")
 warnings.filterwarnings("ignore", message="Mean of empty")
@@ -80,11 +82,12 @@ def echo_length(h):
 def adjust(hours, i, opts):
     """Multipliers for tornado, hail and wind from storm mode and nearby boundaries."""
     k = dict(tornado=1.0, hail=1.0, wind=1.0)
+    ln = echo_length(hours[i])
+    lone = np.where(np.isfinite(ln), 1 - sci.ramp(ln, 60, 180), 0.5)
     if opts.get("mode"):
-        ln = echo_length(hours[i])
-        lone = np.where(np.isfinite(ln), 1 - sci.ramp(ln, 60, 180), 0.5)
         k["tornado"] = 0.7 + 0.4 * lone
         k["hail"] = 0.85 + 0.25 * lone
+    if opts.get("mode") or opts.get("wind_mode"):
         k["wind"] = 1.1 - 0.3 * lone
     if opts.get("boundary"):
         b = np.max([near(h["bnd"]) for h in hours[max(0, i - 3):i + 1]], axis=0)
@@ -199,19 +202,11 @@ def describe(mode, x):
     return w
 
 
-def setup_words(mode, ln, b):
-    w = []
-    if np.isfinite(ln):
-        w.append("Storms look separate, which favors supercells." if ln < 70 else
-                 "Storms look clustered." if ln < 150 else
-                 "Storms look like a line, which favors wind over tornadoes.")
-    if b >= 0.5 and mode != "wind":
-        w.append("A strong boundary (front, dryline or old outflow) sets up nearby.")
-    elif b >= 0.2 and mode != "wind":
-        w.append("A weaker boundary sets up nearby.")
-    elif mode == "tornado":
-        w.append("HRRR shows no clear boundary nearby.")
-    return w
+def setup_words(ln):
+    if not np.isfinite(ln):
+        return []
+    return ["HRRR shows separate storms." if ln < 70 else "HRRR shows clustered storms." if ln < 150 else
+            "HRRR shows a line of storms, which favors wind over tornadoes."]
 
 
 def find_targets(mode, S, hours, ex, valid, lat, lon, mask, places):
@@ -261,7 +256,7 @@ def find_targets(mode, S, hours, ex, valid, lat, lon, mask, places):
             lat=round(la, 3), lon=round(lo, 3), near=town, score=round(min(sc, 100)),
             start=(valid[a] - dt.timedelta(hours=1)).isoformat(), peak=valid[k].isoformat(),
             end=valid[b].isoformat(), dark=bool(sun < -4), staging=st, motion=motion,
-            why=describe(mode, x) + (setup_words(mode, ln, b_near) if mode in SEVERE else []), values=x))
+            why=describe(mode, x) + (setup_words(ln) if mode in SEVERE else []), values=x))
         comb = np.where(sci.miles(la, lo, lat, lon) < SEPARATION_MI, 0, comb)
     return out
 
