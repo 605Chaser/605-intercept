@@ -75,6 +75,27 @@ const LABEL = {
   wind: { high: "Strong", mid: "Good", low: "Long shot" },
   winter: { high: "Strong", mid: "Good", low: "Weak" }
 };
+// Late in the period only the hours left are scored. Same past days frozen at 00Z (evening) and 03Z (late), judged on
+// what happened afterwards. Tornado and winter did about the same at both times, so those are combined.
+const LATE = {
+  evening: {
+    tornado: { high: [18, 31], mid: [17, 98], low: [8, 128] }, hail: { high: [35, 56], mid: [21, 69], low: [9, 36] },
+    wind: { high: [38, 49], mid: [39, 76], low: [14, 45] }, winter: { high: [31, 34], mid: [17, 28], low: [3, 17] }
+  },
+  late: { hail: { high: [12, 31], mid: [19, 86], low: [3, 40] }, wind: { high: [27, 37], mid: [21, 82], low: [5, 40] } }
+};
+// Which part of the 6 AM to 6 AM period is left: "" for most of the day, then evening, late, and short (under 6 hours).
+function part() {
+  const day = state.data.days[state.day];
+  if (!day) return "";
+  const h = (new Date(day.start) - new Date(`${day.date}T12:00:00Z`)) / 36e5;
+  return h >= 19 ? "short" : h >= 15 ? "late" : h >= 12 ? "evening" : "";
+}
+const lateRecord = (mode, score) => {
+  const p = part(), t = p === "late" && LATE.late[mode] || (p && p !== "short" && LATE.evening[mode]);
+  return t && !(mode === "winter" && !state.data.days[state.day].ensemble) ? t[band(score)] : null;
+};
+const wordFor = ([a, b]) => a / b >= 0.8 ? "Strong" : a / b >= 0.5 ? "Good" : a / b >= 0.35 ? "Fair" : "Long shot";
 // Later tornado targets hit more often: 26 of 86 from the 12Z run and 35 of 86 from the 18Z run, which is ready
 // at about 20Z. On other past days, targets updated by 22Z beat staying put, 33 to 23 of 74.
 function recheck(day) {
@@ -92,7 +113,12 @@ const BLIZZARD = {
   other: { high: [4, "Fair"], mid: [3, "Long shot"], low: [1, "Weak"] }
 };
 const blizzardOf = t => BLIZZARD[t.lon > -106 && t.lon < -86 && t.lat > 36 ? "plains" : "other"][band(t.score)];
-const labelOf = t => t.kind === "blizzard" ? blizzardOf(t)[1] : LABEL[state.mode][band(t.score)];
+const labelOf = t => {
+  if (part() === "short") return "Untested";
+  if (t.kind === "blizzard") return blizzardOf(t)[1];
+  const l = lateRecord(state.mode, t.score), w = l && wordFor(l);
+  return w ? (state.mode === "winter" && w === "Long shot" ? "Weak" : w) : LABEL[state.mode][band(t.score)];
+};
 const KIND = { snow: "Heavy snow", blizzard: "Blizzard", ice: "Ice" };
 function kindLine(t) {
   if (!t.kind) return "";
@@ -101,12 +127,13 @@ function kindLine(t) {
 }
 const whiteout = t => t.kind === "blizzard" || (t.values || {}).blizzard >= 60;
 const danger = t => whiteout(t) ? `<p class="late" style="margin-bottom:12px">Whiteouts, closed roads and deadly cold are the danger here. Never drive into a blizzard.</p>` : "";
-const recordOf = (mode, score) => RECORD[mode === "winter" && !state.data.days[state.day].ensemble ? "winterAlone" : mode]?.[band(score)];
+const recordOf = (mode, score) => lateRecord(mode, score) || RECORD[mode === "winter" && !state.data.days[state.day].ensemble ? "winterAlone" : mode]?.[band(score)];
 function record(mode, score, t) {
+  if (part() === "short") return "None yet for the last few hours";
   if (t.kind === "blizzard") return `Blizzard conditions on about ${blizzardOf(t)[0]} of 10 days like this`;
   if (t.kind === "ice") return `Ice nearby on ${{ high: "24 of 26", mid: "26 of 30", low: "11 of 20" }[band(score)]} ice storm days`;
   const r = recordOf(mode, score);
-  return r ? `${mode === "winter" ? "6+ in of snow" : "Hit"} ${r[0]} of ${r[1]} days${mode === "winter" ? "" : ""}` : "Not tested enough yet";
+  return r ? `${mode === "winter" ? "6+ in of snow" : "Hit"} ${r[0]} of ${r[1]} ${lateRecord(mode, score) ? "evenings" : "days"}` : "Not tested enough yet";
 }
 const SPC = { NONE: "no thunder outlook", TSTM: "general thunder", MRGL: "Marginal", SLGT: "Slight", ENH: "Enhanced", MDT: "Moderate", HIGH: "High" };
 
@@ -118,7 +145,7 @@ function driveRows(p) {
       : `<dt>Leave by</dt><dd>${p.leave < new Date() ? "Now" : when(p.leave)}</dd>`);
 }
 function card(p, i) {
-  const t = p.t, s = t.staging, label = labelOf(t), weak = label === "Weak" || label === "Long shot";
+  const t = p.t, s = t.staging, label = labelOf(t), weak = label === "Weak" || label === "Long shot" || label === "Untested";
   const spc = t.spc ? `<dt>SPC</dt><dd>${SPC[t.spc.cat] || esc(t.spc.cat)}${t.spc.prob ? `, ${t.spc.prob}% ${state.mode}` : ""}</dd>`
     : state.mode === "winter" ? "" : `<dt>SPC</dt><dd class="late">Not available. Ranked by the model alone</dd>`;
   const link = `https://radar.weather.gov/?settings=v1_${btoa(JSON.stringify({ agenda: { id: "weather", center: [t.lon, t.lat], zoom: 7 } }))}`;

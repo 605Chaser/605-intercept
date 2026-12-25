@@ -31,6 +31,7 @@ function doNow(p, here = []) {
   const t = p.t, m = state.mode, b = band(t.score), now = Date.now(), town = t.staging.name;
   const bz = t.kind === "blizzard", good = /Good|Strong/.test(labelOf(t));
   const [hit, n] = bz ? [`about ${blizzardOf(t)[0]}`, 10] : recordOf(m, t.score);
+  const nights = !bz && lateRecord(m, t.score) ? "evenings" : "days";
   const lifted = !good && m === "tornado" && t.score >= 35 && here.includes("Tornado Watch");
   const say = (act, word, text) => ({ act, word, text });
   if (now - new Date(state.data.generated) > 3 * HR) return say("hold", "Hold", "This data is old. Wait for an update before you decide.");
@@ -39,9 +40,11 @@ function doNow(p, here = []) {
     if (p.dist <= 30) return say("hold", "Stay put", "You are close. Stay in town with fuel, food and warm gear. Do not drive once visibility drops.");
     if (p.late) return say("stay", "Stay home", "It would already be going when you got there. Do not drive into a blizzard.");
   }
+  if (part() === "short") return say("hold", "Almost over", "Under 6 hours are left in this period, too few to have a track record. Go by radar, and check the next tab for a new target.");
   if (t.none) return say("hold", "Your call", "The app has no target within 60 miles of here, so it can't say if this is worth the drive.");
   if (!good && !lifted) return t.score < 35
-    ? say("stay", "Stay home", `Low score. Top targets like this hit only ${hit} of ${n} days.`)
+    ? say("stay", "Stay home", `Low score. Top targets like this hit only ${hit} of ${n} ${nights}.`)
+    : nights === "evenings" ? say("hold", "Hold", `Not good odds this late. Top targets like this hit ${hit} of ${n} evenings.`)
     : say("hold", "Hold", `Long shot so far. Top targets like this hit ${hit} of ${n} days. Wait for a later update before you drive far.`);
   if (m === "tornado" && t.dark) return say("hold", "Hold", "It peaks after dark, when tornadoes are hard to see. A daylight target is safer.");
   if (p.dist == null) return say("go", "Worth a chase", "Set your starting town to see when to leave.");

@@ -166,6 +166,24 @@ SPC moved the day 4 to 8 files on December 1, 2026. The old address still serves
 
 **Winter** uses NOAA's National Blend of Models on 288 days since January 2022 (248 for ice), with ordinary days weighted up to their real share. A hit is anywhere in the area or within about 40 miles, which is generous. Snow areas peaking at 5 inches or more had 6 inches 8 to 9 times in 10 on every day from 3 to 7. Ice areas peaking at 0.1 inch had a quarter inch 7 to 8 times in 10, from few cases. Blizzard areas east of the Rockies had blizzard or near-blizzard conditions 5 times in 10 at an index of 60 and 7 to 8 at 80. In the mountains it was 3 to 5. The numbers in the app are rounded and smoothed across days.
 
+### Short periods (late in the day)
+
+The first tab shrinks until 12Z. 220 severe days (2021 to 2025) and 51 winter days (November 3 to December 23, 2026) were
+frozen at a set time, scored with what was out then (HRRR from two hours earlier, newest SPC outlook, ensemble from six
+hours earlier), and judged only on what came after. Hits of the top national target by score:
+
+| | 60+ | 35 to 59 | under 35 |
+|---|---|---|---|
+| Tornado 21Z / 00Z / 03Z | 17/25, 11/20, 7/11 | 13/54, 12/52, 5/46 | 8/58, 6/65, 2/63 |
+| Hail 21Z / 00Z / 03Z | 40/52, 35/56, 12/31 | 39/81, 21/69, 19/86 | 11/28, 9/36, 3/40 |
+| Wind 21Z / 00Z / 03Z | 47/61, 38/49, 27/37 | 32/70, 39/76, 21/82 | 17/39, 14/45, 5/40 |
+| Snow 6 in+ 18Z / 00Z / 06Z | 26/27, 25/27, 6/7 | 11/13, 6/9, 11/19 | 2/5, 2/6, 1/11 |
+
+Hail fades most: a 60+ target at 03Z hit 39%, against 70% for the full day. Middle wind scores fade too. So from 00Z the
+app shows the evening record and takes its label from that. Scores themselves did not change. With under 6 hours left
+there is no record, and the app says so. Too few blizzards landed in the winter days to check those late.
+Script: `engine/replay_short.py` on the `replay` branch.
+
 ### Tried and left out
 
 - Blending with runs 6 and 12 hours older: fewer hits.
@@ -174,7 +192,6 @@ SPC moved the day 4 to 8 files on December 1, 2026. The old address still serves
 
 ## Not built yet
 
-- Alerts along the drive (only the target and staging town are watched)
 - Frontogenesis and downdraft CAPE in the scoring
 - Road closures
 
