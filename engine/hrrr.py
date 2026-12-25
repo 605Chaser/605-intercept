@@ -120,6 +120,8 @@ def decode(buf, sub=0, coords=False):
         nx, ny = ec.codes_get(h, "Nx"), ec.codes_get(h, "Ny")
         v = ec.codes_get_values(h).astype("float32").reshape(ny, nx)
         v[v > 1e19] = np.nan
+        if ec.codes_get(h, "alternativeRowScanning", int):    # some files store every other row backwards
+            v[1::2] = v[1::2, ::-1].copy()
         if not coords:
             return v
         lat = ec.codes_get_array(h, "latitudes").reshape(ny, nx)

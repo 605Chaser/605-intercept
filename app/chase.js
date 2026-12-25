@@ -7,6 +7,25 @@ function heading(a, b, c, d) {
   return WAYS[Math.round((Math.atan2(x, y) * 180 / Math.PI + 360) / 45) % 8];
 }
 
+// Long drives to a target that starts tomorrow or later: drive part of the way today and sleep there, instead of
+// driving all night. Morning drives start at 6 AM and stay under 8 hours. Evening drives end by 10 PM.
+function overnight(p) {
+  const t = p.t, six = new Date(), ten = new Date();
+  six.setDate(six.getDate() + (six.getHours() >= 6 ? 1 : 0)); six.setHours(6, 0, 0, 0);
+  ten.setHours(22, 0, 0, 0);
+  if (!state.me || p.late || p.hours < 7 || p.start <= six || p.leave >= six) return null;
+  const morning = Math.max(0, Math.min((p.start - six) / HR - 0.75, 8)), first = Math.max(p.hours - morning, 1.5);
+  const f = Math.min(first / p.hours, 0.9), lat = state.me.lat + f * (t.staging.lat - state.me.lat), lon = state.me.lon + f * (t.staging.lon - state.me.lon);
+  const o = { leave: new Date(+ten - first * HR), first, rest: p.hours - first };
+  if (!towns) loadTowns().then(() => towns && render());
+  else {
+    const near = towns.map(x => ({ x, c: miles(lat, lon, x[2], x[3]) + (x[4] < 8000 ? 40 : 0) + (x[4] > 400000 ? 25 : 0) })).sort((a, b) => a.c - b.c)[0];
+    if (near.c < 90) o.town = { name: `${near.x[0]}, ${near.x[1]}`, lat: near.x[2], lon: near.x[3] };
+  }
+  return o;
+}
+const hoursText = h => `about ${Math.max(1, Math.round(h))} hr`;
+
 // A suggestion from the score, the timing and how far away you are. here = NWS alerts at the target.
 function doNow(p, here = []) {
   const t = p.t, m = state.mode, b = band(t.score), now = Date.now(), town = t.staging.name;
@@ -27,6 +46,12 @@ function doNow(p, here = []) {
   if (m === "tornado" && t.dark) return say("hold", "Hold", "It peaks after dark, when tornadoes are hard to see. A daylight target is safer.");
   if (p.dist == null) return say("go", "Worth a chase", "Set your starting town to see when to leave.");
   if (p.dist <= 30) return say("hold", "Hold", "You are close. Stay near town with a way out, and go by live radar.");
+  const night = overnight(p);
+  if (night) {
+    const where = night.town ? `near ${night.town.name}` : "on the way";
+    if (night.leave < now - HR / 2) return say("stay", "Too far now", `To be there by ${when(p.start)} you would have to drive through the night. That is not safe before a chase.`);
+    return { ...say("go", "Leave today", `Leave by ${when(night.leave)} and stop overnight ${where}, ${hoursText(night.first)} in. That leaves ${hoursText(night.rest)} in the morning. Check again before you go.`), stop: night.town };
+  }
   if (p.leave - now > HR) return p.start - now > 18 * HR
     ? say("plan", "Plan for it", "Early pick. Expect it to shift, so check again before you leave.")
     : say("hold", "Hold", `Worth the drive, but you have time. Leave by ${when(p.leave)} and check ${whiteout(t) ? "the forecast and roads" : "again"} before you go.`);
@@ -37,7 +62,8 @@ function doNow(p, here = []) {
   if (whiteout(t)) return say("go", "Go now", `Be in ${town} before it starts, and plan to stay until roads reopen.`);
   return say("go", "Go now", `Head for ${town}.`);
 }
-const doHtml = a => `<p class="do" data-act="${a.act}"><b>${a.word}</b> ${esc(a.text)}</p>`;
+const doHtml = a => `<p class="do" data-act="${a.act}"><b>${a.word}</b> ${esc(a.text)}${a.stop
+  ? ` <a href="${navUrl(a.stop)}" target="_blank" rel="noopener">Directions to ${esc(a.stop.name)}</a>` : ""}</p>`;
 
 // What changed since a model run at least three hours older.
 function changed(t) {

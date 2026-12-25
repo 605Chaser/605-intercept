@@ -193,3 +193,34 @@ def test_blizzard_needs_wind_cold_and_snow_to_blow():
     short = np.zeros((10, 1, 1))
     short[4] = 1
     assert sci.blizzard_score(short)[0, 0] == 25  # one bad hour is not a blizzard
+
+
+def test_areas_split_storms_and_sides():
+    import extended
+    lat, lon = np.meshgrid(np.linspace(26, 49, 60), np.linspace(-124, -67, 90), indexing="ij")
+    x = np.zeros(lat.shape)
+    x[30:34, 10:14], x[40:44, 50:55], x[42:43, 55:60], x[10:14, 60:64] = 20, 12, 3.5, 6     # west, Plains with a light tail, South
+    a = extended.find_areas(x, "snow", np.ones(lat.shape, bool), lat, lon)
+    assert [p for p, _ in a] == [20, 12, 6]
+    assert not a[1][1][42, 58]                               # the light tail is not part of the big storm
+    assert extended.find_areas(x * 0.1, "snow", np.ones(lat.shape, bool), lat, lon) == []
+
+
+def test_old_spc_file_is_not_shown_as_current(monkeypatch):
+    import extended, json
+    f = dict(features=[dict(properties=dict(LABEL="0.15", VALID="202612061200"),
+                            geometry=dict(type="Polygon", coordinates=[[[-98, 32], [-94, 32], [-94, 36], [-98, 36], [-98, 32]]]))])
+    monkeypatch.setattr(extended.hrrr, "http", lambda *a, **k: json.dumps(f).encode())
+    day = lambda d: dt.datetime(2026, 12, d, 12, tzinfo=dt.timezone.utc)
+    assert extended.severe_areas(5, day(29)) is None
+    assert [p for p, _ in extended.severe_areas(5, day(6))] == [0.15]
+
+
+def test_region_names_read_plainly():
+    import extended
+    lat, lon = np.meshgrid(np.arange(25, 49, 0.27), np.arange(-124, -67, 0.35), indexing="ij")
+    land = tg.land_mask(lat, lon)
+    r = extended.Regions(lat, lon, land, tg.Places())
+    near = lambda a, o: (np.hypot(lat - a, (lon - o) * 0.78) < 1.2) & land
+    assert r.name(near(41.5, -99.7)) == "central Nebraska"
+    assert r.name(near(43.5, -97.0)).startswith("southeastern South Dakota")

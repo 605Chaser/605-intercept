@@ -47,6 +47,13 @@ details ul{padding-left:18px;margin-bottom:10px}details li{margin:5px 0}details 
 .lead{stroke:var(--c);stroke-width:4;fill:none}.dot{fill:var(--c)}
 .do{border-left:4px solid var(--mut);background:var(--s2);border-radius:0 8px 8px 0;padding:10px 12px;margin:14px 0 10px}.do b{display:block;font-size:18px}
 .do[data-act=go]{border-color:#4fd08a}.do[data-act=go] b{color:#4fd08a}.do[data-act=closer]{border-color:var(--warn)}.do[data-act=closer] b{color:var(--warn)}.do[data-act=stay]{border-color:#ff6b4a}.do[data-act=stay] b{color:#ff8a6e}
+.do a{display:block;color:var(--tx);padding:10px 0 4px}
+.zone{fill:var(--c);stroke:var(--c);stroke-width:2;fill-opacity:.4}.zone.z4{fill-opacity:.25}.zone.z5{fill-opacity:.14;stroke-dasharray:7 6}
+.tag{fill:var(--tx);font-weight:800;font-size:24px;text-anchor:middle;paint-order:stroke;stroke:var(--bg);stroke-width:6px}
+.area{border-top:1px solid var(--line);padding-top:10px;margin-top:12px}.area h3{font-size:18px;line-height:1.25;margin:2px 0 6px}.area dl{margin:8px 0 0}
+.ahead #mineform,.ahead #minerow{display:none}.do[data-act=plan]{border-color:var(--c)}
+@media(max-width:480px){.range span{display:none}.range select{width:104px}.seg button{padding:0 11px}}
+@media(max-width:385px){.seg button{padding:0 8px}.range select{width:92px;padding:0 4px}}
 .kind{color:var(--c);font-weight:700;font-size:15px;margin-top:4px}
 .tw{font-size:15px;margin-bottom:10px;color:var(--mut)}.tw b{color:var(--tx)}
 #list,.card{scroll-margin-top:calc(env(safe-area-inset-top) + 120px)}

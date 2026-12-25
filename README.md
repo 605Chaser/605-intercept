@@ -137,6 +137,26 @@ RRFS did not beat HRRR for severe weather with SPC odds: tornado 12 against 15 o
 - By score, weighting ordinary days up to their real share, Plains targets hit about 8 in 10 at 60 or more, 6 in 10 at 35 to 59, and 2 in 10 below. Almost no ordinary day scored 60 or more. Nationally it was 4, 3 and 1 in 10, partly because few mountain airports can confirm a hit.
 - Ice was left alone. On ice storm warning days, 24 of 26 top picks at 60 or more had at least a tenth of an inch nearby, and 20 of 26 a quarter inch.
 
+### Days 3 to 7 (the Ahead tab)
+
+Areas only, with no town and no score. `engine/extended.py` builds them. Test code is on the `replay` branch.
+
+**Severe** uses SPC's day 3 to 8 outlooks, which do not split tornado, hail and wind. Tested on 700 days, every third day from March 2021. An area counts as a hit when at least one report fell in it or within about 25 miles.
+
+| Area | Tornado | Hail | Wind |
+|---|---|---|---|
+| Day 3, 5% | 218 of 394 | 309 of 394 | 353 of 394 |
+| Day 3, 15% | 112 of 167 | 146 of 167 | 160 of 167 |
+| Day 3, 30% | 19 of 22 | 20 of 22 | 22 of 22 |
+| Day 4, 15% | 79 of 120 | 96 of 120 | 111 of 120 |
+| Day 5, 15% | 52 of 69 | 55 of 69 | 65 of 69 |
+| Day 6, 15% | 29 of 36 | 27 of 36 | 34 of 36 |
+| Day 7, 15% | 10 of 12 | 10 of 12 | 11 of 12 |
+
+SPC moved the day 4 to 8 files on December 1, 2026. The old address still serves the December 2 outlook, so every file's valid date is checked.
+
+**Winter** uses NOAA's National Blend of Models on 288 days since January 2022 (248 for ice), with ordinary days weighted up to their real share. A hit is anywhere in the area or within about 40 miles, which is generous. Snow areas peaking at 5 inches or more had 6 inches 8 to 9 times in 10 on every day from 3 to 7. Ice areas peaking at 0.1 inch had a quarter inch 7 to 8 times in 10, from few cases. Blizzard areas east of the Rockies had blizzard or near-blizzard conditions 5 times in 10 at an index of 60 and 7 to 8 at 80. In the mountains it was 3 to 5. The numbers in the app are rounded and smoothed across days.
+
 ### Tried and left out
 
 - Blending with runs 6 and 12 hours older: fewer hits.

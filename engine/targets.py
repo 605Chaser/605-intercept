@@ -11,6 +11,7 @@ from scipy.ndimage import gaussian_filter, maximum_filter, uniform_filter
 from shapely import contains_xy, make_valid
 from shapely.geometry import shape
 
+import extended
 import hrrr
 import rrfs
 import science as sci
@@ -467,6 +468,17 @@ def load(path, default):
         return default
 
 
+def ahead_days(now, end1, run, fh, old):
+    """Areas for days 3 to 7. A problem here must never stop today's targets."""
+    try:
+        lat, lon = (blocks(a, "mean") for a in hrrr.grid(run, fh))
+        return extended.outlook(now, end1, lat, lon, land_mask(lat, lon), Places(), old)
+    except Exception as e:
+        print("Days 3 to 7 unavailable:", type(e).__name__, e)
+        good = old and old["days"][0]["date"] == f"{end1 + dt.timedelta(days=1):%Y-%m-%d}"
+        return old if good else None
+
+
 def live(outdir):
     now = dt.datetime.now(UTC)
     old = load(f"{outdir}/targets.json", {})
@@ -512,14 +524,15 @@ def live(outdir):
                 m: [[t["lat"], t["lon"], t["score"]] for t in ts] for m, ts in d["modes"].items()}))
             days.append(d)
             fresh = True
-    if not fresh:
+    ahead = ahead_days(now, end1, r1, first, old.get("ahead"))
+    if not fresh and (ahead or {}).get("days") == (old.get("ahead") or {}).get("days"):
         print("No new HRRR run since the last scoring. Nothing to do.")
         return
     keep = f"{now - dt.timedelta(days=2):%Y-%m-%d}"
     history = [h for h in history if h["date"] >= keep][-80:]
     os.makedirs(outdir, exist_ok=True)
     with open(f"{outdir}/targets.json", "w") as fp:
-        json.dump(dict(version=VERSION, generated=now.isoformat(), days=days), fp, separators=(",", ":"))
+        json.dump(dict(version=VERSION, generated=now.isoformat(), days=days, ahead=ahead), fp, separators=(",", ":"))
     with open(f"{outdir}/history.json", "w") as fp:
         json.dump(history, fp, separators=(",", ":"))
     for d in days:
