@@ -205,3 +205,7 @@ Script: `engine/replay_short.py` on the `replay` branch.
 - Road closures
 
 No license is granted. All rights reserved by 605 Chaser.
+
+## Radar test (not part of the app yet)
+
+`app/radar.html` is a separate test page. It downloads NOAA's public NEXRAD Level III super-resolution scans straight to the phone and draws them there with WebGL, on an OpenFreeMap / OpenStreetMap base map (USGS as the backup). No map key and no paid service. MapLibre GL JS is included under its BSD license (`app/vendor/maplibre-LICENSE.txt`). Radar pictures are drawn by this app from NOAA data and are not official NOAA products.
