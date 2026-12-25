@@ -270,13 +270,13 @@ def find_targets(mode, S, hours, ex, valid, lat, lon, mask, places, odds=None):
     return out
 
 
-def scores(run, f_first, f_last, workers=4, log=print, severe_only=False):
+def scores(run, f_first, f_last, workers=4, log=print, names=None):
     """Download and score one stretch of one HRRR run."""
     lat, lon = hrrr.grid(run, f_first)
     rot = np.sin(np.radians(38.5)) * np.radians(lon + 97.5)   # grid wind -> true wind
     blat, blon, brot = (blocks(a, "mean") for a in (lat, lon, rot))
     fhs = list(range(f_first, f_last + 1))
-    names = [n for n in hrrr.FIELDS if not (severe_only and n in hrrr.WINTER_ONLY)]
+    names = names or list(hrrr.FIELDS)
     with ProcessPoolExecutor(workers) as ex:
         res = sorted(ex.map(_job, [(run, f, names) for f in fhs]), key=lambda r: r[0])
     miss = sorted({m for r in res for m in r[2]})

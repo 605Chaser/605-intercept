@@ -128,10 +128,6 @@ def decode(buf, sub=0, coords=False):
         ec.codes_release(h)
 
 
-# The severe scores do not need these, so older runs skip them.
-WINTER_ONLY = {"gust", "vis", "asnow", "frzr"}
-
-
 def fetch_hour(run, fh, names=None):
     """Returns ({name: 2-D array}, [names that were missing])."""
     url = file_url(run, fh)
