@@ -1,0 +1,5 @@
+No new HRRR run since the last scoring. Nothing to do.
+
+real	0m3.112s
+user	0m1.408s
+sys	0m0.111s

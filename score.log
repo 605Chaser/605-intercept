@@ -1,0 +1,4 @@
+2026-12-25 2026-12-25T15:00:00+00:00 {'tornado': [], 'hail': [], 'wind': [], 'winter': [('Mount Shasta, CA', 64), ('Victor, ID', 52), ('Alden, NY', 37)]}
+  highest SPC odds: {'tornado': 0.0, 'hail': 0.0, 'wind': 0.0} snow ensemble: 2026-12-25T12:00:00+00:00
+2026-12-26 2026-12-25T12:00:00+00:00 {'tornado': [], 'hail': [], 'wind': [], 'winter': [('Bridgeport, CA', 93), ('Westwood, CA', 92), ('Tieton, WA', 82)]}
+  highest SPC odds: {'tornado': 0.0, 'hail': 0.0, 'wind': 0.0} snow ensemble: 2026-12-25T12:00:00+00:00
