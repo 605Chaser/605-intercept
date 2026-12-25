@@ -38,6 +38,21 @@ Top target hits, before and after letting SPC pick the area:
 The setting was chosen on 2023 and 2024, then checked once on 2022 and 2025. On those fresh days alone:
 tornado 9 to 8, hail 8 to 10, wind 11 to 21. Tornado hits did not improve, but it issued fewer targets with nothing nearby (37 to 29).
 
+### Winter
+
+65 days (every 9th day, December to March, five winters) checked against NOAA's national snowfall analysis.
+Hit means 6 inches or more fell within about 30 miles of the top target.
+
+| Score | Top target in the country | Top target within 600 road miles of Sioux Falls |
+|---|---|---|
+| 60 or more | 23 of 26 | 7 of 7 |
+| 35 to 59 | 16 of 27 | 9 of 17 |
+| Under 35 | 4 of 10 | 4 of 20 |
+
+All three misses at 60 or more were ice storms, which this measure does not count.
+Not adopted yet: ranking by total snow alone hit more often (51 of 65 days against 43 of 63), but it ignores wind and ice,
+and it was only a clear winner on the final check days. It needs new days before a switch.
+
 ### Tried and left out
 
 - Blending with runs 6 and 12 hours older: fewer hits.

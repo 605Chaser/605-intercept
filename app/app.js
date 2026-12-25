@@ -60,19 +60,20 @@ function navUrl(s) {
 const RECORD = {
   tornado: { high: [3, 7], mid: [5, 20], low: [3, 16] },
   hail: { high: [16, 22], mid: [5, 23], low: [2, 9] },
-  wind: { high: [19, 21], mid: [16, 23], low: [3, 11] }
+  wind: { high: [19, 21], mid: [16, 23], low: [3, 11] },
+  winter: { high: [23, 26], mid: [16, 27], low: [4, 10] }   // 65 winter days, hit = 6 inches of snow within about 30 miles
 };
 // Words follow the record: Strong 80% or more, Good 50, Fair 35, Long shot below that.
 const LABEL = {
   tornado: { high: "Fair", mid: "Long shot", low: "Long shot" },
   hail: { high: "Good", mid: "Long shot", low: "Long shot" },
   wind: { high: "Strong", mid: "Good", low: "Long shot" },
-  winter: { high: "Strong", mid: "Fair", low: "Weak" }
+  winter: { high: "Strong", mid: "Good", low: "Weak" }
 };
 const band = s => s >= 60 ? "high" : s >= 35 ? "mid" : "low";
 function record(mode, score) {
   const r = RECORD[mode] && RECORD[mode][band(score)];
-  return r ? `Hit ${r[0]} of ${r[1]} days at this score` : "Not tested enough yet";
+  return r ? `${mode === "winter" ? "6+ in of snow" : "Hit"} ${r[0]} of ${r[1]} days${mode === "winter" ? "" : " at this score"}` : "Not tested enough yet";
 }
 const SPC = { NONE: "no thunder outlook", TSTM: "general thunder", MRGL: "Marginal", SLGT: "Slight", ENH: "Enhanced", MDT: "Moderate", HIGH: "High" };
 
