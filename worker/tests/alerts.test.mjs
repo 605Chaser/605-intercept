@@ -92,6 +92,13 @@ world.storms = [tornado("0012", -97.15), tornado("0013", -97.1, { tornadoDamageT
 await sleep(62000); got = taken(); assert.equal(got.length, 1, "only the new one"); assert.match(got[0], /^TORNADO EMERGENCY/); console.log(got[0]);
 for (const [i, la] of [[1, 38], [2, 39]]) assert.equal((await call("watch", { sub, target: { ...target, lat: la } }))[0], 200, "watch " + i);
 [s, j] = await call("watch", { sub, target: { ...target, lat: 40 } }); assert.equal(s, 400); assert.match(j.error, /3 targets/);
+// Locking a target already being watched changes it in place. A town of your own has no model score.
+for (const la of ["38.0", "39.0"]) await call("unwatch", { endpoint: sub.endpoint, id: `tornado-2027-05-01-${la}--97.0` });
+[s, j] = await call("watch", { sub, target: { ...target, fixed: true } }); assert.equal(s, 200); assert.equal(j.watching.length, 1); assert.equal(j.watching[0].own, false);
+const mine = { ...target, near: "Yankton, SD", lat: 42.87, lon: -97.4, score: 0, fixed: true, staging: { name: "Yankton, SD", lat: 42.87, lon: -97.4 } };
+[s, j] = await call("watch", { sub, target: mine }); assert.equal(s, 200); assert.equal(j.watching.find(w => w.own).near, "Yankton, SD");
+world.storms = [{ ...tornado("0044"), geometry: { type: "Polygon", coordinates: [[[-97.6, 42.7], [-97.2, 42.7], [-97.2, 43], [-97.6, 43], [-97.6, 42.7]]] } }];
+await sleep(62000); got = taken(); assert.equal(got.length, 1, String(got)); assert.match(got[0], /^Tornado Warning: Covers Yankton, SD/); console.log(got[0]);
 world.pushStatus = 410;                                            // app deleted from the phone
 await call("test", { sub }); await sleep(11500);
 assert.equal((await call("status", { endpoint: sub.endpoint }))[1].watching.length, 0, "gone phone is removed");

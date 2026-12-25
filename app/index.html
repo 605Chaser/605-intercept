@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="icon-192.png">
-<link rel="stylesheet" href="app.css?v=12">
+<link rel="stylesheet" href="app.css?v=13">
 </head>
 <body data-mode="tornado">
 <div class="bar">
@@ -32,6 +32,8 @@
   <figure class="map"><svg id="map" viewBox="0 0 975 610" role="img" aria-label="Map of ranked targets"></svg></figure>
   <div class="loc"><span id="loctext">Finding your location</span><button id="locbtn" type="button">Change</button></div>
   <form id="locform" hidden><input id="town" list="towns" placeholder="Town, ST" autocomplete="off" aria-label="Starting town"><datalist id="towns"></datalist><button>Set</button><button type="button" id="gps">Use GPS</button></form>
+  <div class="loc"><span id="minetext">Have your own spot in mind?</span><button id="minebtn" type="button">Set my own target</button></div>
+  <form id="mineform" hidden><input id="minetown" list="towns" placeholder="Town, ST" autocomplete="off" aria-label="Your target town"><button>Lock it</button></form>
   <section id="list" aria-live="polite"></section>
   <section id="alerts" class="card">
     <h2>Alerts</h2>
@@ -43,12 +45,15 @@
   <section class="foot">
     <label id="navpick" hidden>Open directions in <select id="navapp"><option value="google">Google Maps</option><option value="apple">Apple Maps</option></select></label>
     <p><b>Use this to pick a target, not to work a storm.</b> The Storm Prediction Center outlook picks the area, and a forecast model picks the spot inside it. For winter, a set of 14 forecasts picks the area and the model adds timing, wind and ice. It will still bust, often for tornadoes. Near storms, go by live radar and National Weather Service warnings. Keep emergency alerts on.</p>
+    <p><b>What to do now</b> is a suggestion from the score, the timing and how far away you are. It cannot see roads, your safety or what is on radar. You make the call.</p>
     <p><b>Track record:</b> how the top target in the country did on past days at that score. For tornado, hail and wind, a hit is a report within 50 miles at about the right time, on 212 days across all seasons. For winter it is 6 inches of snow within about 30 miles, on 69 days this fall and early winter.</p>
     <p id="src"></p>
     <p>Model data: NOAA HRRR and RRFS ensemble. Outlooks: Storm Prediction Center. Warnings: National Weather Service. Towns: GeoNames.</p>
   </section>
 </main>
-<script src="app.js?v=12"></script>
-<script src="alerts.js?v=12"></script>
+<script src="app.js?v=13"></script>
+<script src="chase.js?v=13"></script>
+<script src="alerts.js?v=13"></script>
+<script>start();</script>
 </body>
 </html>

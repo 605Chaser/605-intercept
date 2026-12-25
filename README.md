@@ -21,6 +21,12 @@ The scoring rules are in `engine/science.py`.
 watches and winter products every five minutes, and new model scoring every ten. It makes and keeps its own keys,
 and it never receives a phone's location. Test: `node worker/tests/alerts.test.mjs`.
 
+## Helper and your own target
+
+Each card says what to do now (Go now, Get closer, Hold, Stay home and so on), from the score, the timing and how far away you are. It also shows how far the target has moved since a run at least three hours older, and tornado cards show whether a tornado watch is out. This is a suggestion. It does not see radar or roads.
+
+You can lock any target, or any town, as your own. The app then only suggests a switch, and alerts for a locked target stay with that spot. A town with no app target within 60 miles gets warnings but no score.
+
 ## Keeping targets fresh
 
 GitHub's own timer has been unreliable, so the Cloudflare Worker checks every 15 minutes and starts `score.yml`

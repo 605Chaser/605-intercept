@@ -30,7 +30,7 @@ function checkTarget(t) {
   return {
     mode: t.mode, date: t.date, near: txt(t.near), lat: num(t.lat, 20, 55), lon: num(t.lon, -130, -60), end,
     stage: { name: txt(t.staging?.name), lat: num(t.staging.lat, 20, 55), lon: num(t.staging.lon, -130, -60) },
-    score: num(t.score, 0, 100), run: txt(t.run)
+    score: num(t.score, 0, 100), run: txt(t.run), fixed: t.fixed === true
   };
 }
 const targetId = t => `${t.mode}-${t.date}-${t.lat.toFixed(1)}-${t.lon.toFixed(1)}`;
@@ -65,6 +65,9 @@ export class Watcher extends DurableObject {
       if (this.count("") >= MAX_TOTAL) throw new Bad("The alert list is full");
       const w = { id, ...t, state: { lat: t.lat, lon: t.lon, near: t.near, score: t.score, run: t.run, missed: 0 } };
       this.sql.exec("INSERT INTO watch VALUES (?, ?, ?, ?, ?, ?)", sub.endpoint, id, JSON.stringify(sub), tz, JSON.stringify(w), JSON.stringify({}));
+    } else {                                                // same spot, but now locked or unlocked
+      const w = JSON.parse(this.sql.exec("SELECT w FROM watch WHERE endpoint = ? AND id = ?", sub.endpoint, id).one().w);
+      if (!!w.fixed !== t.fixed) this.sql.exec("UPDATE watch SET w = ? WHERE endpoint = ? AND id = ?", JSON.stringify({ ...w, fixed: t.fixed }), sub.endpoint, id);
     }
     this.put("origin", origin);
     await this.wake(Date.now() + 1000);
@@ -87,7 +90,7 @@ export class Watcher extends DurableObject {
   status(endpoint) {
     const rows = this.sql.exec("SELECT id, w FROM watch WHERE endpoint = ?", endpoint).toArray();
     return {
-      watching: rows.map(r => { const w = JSON.parse(r.w); return { id: r.id, mode: w.mode, date: w.date, near: w.state.near, score: w.state.score, end: w.end }; }),
+      watching: rows.map(r => { const w = JSON.parse(r.w); return { id: r.id, mode: w.mode, date: w.date, near: w.fixed ? w.near : w.state.near, score: w.state.score, own: !w.score, end: w.end }; }),
       lastNws: this.get("lastNws"), lastModel: this.get("lastModel"),
       test: this.sql.exec("SELECT due, result FROM test WHERE endpoint = ?", endpoint).toArray()[0] || null
     };
@@ -206,7 +209,7 @@ export class Watcher extends DurableObject {
     for (const row of this.sql.exec("SELECT * FROM watch").toArray()) {
       const w = JSON.parse(row.w), seen = JSON.parse(row.seen), sub = JSON.parse(row.sub), before = row.w + row.seen;
       const say = async (msg, ttl) => (await this.push(sub, msg, ttl)) === "ok";
-      const spot = { ...w, lat: w.state.lat, lon: w.state.lon, near: w.state.near, stage: w.state.stage || w.stage };
+      const spot = w.fixed ? w : { ...w, lat: w.state.lat, lon: w.state.lon, near: w.state.near, stage: w.state.stage || w.stage };
       if (storms) {
         const hits = R.stormHits(spot, storms, now).filter(h => !seen[h.key]);
         // Only mark as seen once the phone's push service accepted it, so a failure is tried again.
@@ -221,7 +224,9 @@ export class Watcher extends DurableObject {
         else if (list.length && await say(R.areaMessage(spot, list, row.tz), 3600)) list.forEach(a => { seen[a.key] = now; });
       }
       if (model) {
-        const c = R.targetChange(w, model);
+        // A town you picked yourself has no model target to compare with.
+        const c = w.score ? R.targetChange(w, model) : { state: w.state, msg: null };
+        if (c.msg && w.fixed) c.msg.body += ` Your locked target is still ${w.near}.`;
         if (!c.msg || await say(c.msg, 7200)) w.state = c.state;
         const old = now - Date.parse(model.generated) > 4 * 36e5;
         if (old && !w.staleTold) w.staleTold = await say({ title: "Model data is old", body: `Scoring has not updated in over 4 hours. Do not rely on the target near ${w.state.near}.`, tag: "stale" }, 3600);
@@ -233,7 +238,8 @@ export class Watcher extends DurableObject {
     }
   }
 }
-const pt = w => `${+w.state.lat.toFixed(2)},${+w.state.lon.toFixed(2)}`;   // follows the target if it moves
+const at = w => w.fixed ? w : w.state;                                         // follows the target if it moves, unless locked
+const pt = w => `${+at(w).lat.toFixed(2)},${+at(w).lon.toFixed(2)}`;
 
 export default {
   async fetch(req, env) {

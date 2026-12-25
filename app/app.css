@@ -45,6 +45,11 @@ details ul{padding-left:18px;margin-bottom:10px}details li{margin:5px 0}details 
 .again{color:var(--mut);font-size:15px;margin-bottom:10px}.again b{color:var(--tx)}
 .nws.drive{background:#5a1a0c}.acts .btn{margin-top:10px}
 .lead{stroke:var(--c);stroke-width:4;fill:none}.dot{fill:var(--c)}
+.do{border-left:4px solid var(--mut);background:var(--s2);border-radius:0 8px 8px 0;padding:10px 12px;margin:14px 0 10px}.do b{display:block;font-size:18px}
+.do[data-act=go]{border-color:#4fd08a}.do[data-act=go] b{color:#4fd08a}.do[data-act=closer]{border-color:var(--warn)}.do[data-act=closer] b{color:var(--warn)}.do[data-act=stay]{border-color:#ff6b4a}.do[data-act=stay] b{color:#ff8a6e}
+.tw{font-size:15px;margin-bottom:10px;color:var(--mut)}.tw b{color:var(--tx)}
+#list,.card{scroll-margin-top:calc(env(safe-area-inset-top) + 120px)}
+.mine{outline:2px solid #fff}.own{fill:none;stroke:#fff;stroke-width:5}
 @media(min-width:1000px){
 header,.modes{max-width:1500px;padding-left:24px;padding-right:24px}
 .modes{grid-template-columns:repeat(4,150px)}
@@ -55,7 +60,7 @@ main>*{grid-column:1}
 .card{padding:14px 16px}
 #list dl{grid-template-columns:auto 1fr auto 1fr;gap:4px 12px;margin:10px 0}
 #list .nws{margin-bottom:8px;padding:7px 10px}#list .nws.quiet{padding:0}
-.acts{display:grid;grid-template-columns:1.4fr 1fr;gap:10px}.acts .btn{margin:0}.go,.acts .btn{min-height:46px;font-size:16px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}.acts .go{grid-column:1/-1}.do{margin:10px 0 8px;padding:8px 12px}.acts .btn{margin:0}.go,.acts .btn{min-height:46px;font-size:16px}
 details{margin-top:2px}summary{min-height:36px}
 .map{margin:8px 0 0}
 }

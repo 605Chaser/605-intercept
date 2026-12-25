@@ -65,7 +65,7 @@ function paintAlerts() {
   else msg = `On. Warnings last checked ${ago(st.lastNws)}.`;
   $("alertmsg").textContent = msg;
   $("alertmsg").classList.toggle("late", !!push.error || /^(Problem|Could not)/.test(msg));
-  $("watching").innerHTML = list.map(w => `<li><span>${esc(w.mode[0].toUpperCase() + w.mode.slice(1))} near ${esc(w.near)}${w.score ? `, ${w.score}` : ", dropped"}<br><small class="sub">Until ${when(new Date(w.end))}</small></span><button type="button" data-id="${esc(w.id)}">Stop</button></li>`).join("");
+  $("watching").innerHTML = list.map(w => `<li><span>${esc(w.mode[0].toUpperCase() + w.mode.slice(1))} near ${esc(w.near)}${w.own ? ", your spot" : w.score ? `, ${w.score}` : ", dropped"}<br><small class="sub">Until ${when(new Date(w.end))}</small></span><button type="button" data-id="${esc(w.id)}">Stop</button></li>`).join("");
   $("test").hidden = !canPush || Notification.permission === "denied"; $("test").disabled = push.busy;
   const t = st?.test;
   $("testmsg").textContent = !t || Date.now() - t.due > 6e5 ? "" : t.result === "ok" ? "Test sent. If it did not show up, check notification settings for 605 Intercept."
@@ -73,13 +73,22 @@ function paintAlerts() {
 }
 window.paintAlerts = paintAlerts;
 
+const watchBody = (t, mode, day) => ({ mode, date: day.date, run: day.run, near: t.near, lat: t.lat, lon: t.lon, end: t.end, score: t.score, staging: t.staging, fixed: !!t.fixed });
+// Locking or clearing a target you already watch tells the alert service whether to follow it or stay put.
+window.syncLock = (old, now) => {
+  const day = state.data.days[state.day], list = push.status?.watching || [];
+  for (const [t, fixed] of [[old, false], [now, true]]) {
+    if (!t || t.mode !== state.mode || t.date !== day.date || !push.sub || !list.some(x => x.id === idOf(t))) continue;
+    act(() => api("watch", { sub: push.sub.toJSON(), tz: Intl.DateTimeFormat().resolvedOptions().timeZone, target: watchBody({ ...t, fixed }, t.mode, day) }));
+  }
+};
 $("list").addEventListener("click", e => {
   const b = e.target.closest(".watch"); if (!b) return;
   const t = state.shown[b.dataset.i], day = state.data.days[state.day], id = idOf(t), mode = state.mode;
   if (b.getAttribute("aria-pressed") === "true") return act(() => api("unwatch", { endpoint: push.sub.endpoint, id }));
   act(async () => api("watch", {
     sub: await subscribe(), tz: Intl.DateTimeFormat().resolvedOptions().timeZone,
-    target: { mode, date: day.date, run: day.run, near: t.near, lat: t.lat, lon: t.lon, end: t.end, score: t.score, staging: t.staging }
+    target: watchBody({ ...t, fixed: t.fixed || isMine(t) }, mode, day)
   })).then(() => { if (push.error) $("alerts").scrollIntoView({ behavior: "smooth", block: "center" }); });
 });
 $("watching").onclick = e => { const id = e.target.dataset.id; if (id) act(() => api("unwatch", { endpoint: push.sub.endpoint, id })); };

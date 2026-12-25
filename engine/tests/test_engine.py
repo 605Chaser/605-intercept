@@ -134,3 +134,15 @@ def test_ensemble_snow_covers_the_same_hours(monkeypatch):
     run = dt.datetime(2026, 12, 25, 6, tzinfo=dt.timezone.utc)
     rank, six = rrfs.snow_grid(run, run + dt.timedelta(hours=6), run + dt.timedelta(hours=30), lambda a: tg.blocks(a, "mean"))
     assert rank.shape == (105, 179) and np.allclose(rank, 50) and np.allclose(six, 50) and seen == {(6, 30)}
+
+
+def test_since_compares_with_a_run_three_hours_older():
+    hist = [dict(date="2027-05-01", run=f"2027-05-01T{h:02d}:00:00+00:00", modes=dict(tornado=[[38.0, -98.0, s]])) for h, s in ((12, 40), (15, 50), (17, 60))]
+    modes = dict(tornado=[dict(lat=37.4, lon=-97.2, score=66), dict(lat=45.0, lon=-90.0, score=20)], hail=[dict(lat=38.0, lon=-98.0, score=20)])
+    tg.add_since(modes, "2027-05-01", "2027-05-01T18:00:00+00:00", hist)
+    a, b = modes["tornado"]
+    assert a["since"]["dir"] == "southeast" and 55 < a["since"]["mi"] < 65 and a["since"]["score"] == 50
+    assert b["since"]["fresh"] and modes["hail"][0]["since"]["fresh"]
+    fresh = dict(tornado=[dict(lat=37.4, lon=-97.2, score=66)])
+    tg.add_since(fresh, "2027-05-02", "2027-05-01T18:00:00+00:00", hist)
+    assert "since" not in fresh["tornado"][0]

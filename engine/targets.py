@@ -22,7 +22,7 @@ SEVERE = ("tornado", "hail", "wind")
 MIN_SCORE = {"tornado": 12, "hail": 15, "wind": 15, "winter": 15}
 SEPARATION_MI = 80
 MAX_TARGETS = 12
-VERSION = 3                  # raise when scoring changes, so saved results are not mixed
+VERSION = 4                  # raise when scoring changes, so saved results are not mixed
 UTC = dt.timezone.utc
 warnings.filterwarnings("ignore", message="All-NaN")
 warnings.filterwarnings("ignore", message="Mean of empty")
@@ -394,6 +394,24 @@ def add_confidence(modes, date, run, history):
             t["confidence"] = c
 
 
+def add_since(modes, date, run, history):
+    """How each target compares with the newest earlier run that is at least three hours older."""
+    cut = (dt.datetime.fromisoformat(run) - dt.timedelta(hours=3)).isoformat()
+    prior = max((h for h in history if h["date"] == date and h["run"] <= cut), key=lambda h: h["run"], default=None)
+    if prior is None:
+        return
+    words = dict(N="north", NE="northeast", E="east", SE="southeast", S="south", SW="southwest", W="west", NW="northwest")
+    for m, ts in modes.items():
+        for t in ts:
+            d, a, b, s = min(((float(sci.miles(t["lat"], t["lon"], a, b)), a, b, s) for a, b, s in prior["modes"].get(m, [])),
+                             default=(9e9, 0, 0, 0))
+            if d > 150:
+                t["since"] = dict(run=prior["run"], fresh=True)
+            else:
+                way = compass((t["lon"] - b) * np.cos(np.radians(t["lat"])), t["lat"] - a)
+                t["since"] = dict(run=prior["run"], mi=round(d), dir=words[way], score=s)
+
+
 def load(path, default):
     try:
         with open(path) as fp:
@@ -438,6 +456,7 @@ def live(outdir):
             d = analyse(run, a, b, spc_day(date), ens)
             d["date"] = date
             add_confidence(d["modes"], date, d["run"], history)
+            add_since(d["modes"], date, d["run"], history)
             history = [h for h in history if (h["date"], h["run"]) != (date, d["run"])]
             history.append(dict(date=date, run=d["run"], modes={
                 m: [[t["lat"], t["lon"], t["score"]] for t in ts] for m, ts in d["modes"].items()}))

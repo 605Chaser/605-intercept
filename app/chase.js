@@ -1,0 +1,131 @@
+"use strict";
+// The helper on each card (what to do now, what changed, tornado watch status) and your own locked target.
+const HR = 36e5;
+const WAYS = ["north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest"];
+function heading(a, b, c, d) {
+  const x = (d - b) * Math.cos((a + c) * Math.PI / 360), y = c - a;
+  return WAYS[Math.round((Math.atan2(x, y) * 180 / Math.PI + 360) / 45) % 8];
+}
+
+// A suggestion from the score, the timing and how far away you are. here = NWS alerts at the target.
+function doNow(p, here = []) {
+  const t = p.t, m = state.mode, b = band(t.score), now = Date.now(), town = t.staging.name;
+  const good = /Good|Strong/.test(LABEL[m][b]), [hit, n] = RECORD[m][b];
+  const lifted = !good && m === "tornado" && t.score >= 35 && here.includes("Tornado Watch");
+  const say = (act, word, text) => ({ act, word, text });
+  if (now - new Date(state.data.generated) > 3 * HR) return say("hold", "Hold", "This data is old. Wait for an update before you decide.");
+  if (p.late === "missed") return say("stay", "Too late", "You would arrive after it ends.");
+  if (t.none) return say("hold", "Your call", "The app has no target within 60 miles of here, so it can't say if this is worth the drive.");
+  if (!good && !lifted) return t.score < 35
+    ? say("stay", "Stay home", `Low score. Top targets like this hit only ${hit} of ${n} days.`)
+    : say("hold", "Hold", `Long shot so far. Top targets like this hit ${hit} of ${n} days. Wait for a later update before you drive far.`);
+  if (m === "tornado" && t.dark) return say("hold", "Hold", "It peaks after dark, when tornadoes are hard to see. A daylight target is safer.");
+  if (p.dist == null) return say("go", "Worth a chase", "Set your starting town to see when to leave.");
+  if (p.dist <= 30) return say("hold", "Hold", "You are close. Stay near town with a way out, and go by live radar.");
+  if (p.leave - now > HR) return p.start - now > 18 * HR
+    ? say("plan", "Plan for it", "Early pick. Expect it to shift, so check again before you leave.")
+    : say("hold", "Hold", `Worth the drive, but you have time. Leave by ${when(p.leave)} and check again before you go.`);
+  if (p.late === "tight" && p.arrive - p.start > 0.6 * (p.end - p.start)) return say("stay", "Too late", `You would arrive about ${when(p.arrive)} and only catch the end.`);
+  if (p.late === "tight") return say("go", "Go now", `You are running late. You would arrive about ${when(p.arrive)}.`);
+  if (lifted || (m !== "winter" && p.start - now > 3 * HR))
+    return say("closer", "Get closer", `Start toward ${town}, but stay flexible. The target can still shift.`);
+  return say("go", "Go now", `Head for ${town}.`);
+}
+const doHtml = a => `<p class="do" data-act="${a.act}"><b>${a.word}</b> ${esc(a.text)}</p>`;
+
+// What changed since a model run at least three hours older.
+function changed(t) {
+  const s = t.since;
+  if (!s) return "";
+  const at = `the ${when(new Date(s.run))} model run`;
+  if (s.fresh) return `<p class="again"><b>New</b> since ${at}.</p>`;
+  const sc = Math.abs(t.score - s.score) >= 5 ? ` Score ${s.score} to ${t.score}.` : "";
+  if (s.mi < 25) return `<p class="again"><b>Holding steady</b> since ${at}.${sc}</p>`;
+  return `<p class="again"><b>Moved ${s.mi} mi ${esc(s.dir)}</b> since ${at}.${sc}${s.mi >= 50 && state.mode === "tornado"
+    ? " On past afternoons, the new spot hit twice as often as the old one after a move this big." : ""}</p>`;
+}
+
+// 129 past days frozen at 3 PM Central: top tornado targets scoring 35 or more.
+let watches = { at: 0, any: null };
+async function tornadoWatchAnywhere() {
+  if (Date.now() - watches.at < 12e4) return watches.any;
+  const r = await fetch("https://api.weather.gov/alerts/active?status=actual&event=Tornado%20Watch", { headers: { Accept: "application/geo+json" }, signal: AbortSignal.timeout(15000) });
+  if (!r.ok) throw new Error(r.status);
+  watches = { at: Date.now(), any: (await r.json()).features.length > 0 };
+  return watches.any;
+}
+async function watchLine(el, t, here) {
+  const box = el.querySelector(".tw"), day = state.data.days[state.day], from = Date.parse(`${day.date}T17:00:00Z`);
+  if (!box || state.mode !== "tornado" || t.none || t.score < 35 || Date.now() < from || Date.now() > from + 19 * HR) return;
+  let s;
+  if (here.includes("Tornado Watch")) s = "<b>Tornado watch in effect here.</b> At 3 PM, targets inside one hit on 19 of 33 past days.";
+  else try {
+    s = await tornadoWatchAnywhere() ? "<b>A tornado watch is out, but not here.</b>"
+      : "<b>No tornado watch out yet.</b> At 3 PM, targets with none out hit on 7 of 33 past days. One may still come.";
+  } catch { return; }
+  box.hidden = false; box.innerHTML = s;
+}
+
+// ---------- your own target ----------
+state.mine = store.get("mine", null);
+function setMine(m) { state.mine = m; store.set("mine", m); render(); }
+const spotKey = t => `${t.lat.toFixed(2)},${t.lon.toFixed(2)}`;
+const isMine = t => state.mine && state.mine.mode === state.mode && state.mine.date === state.data.days[state.day].date && spotKey(state.mine) === spotKey(t);
+
+function minePlan(day) {
+  const m = state.mine;
+  if (m && new Date(m.end) < Date.now() - 2 * HR) { state.mine = null; store.set("mine", null); return null; }
+  if (!m || m.mode !== state.mode || m.date !== day.date) return null;
+  const cur = day.modes[m.mode].map(t => ({ t, d: miles(m.lat, m.lon, t.lat, t.lon) })).filter(x => x.d <= 60).sort((a, b) => a.d - b.d)[0];
+  const c = cur && cur.t;
+  return plan({ ...m, score: c ? c.score : 0, none: !c, start: c ? c.start : day.start, end: c ? c.end : day.end, dark: !!(c && c.dark), fixed: true });
+}
+function mineCard(p, near, i) {
+  const t = p.t, m = state.mine, best = near[0], far = best && miles(t.lat, t.lon, best.t.lat, best.t.lon);
+  let note = "The app has no other target in range.", sw = "";
+  if (best && far <= 50) note = far < 5 ? "This is still the app's top pick for you." : `The app's top pick is close by, near ${esc(best.t.near)}.`;
+  else if (best && best.t.score >= t.score + 10) {
+    note = `<b>The best area is now ${Math.round(far)} mi ${heading(t.lat, t.lon, best.t.lat, best.t.lon)}</b>, near ${esc(best.t.near)}. It scores ${best.t.score}. ${t.none ? "The app shows nothing here." : `Yours scores ${t.score}.`} Keep yours or switch?`;
+    sw = `<button type="button" class="btn" data-lock="0">Switch to ${esc(best.t.near)}</button>`;
+  } else if (best && t.score > best.t.score) note = `Yours still scores higher than the app's top pick for you, near ${esc(best.t.near)} (${best.t.score}).`;
+  else if (best) note = `The app's top pick for you, near ${esc(best.t.near)}, is not clearly better. It scores ${best.t.score}.`;
+  const was = m.score && !t.none && Math.abs(m.score - t.score) >= 10 ? `<dt>Score here</dt><dd>Was ${m.score} when you locked it, now ${t.score}</dd>` : "";
+  return `<article class="card mine" data-i="${i}" data-lat="${t.lat}" data-lon="${t.lon}">
+  <div class="top"><div><h2>Your target: ${esc(t.near)}</h2><p class="sub">Locked. It stays here until you change it.</p></div>
+  <div class="score"><b>${t.none ? "–" : t.score}</b><small>${t.none ? "No score" : LABEL[state.mode][band(t.score)]}</small></div></div>
+  ${doHtml(doNow(p))}<p class="again">${note}</p>
+  <dl>${driveRows(p)}${was}</dl>
+  <p class="tw" hidden></p><div class="nws quiet">Checking NWS warnings</div><div class="nws drive" hidden></div>
+  <div class="acts"><a class="go" href="${navUrl(t.staging)}" target="_blank" rel="noopener">Navigate to ${esc(t.staging.name)}</a>${sw}
+  <button type="button" class="btn watch" data-i="${i}">Watch this target</button><button type="button" class="btn" data-unlock="1">Clear my target</button></div></article>`;
+}
+function lockShown(i) {
+  const t = state.shown[i], day = state.data.days[state.day], old = state.mine;
+  setMine({ mode: state.mode, date: day.date, near: t.near, lat: t.lat, lon: t.lon, staging: t.staging, score: t.score, end: t.end });
+  if (window.syncLock) syncLock(old, state.mine);
+  $("list").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-lock],[data-unlock]");
+  if (!b) return;
+  if (b.dataset.lock) return lockShown(+b.dataset.lock);
+  const old = state.mine;
+  setMine(null);
+  if (window.syncLock) syncLock(old, null);
+});
+function paintMine() {
+  const m = state.mine;
+  $("minetext").textContent = m ? `Your target: ${m.near} (${NAMES[m.mode]})` : "Have your own spot in mind?";
+  $("minebtn").textContent = m ? "Change target" : "Set my own target";
+}
+$("minebtn").onclick = () => { const f = $("mineform"); f.hidden = !f.hidden; if (!f.hidden) loadTowns(); };
+$("mineform").onsubmit = async e => {
+  e.preventDefault();
+  await loadTowns();
+  const t = findTown($("minetown").value), day = state.data && state.data.days[state.day];
+  if (!t || !day) { $("minetext").textContent = "Town not found. Try Town, ST"; return; }
+  const name = `${t[0]}, ${t[1]}`, lat = +(+t[2]).toFixed(3), lon = +(+t[3]).toFixed(3), old = state.mine;
+  $("mineform").hidden = true; $("minetown").value = "";
+  setMine({ mode: state.mode, date: day.date, near: name, lat, lon, staging: { name, lat, lon }, score: 0, end: day.end });
+  if (window.syncLock) syncLock(old, state.mine);
+};

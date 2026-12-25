@@ -75,12 +75,14 @@ const LABEL = {
   wind: { high: "Strong", mid: "Good", low: "Long shot" },
   winter: { high: "Strong", mid: "Good", low: "Weak" }
 };
-// On 86 past tornado days the top pick hit 26 times from the 12Z run and 35 times from the 18Z run,
-// which is ready at about 20Z. So morning cards say to look again.
+// Later tornado targets hit more often: 26 of 86 from the 12Z run and 35 of 86 from the 18Z run, which is ready
+// at about 20Z. On other past days, targets updated by 22Z beat staying put, 33 to 23 of 74.
 function recheck(day) {
-  const at = new Date(`${day.date}T20:00:00Z`);
-  return state.mode === "tornado" && new Date(day.run) < new Date(`${day.date}T17:00:00Z`) && at > new Date()
-    ? `<p class="again"><b>Check again after ${when(at)}.</b> Afternoon tornado targets hit about a third more often than morning ones.</p>` : "";
+  if (state.mode !== "tornado") return "";
+  const run = new Date(day.run), at = h => new Date(`${day.date}T${h}:00:00Z`);
+  if (run < at(17) && at(20) > new Date()) return `<p class="again"><b>Check again after ${when(at(20))}.</b> Afternoon tornado targets hit about a third more often than morning ones.</p>`;
+  if (run < at(20) && at(22) > new Date()) return `<p class="again"><b>Check again after ${when(at(22))}.</b> Late updates kept helping on past days.</p>`;
+  return "";
 }
 const band = s => s >= 60 ? "high" : s >= 35 ? "mid" : "low";
 function record(mode, score) {
@@ -90,15 +92,15 @@ function record(mode, score) {
 }
 const SPC = { NONE: "no thunder outlook", TSTM: "general thunder", MRGL: "Marginal", SLGT: "Slight", ENH: "Enhanced", MDT: "Moderate", HIGH: "High" };
 
+function driveRows(p) {
+  if (p.dist == null) return "";
+  return `<dt>Drive</dt><dd>About ${Math.round(p.dist).toLocaleString()} mi, ${driveTime(p)}</dd>`
+    + (p.late === "missed" ? `<dt>Timing</dt><dd class="late">You would arrive after it ends</dd>`
+      : p.late === "tight" ? `<dt>Timing</dt><dd class="late">Already late. Arrive about ${when(p.arrive)}</dd>`
+      : `<dt>Leave by</dt><dd>${p.leave < new Date() ? "Now" : when(p.leave)}</dd>`);
+}
 function card(p, i) {
   const t = p.t, s = t.staging, label = LABEL[state.mode][band(t.score)], weak = label === "Weak" || label === "Long shot";
-  let drive = "";
-  if (p.dist != null) {
-    drive = `<dt>Drive</dt><dd>About ${Math.round(p.dist).toLocaleString()} mi, ${driveTime(p)}</dd>`;
-    drive += p.late === "missed" ? `<dt>Timing</dt><dd class="late">You would arrive after it ends</dd>`
-      : p.late === "tight" ? `<dt>Timing</dt><dd class="late">Already late. Arrive about ${when(p.arrive)}</dd>`
-      : `<dt>Leave by</dt><dd>${p.leave < new Date() ? "Now" : when(p.leave)}</dd>`;
-  }
   const spc = t.spc ? `<dt>SPC</dt><dd>${SPC[t.spc.cat] || esc(t.spc.cat)}${t.spc.prob ? `, ${t.spc.prob}% ${state.mode}` : ""}</dd>`
     : state.mode === "winter" ? "" : `<dt>SPC</dt><dd class="late">Not available. Ranked by the model alone</dd>`;
   const link = `https://radar.weather.gov/?settings=v1_${btoa(JSON.stringify({ agenda: { id: "weather", center: [t.lon, t.lat], zoom: 7 } }))}`;
@@ -106,15 +108,17 @@ function card(p, i) {
   <div class="top"><div><h2><span>${i + 1}</span> Near ${esc(t.near)}</h2>
   <p class="sub">${when(p.start)} to ${when(p.end)}, best near ${clock(new Date(t.peak))}${t.dark ? ". After dark" : ""}</p></div>
   <div class="score"><b>${t.score}</b><small>${label}</small></div></div>
-  <dl>${drive}<dt>Stage in</dt><dd>${esc(s.name)}</dd><dt>Track record</dt><dd>${record(state.mode, t.score)}</dd>${spc}
+  ${doHtml(doNow(p))}${changed(t)}
+  <dl>${driveRows(p)}<dt>Stage in</dt><dd>${esc(s.name)}</dd><dt>Track record</dt><dd>${record(state.mode, t.score)}</dd>${spc}
   ${t.motion ? `<dt>Storms move</dt><dd>${t.motion.toward} at ${t.motion.mph} mph</dd>` : ""}</dl>
+  <p class="tw" hidden></p>
   <div class="nws quiet">Checking NWS warnings</div>
   <div class="nws drive" hidden></div>
   ${t.dark && state.mode !== "winter" ? `<p class="late" style="margin-bottom:12px">Peaks after dark. Storms and tornadoes are hard to see at night.</p>` : ""}
   ${recheck(state.data.days[state.day])}
-  ${state.mode === "tornado" && t.score < 60 ? `<p class="late" style="margin-bottom:12px">Not worth a drive for tornadoes. Targets under 60 hit only 16 of 106 days.</p>` : ""}
   <div class="acts"><a class="go" href="${navUrl(s)}" target="_blank" rel="noopener">Navigate to ${esc(s.name)}</a>
-  <button type="button" class="btn watch" data-i="${i}">Watch this target</button></div>
+  <button type="button" class="btn watch" data-i="${i}">Watch this target</button>
+  ${isMine(t) ? `<p class="sub">This is your target</p>` : `<button type="button" class="btn" data-lock="${i}">Lock as my target</button>`}</div>
   <details><summary>Why this spot</summary><ul>${t.why.map(w => `<li>${esc(w)}</li>`).join("")}</ul>
   <a href="${esc(link)}" target="_blank" rel="noopener">Radar here</a>
   ${state.mode === "winter" ? `<a href="https://www.google.com/search?q=511+road+conditions+${esc(s.name.slice(-2))}" target="_blank" rel="noopener">Road conditions</a>` : `<a href="https://www.spc.noaa.gov/products/outlook/" target="_blank" rel="noopener">SPC outlooks</a><a href="https://www.spc.noaa.gov/exper/mesoanalysis/" target="_blank" rel="noopener">SPC mesoanalysis</a>`}</details></article>`;
@@ -138,7 +142,9 @@ function render() {
   $("days").innerHTML = days.map((d, i) => `<button type="button" data-d="${i}" aria-pressed="${i === state.day}">${dayName(d)}</button>`).join("");
   const day = days[state.day], all = day.modes[state.mode].map(plan).filter(p => !p.over);
   const near = all.filter(p => p.dist == null || p.dist <= state.range).sort((a, b) => b.fit - a.fit).slice(0, 3);
-  drawMap(all, near);
+  const own = minePlan(day);
+  paintMine();
+  drawMap(all, near, own);
   const what = NAMES[state.mode];
   if (near.length) $("list").innerHTML = near.map(card).join("");
   else if (all.length) {
@@ -146,15 +152,17 @@ function render() {
     $("list").innerHTML = `<div class="empty"><h2>No ${what} target within ${Number(state.range).toLocaleString()} miles</h2><p>The best in the country is near ${esc(b.t.near)}${b.dist ? `, about ${Math.round(b.dist).toLocaleString()} miles away` : ""}. It scores ${b.t.score} of 100.</p><button type="button" id="any">Show any distance</button></div>`;
     $("any").onclick = () => setRange(9999);
   } else $("list").innerHTML = `<div class="empty"><h2>No ${what} target</h2><p>${day.spc_top && day.spc_top[state.mode] === 0 ? `The Storm Prediction Center has no ${what} odds anywhere for this period.` : "Nothing in the country scores high enough to be worth a drive for this period."} This updates through the day.</p></div>`;
+  state.plans = [...near];
+  if (own) { state.plans.push(own); $("list").insertAdjacentHTML("afterbegin", mineCard(own, near, near.length)); }
   const gen = new Date(state.data.generated), run = new Date(day.run);
   $("src").textContent = `Scored ${when(gen)} from the ${String(run.getUTCHours()).padStart(2, "0")}Z HRRR run${state.mode === "winter" ? (day.ensemble ? ` and the ${day.ens_run.slice(11, 13)}Z snow ensemble` : " alone. The snow ensemble was not available") : ""}. Covers ${when(new Date(day.start))} to ${when(new Date(day.end))}. Drive times are a range and Leave by uses the slow end, plus 45 minutes to spare. Your maps app gives the real ETA.`;
   freshness();
-  state.shown = near.map(p => p.t);
+  state.shown = state.plans.map(p => p.t);
   document.querySelectorAll("#list .card").forEach(el => { checkWarnings(el); checkDrive(el); });
   if (window.paintAlerts) paintAlerts();
 }
 
-function drawMap(all, near) {
+function drawMap(all, near, own) {
   if (!state.map) return;
   let g = `<path class="land" d="${state.map.land}"/><path class="lines" d="${state.map.lines}"/>`;
   const m = state.me && xy(state.me.lat, state.me.lon);
@@ -173,6 +181,7 @@ function drawMap(all, near) {
     const s = spots[near.indexOf(p)], q = [s.x, s.y];
     g += `<circle class="pin" cx="${q[0]}" cy="${q[1]}" r="23"/><text class="num" x="${q[0]}" y="${q[1] + 11}">${near.indexOf(p) + 1}</text>`;
   });
+  if (own) { const q = xy(own.t.lat, own.t.lon); g += `<circle class="own" cx="${q[0]}" cy="${q[1]}" r="31"/>`; }
   if (m) g += `<circle class="me" cx="${m[0]}" cy="${m[1]}" r="12"/>`;
   $("map").innerHTML = g;
 }
@@ -202,6 +211,9 @@ async function checkWarnings(el) {
     const l = await nws(+el.dataset.lat, +el.dataset.lon);
     box.classList.toggle("quiet", !l.length);
     box.textContent = l.length ? `NWS alerts there: ${l.join(", ")}` : "No NWS alerts there right now";
+    const p = state.plans[el.dataset.i], d = el.querySelector(".do");
+    if (p && d && !d.dataset.held) d.outerHTML = doHtml(doNow(p, l));
+    if (p) watchLine(el, p.t, l);
   } catch {
     box.classList.remove("quiet");
     box.textContent = "Could not check NWS alerts for this spot";
@@ -246,6 +258,8 @@ async function checkDrive(el) {
       way = all.filter(w => !town.includes(w) && Array.from({ length: n + 1 }, (_, i) => i / n)
         .some(f => dist(state.me.lat + f * (s.lat - state.me.lat), state.me.lon + f * (s.lon - state.me.lon), w) <= 15));
     }
+    const d = el.querySelector(".do");
+    if (town.length && d) d.outerHTML = doHtml({ act: "stay", word: "Stay clear", text: `${tally(town)} at or near ${s.name} right now.` }).replace("<p ", '<p data-held="1" ');
     box.hidden = !town.length && !way.length;
     box.innerHTML = (town.length ? `<b>Do not head into ${esc(s.name)} right now.</b> ${tally(town)} at or near town. ` : "")
       + (way.length ? `<b>Storms on the way.</b> ${tally(way)} near the straight line there. Check radar before you go.` : "");
@@ -285,19 +299,20 @@ function locate() {
     () => { if (!state.me) openForm(); render(); }, { timeout: 12000, maximumAge: 3e5 });
 }
 let towns;
-async function openForm() {
-  $("locform").hidden = false;
-  try { towns = towns || await (await fetch("places.json")).json(); } catch { /* offline: GPS still works */ }
+async function loadTowns() { try { towns = towns || await (await fetch("places.json")).json(); } catch { /* offline: GPS still works */ } }
+function openForm() { $("locform").hidden = false; return loadTowns(); }
+function findTown(text) {
+  const q = text.trim().toLowerCase();
+  return q && (towns || []).find(t => `${t[0]}, ${t[1]}`.toLowerCase().startsWith(q));
 }
-$("town").oninput = e => {
+$("town").oninput = $("minetown").oninput = e => {
   const q = e.target.value.toLowerCase();
   if (!towns || q.length < 2) return;
   $("towns").innerHTML = towns.filter(t => `${t[0]}, ${t[1]}`.toLowerCase().startsWith(q)).slice(0, 8).map(t => `<option value="${esc(t[0])}, ${t[1]}">`).join("");
 };
 $("locform").onsubmit = e => {
   e.preventDefault();
-  const q = $("town").value.trim().toLowerCase();
-  const t = q && (towns || []).find(t => `${t[0]}, ${t[1]}`.toLowerCase().startsWith(q));
+  const t = findTown($("town").value);
   if (t) setMe({ lat: t[2], lon: t[3], name: `${t[0]}, ${t[1]}` });
   else $("loctext").textContent = "Town not found. Try Town, ST";
 };
@@ -311,6 +326,7 @@ $("navpick").hidden = !isApple;
 $("navapp").value = state.nav;
 $("navapp").onchange = e => { state.nav = e.target.value; store.set("nav", state.nav); render(); };
 
+function start() {
 render();
 fetch("map.json").then(r => r.json()).then(m => { state.map = m; render(); }).catch(() => {});
 load();
@@ -319,3 +335,4 @@ setInterval(freshness, 3e4);
 setInterval(() => { load(); checkHere(); }, 3e5);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) { load(); checkHere(); } });
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+}
