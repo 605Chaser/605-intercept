@@ -8,7 +8,7 @@ Near storms, go by live radar and National Weather Service warnings.
 ## How it works
 
 1. `score.yml` runs every hour on GitHub. It reads NOAA's HRRR model and scores the lower 48 in blocks of about 30 km.
-2. For tornado, hail and wind, SPC's outlook odds pick the area and HRRR picks the spot and timing inside it. Winter uses HRRR alone.
+2. For tornado, hail and wind, SPC's outlook odds pick the area and HRRR picks the spot and timing inside it. For winter, the RRFS ensemble's snow chances pick the area (65%) and HRRR adds timing, wind, snow rate and ice (35%). HRRR alone is the fallback.
 3. Results go to the `data` branch as `targets.json`.
 4. The phone app in `app/` reads that file, ranks targets by your location, and hands off to your maps app.
 
@@ -75,7 +75,7 @@ RAP analyses at 19Z and 21Z were nudged toward about 2,400 station readings, lik
 
 Not used for targets or alerts.
 
-### Winter
+### Winter, HRRR alone (now the fallback)
 
 65 days (every 9th day, December to March, five winters) checked against NOAA's national snowfall analysis.
 Hit means 6 inches or more fell within about 30 miles of the top target.
@@ -92,15 +92,18 @@ and it was only a clear winner on the final check days. It needs new days before
 
 ### RRFS and its ensemble against HRRR
 
-Every day from August 13 to December 23, 2026 (133 days, 12Z runs, same scoring). Snow used the 75 days from October 10 on. The code is on the `replay` branch.
+Every day from August 13 to December 23, 2026 (133 days, 12Z runs, same scoring). Snow used the 75 days from October 10 on.
 
 | Snow top pick, 75 days | 6 in or more nearby | Median |
 |---|---|---|
-| HRRR (what the app uses) | 45 of 64 picks | 10.9 in |
+| HRRR alone | 45 of 64 picks | 10.9 in |
 | RRFS, same scoring | 49 of 66 picks | 12.1 in |
 | Ensemble snow chances, 06Z | 58 of 69 picks | 13.1 in |
+| **65% ensemble, 35% HRRR (what the app uses)** | **58 of 69 picks** | **13.1 in** |
 
 The ensemble hit on 14 days when HRRR missed. HRRR hit on 1 day when the ensemble missed. Within 500 straight miles of Sioux Falls it was much closer: 14 of 30 against 12 of 32. The ensemble was no better at landing near a winter storm report (17 of 69 against 18 of 64), and it does not cover ice or blizzard conditions.
+
+By score, the version in the app hit on 42 of 44 at 60 or more, 15 of 20 at 35 to 59, and 1 of 5 below 35. The mix was chosen on these same days, so expect somewhat worse on new ones. An 80% mix scored the same and a 50% mix hit 55 of 69.
 
 RRFS did not beat HRRR for severe weather with SPC odds: tornado 12 against 15 of 66, hail 31 against 34 of 71, wind 47 against 52 of 87. These are fall days, so spring still needs its own test.
 

@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="icon-192.png">
-<link rel="stylesheet" href="app.css?v=11">
+<link rel="stylesheet" href="app.css?v=12">
 </head>
 <body data-mode="tornado">
 <div class="bar">
@@ -42,13 +42,13 @@
   </section>
   <section class="foot">
     <label id="navpick" hidden>Open directions in <select id="navapp"><option value="google">Google Maps</option><option value="apple">Apple Maps</option></select></label>
-    <p><b>Use this to pick a target, not to work a storm.</b> The Storm Prediction Center outlook picks the area, and a forecast model picks the spot inside it. Winter uses the model alone. It will still bust, often for tornadoes. Near storms, go by live radar and National Weather Service warnings. Keep emergency alerts on.</p>
-    <p><b>Track record:</b> how the top target in the country did on past days at that score. For tornado, hail and wind, a hit is a report within 50 miles at about the right time, on 212 days across all seasons. For winter it is 6 inches of snow within about 30 miles, on 65 days.</p>
+    <p><b>Use this to pick a target, not to work a storm.</b> The Storm Prediction Center outlook picks the area, and a forecast model picks the spot inside it. For winter, a set of 14 forecasts picks the area and the model adds timing, wind and ice. It will still bust, often for tornadoes. Near storms, go by live radar and National Weather Service warnings. Keep emergency alerts on.</p>
+    <p><b>Track record:</b> how the top target in the country did on past days at that score. For tornado, hail and wind, a hit is a report within 50 miles at about the right time, on 212 days across all seasons. For winter it is 6 inches of snow within about 30 miles, on 69 days this fall and early winter.</p>
     <p id="src"></p>
-    <p>Model data: NOAA HRRR. Outlooks: Storm Prediction Center. Warnings: National Weather Service. Towns: GeoNames.</p>
+    <p>Model data: NOAA HRRR and RRFS ensemble. Outlooks: Storm Prediction Center. Warnings: National Weather Service. Towns: GeoNames.</p>
   </section>
 </main>
-<script src="app.js?v=11"></script>
-<script src="alerts.js?v=11"></script>
+<script src="app.js?v=12"></script>
+<script src="alerts.js?v=12"></script>
 </body>
 </html>

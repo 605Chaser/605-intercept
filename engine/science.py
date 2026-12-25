@@ -124,6 +124,16 @@ def storm_length(refc, dx_km=3.0, dbz=40):
     return out
 
 
+def winter_rank(model, chance, ice_in):
+    """Ensemble snow chances pick the area. HRRR adds wind, snow rate and ice.
+
+    model and chance are 0-100 grids. Ice storms keep HRRR's score, since the ensemble only has snow.
+    """
+    from scipy.ndimage import gaussian_filter
+    snow = 0.65 * gaussian_filter(chance, 0.7) + 0.35 * model
+    return np.maximum(snow, 0.9 * np.where(ice_in >= 0.1, model, 0))
+
+
 # How high a target can score, given SPC's highest odds in the country that day.
 SPC_CEILING = {
     "tornado": ([2, 5, 10, 15, 30], [0.35, 0.55, 0.75, 0.90, 1.00]),

@@ -108,3 +108,29 @@ def test_spc_picks_the_area_and_the_model_picks_the_spot():
     j, i = np.unravel_index(r.argmax(), r.shape)
     assert r[2, 2] == 0 and 36 <= j <= 38 and 44 <= i <= 46 and 50 < r.max() <= 75
     assert sci.anchored_rank("tornado", model, p * 0).max() == 0
+
+
+def test_ensemble_spans_stay_inside_the_window():
+    import rrfs
+    assert rrfs.spans(6, 30) == [(6, 30)]
+    assert rrfs.spans(3, 21) == [(3, 15), (9, 21)]
+    assert rrfs.spans(10, 15) == []
+
+
+def test_winter_rank_keeps_ice_and_follows_the_ensemble():
+    model, chance, ice = (np.zeros((20, 20)) for _ in range(3))
+    chance[3:8, 3:8], model[3:8, 3:8] = 90, 40        # the ensemble is sure, HRRR less so
+    model[12:16, 12:16] = 60                          # HRRR alone
+    r = sci.winter_rank(model, chance, ice)
+    assert r[5, 5] > 65 and r[14, 14] < 25
+    ice[12:16, 12:16] = 0.4
+    assert sci.winter_rank(model, chance, ice)[14, 14] > 50
+
+
+def test_ensemble_snow_covers_the_same_hours(monkeypatch):
+    import rrfs
+    seen = set()
+    monkeypatch.setattr(rrfs, "snow_chance", lambda run, a, b, m: seen.add((a, b)) or np.full((1059, 1799), 50.0))
+    run = dt.datetime(2026, 12, 25, 6, tzinfo=dt.timezone.utc)
+    rank, six = rrfs.snow_grid(run, run + dt.timedelta(hours=6), run + dt.timedelta(hours=30), lambda a: tg.blocks(a, "mean"))
+    assert rank.shape == (105, 179) and np.allclose(rank, 50) and np.allclose(six, 50) and seen == {(6, 30)}

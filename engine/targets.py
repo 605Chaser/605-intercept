@@ -12,6 +12,7 @@ from shapely import contains_xy, make_valid
 from shapely.geometry import shape
 
 import hrrr
+import rrfs
 import science as sci
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -21,7 +22,7 @@ SEVERE = ("tornado", "hail", "wind")
 MIN_SCORE = {"tornado": 12, "hail": 15, "wind": 15, "winter": 15}
 SEPARATION_MI = 80
 MAX_TARGETS = 12
-VERSION = 2                  # raise when scoring changes, so saved results are not mixed
+VERSION = 3                  # raise when scoring changes, so saved results are not mixed
 UTC = dt.timezone.utc
 warnings.filterwarnings("ignore", message="All-NaN")
 warnings.filterwarnings("ignore", message="Mean of empty")
@@ -59,8 +60,8 @@ def reduce_hour(f):
 
 
 def _job(a):
-    run, fh, names = a
-    f, missing = hrrr.fetch_hour(run, fh, names)
+    run, fh, names, model = a
+    f, missing = (rrfs if model == "rrfs" else hrrr).fetch_hour(run, fh, names)
     return fh, reduce_hour(f), missing
 
 
@@ -205,21 +206,32 @@ def spc_words(mode, odds, j, i):
     return [f"SPC gives {odds[j, i]:.0f}% {mode} odds here. The highest in the country is {odds.max():.0f}%."]
 
 
+def snow_words(x):
+    w = [f"{x['snow_chance']:.0f}% chance of 6 inches or more nearby, from NOAA's 14-forecast ensemble."]
+    if x["snow6_in"] < 0.5 and x["ice6_in"] < 0.05:
+        w.append("HRRR shows little snow here, so the forecasts disagree.")
+    return w
+
+
 def day_score(S):
     """One model score per place for the whole period: mostly the best hour, partly the best three."""
     top = np.sort(S, axis=0)[-3:]
     return gaussian_filter(0.6 * top[-1] + 0.4 * top.mean(axis=0), 0.7)
 
 
-def find_targets(mode, S, hours, ex, valid, lat, lon, mask, places, odds=None):
+def find_targets(mode, S, hours, ex, valid, lat, lon, mask, places, odds=None, snow=None):
     """Pick well-separated maxima and describe each one.
 
     With SPC odds, places are ranked inside the outlook. Without them, by the model alone.
+    snow: (ranking, chance of 6 inches) from the ensemble, for winter.
     """
     comb, floor = day_score(S), MIN_SCORE[mode]
     if odds is not None:
         comb = sci.anchored_rank(mode, comb, odds)
         floor = max(0.25 * comb[mask].max(), 1)
+    if snow is not None:
+        ice = np.nan_to_num(hours[-1]["frzr"] - hours[0]["frzr"]) / 25.4
+        comb, floor = sci.winter_rank(comb, snow[0], ice), 12
     comb = np.where(mask, comb, 0)
     local = np.stack([maximum_filter(s, size=3) for s in S])
     out = []
@@ -233,7 +245,7 @@ def find_targets(mode, S, hours, ex, valid, lat, lon, mask, places, odds=None):
         k = int(np.argmax(series))
         cut = 0.5 * series[k]
         a = b = k
-        if series[k] <= 0:                 # SPC has odds but the model shows nothing
+        if series[k] <= 0:                 # SPC or the ensemble likes it, but the model shows nothing
             a, b = 0, len(series) - 1
         while a > 0 and series[a - 1] >= cut:
             a -= 1
@@ -250,6 +262,7 @@ def find_targets(mode, S, hours, ex, valid, lat, lon, mask, places, odds=None):
                  gust_mph=mx("gust") * 2.237, vis_mi=md("vis") / 1609.34,
                  t2f=(md("t2") - 273.15) * 1.8 + 32,
                  snow6_in=float(ex["snow6"][k][sl].max()), ice6_in=float(ex["ice6"][k][sl].max()),
+                 snow_chance=float(snow[1][sl].max()) if snow is not None else 0.0,
                  rate_in=float(ex["rate"][max(k - 3, 0):k + 4, sl[0], sl[1]].max()))
         x = {n: (round(v, 2) if np.isfinite(v) else 0.0) for n, v in x.items()}
         ln = float(echo_length(h)[j, i])
@@ -265,24 +278,27 @@ def find_targets(mode, S, hours, ex, valid, lat, lon, mask, places, odds=None):
             lat=round(la, 3), lon=round(lo, 3), near=town, score=round(min(sc, 100)), model=round(float(day_score(S)[j, i])),
             start=(valid[a] - dt.timedelta(hours=1)).isoformat(), peak=valid[k].isoformat(),
             end=valid[b].isoformat(), dark=bool(sun < -4), staging=st, motion=motion,
-            why=spc_words(mode, odds, j, i) + describe(mode, x) + (setup_words(ln) if mode in SEVERE else []), values=x))
+            why=spc_words(mode, odds, j, i) + (snow_words(x) if snow is not None else []) + describe(mode, x) + (setup_words(ln) if mode in SEVERE else []), values=x))
         comb = np.where(sci.miles(la, lo, lat, lon) < SEPARATION_MI, 0, comb)
     return out
 
 
-def scores(run, f_first, f_last, workers=4, log=print, names=None):
-    """Download and score one stretch of one HRRR run."""
+def scores(run, f_first, f_last, workers=4, log=print, names=None, model="hrrr"):
+    """Download and score one stretch of one model run. RRFS shares HRRR's grid."""
     lat, lon = hrrr.grid(run, f_first)
     rot = np.sin(np.radians(38.5)) * np.radians(lon + 97.5)   # grid wind -> true wind
     blat, blon, brot = (blocks(a, "mean") for a in (lat, lon, rot))
     fhs = list(range(f_first, f_last + 1))
     names = names or list(hrrr.FIELDS)
     with ProcessPoolExecutor(workers) as ex:
-        res = sorted(ex.map(_job, [(run, f, names) for f in fhs]), key=lambda r: r[0])
+        res = sorted(ex.map(_job, [(run, f, names, model) for f in fhs]), key=lambda r: r[0])
     miss = sorted({m for r in res for m in r[2]})
     if miss:
-        log("Fields missing from HRRR:", miss)
+        log(f"Fields missing from {model.upper()}:", miss)
     hours = [r[1] for r in res]
+    if model == "rrfs":                                      # hourly freezing rain -> running total
+        for a, b in zip(hours, hours[1:]):
+            b["frzr"] = np.nan_to_num(a["frzr"]) + np.nan_to_num(b["frzr"])
     for h in hours:
         u, v = h["ustm"], h["vstm"]
         h["ustm"] = u * np.cos(brot) + v * np.sin(brot)
@@ -292,24 +308,35 @@ def scores(run, f_first, f_last, workers=4, log=print, names=None):
     return dict(run=run, hours=hours, valid=valid, S=S, extra=extra, lat=blat, lon=blon, missing=miss)
 
 
-def targets_from(g, odds=None):
-    """odds: {mode: grid or None}. Winter never uses them."""
+def targets_from(g, odds=None, snow=None):
+    """odds: {mode: grid or None}, for severe. snow: ensemble grids, for winter."""
     mask, places, odds = land_mask(g["lat"], g["lon"]), Places(), odds or {}
     return {m: find_targets(m, g["S"][m], g["hours"], g["extra"], g["valid"], g["lat"], g["lon"],
-                            mask, places, odds.get(m)) for m in MODES}
+                            mask, places, odds.get(m), snow if m == "winter" else None)
+            for m in MODES}
 
 
-def analyse(run, f_first, f_last, spc_day):
-    """Score one stretch of a run, using SPC's outlook for that day when there is one."""
+def ensemble_snow(run, begin, end):
+    try:
+        return rrfs.snow_grid(run, begin, end, lambda a: blocks(a, "mean"))
+    except Exception as e:
+        print("Ensemble snow chances unavailable:", e)
+        return None
+
+
+def analyse(run, f_first, f_last, spc_day, ens=None):
+    """Score one stretch of a run, using SPC's outlook and the snow ensemble when there are any."""
     g = scores(run, f_first, f_last)
     cat, layers = None, {}
     if spc_day:
         cat = spc_layer(spc_day, "cat")
         layers = {m: spc_layer(spc_day, k) for m, k in SPC_KIND.items()}
     odds = {m: None if l is None else spc_grid(l, g["lat"], g["lon"]) for m, l in layers.items()}
-    modes = targets_from(g, odds)
+    snow = ensemble_snow(ens, g["valid"][0] - dt.timedelta(hours=1), g["valid"][-1]) if ens else None
+    modes = targets_from(g, odds, snow)
     add_spc(modes, cat, layers)
-    return dict(run=run.isoformat(), start=g["valid"][0].isoformat(), end=g["valid"][-1].isoformat(),
+    return dict(run=run.isoformat(), ens_run=ens and ens.isoformat(), ensemble=snow is not None,
+                start=g["valid"][0].isoformat(), end=g["valid"][-1].isoformat(),
                 spc_top={m: float(p.max()) for m, p in odds.items() if p is not None}, modes=modes)
 
 
@@ -382,8 +409,14 @@ def live(outdir):
     end1 = now.replace(hour=12, minute=0, second=0, microsecond=0)
     if now >= end1:
         end1 += dt.timedelta(days=1)
+    try:
+        ens = rrfs.latest_ensemble(now)
+    except Exception as e:
+        print("Winter will use HRRR alone:", e)
+        ens = None
+    ens_run = ens and ens.isoformat()
     span = lambda a, b: int((b - a).total_seconds() // 3600)
-    done = {(d["date"], d["run"]): d for d in old.get("days", []) if old.get("version") == VERSION}
+    done = {(d["date"], d["run"], d.get("ens_run")): d for d in old.get("days", []) if old.get("version") == VERSION}
     today, days, fresh = f"{now:%Y-%m-%d}", [], False
 
     def spc_day(date):
@@ -399,10 +432,10 @@ def live(outdir):
     for run, a, b, start in ((r1, first, min(18, span(r1, end1)), end1 - dt.timedelta(days=1)),
                              (r2, f2, min(48, f2 + 23), end1)):
         date = f"{start:%Y-%m-%d}"
-        if (date, run.isoformat()) in done:
-            days.append(done[date, run.isoformat()])
+        if (date, run.isoformat(), ens_run) in done:
+            days.append(done[date, run.isoformat(), ens_run])
         elif b >= a:
-            d = analyse(run, a, b, spc_day(date))
+            d = analyse(run, a, b, spc_day(date), ens)
             d["date"] = date
             add_confidence(d["modes"], date, d["run"], history)
             history = [h for h in history if (h["date"], h["run"]) != (date, d["run"])]
@@ -422,7 +455,7 @@ def live(outdir):
         json.dump(history, fp, separators=(",", ":"))
     for d in days:
         print(d["date"], d["run"], {m: [(t["near"], t["score"]) for t in ts[:3]] for m, ts in d["modes"].items()})
-        print("  highest SPC odds:", d["spc_top"])
+        print("  highest SPC odds:", d["spc_top"], "snow ensemble:", d["ens_run"] if d["ensemble"] else "not used")
 
 
 if __name__ == "__main__":

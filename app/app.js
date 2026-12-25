@@ -59,12 +59,14 @@ function navUrl(s) {
 }
 // Top national target on past days picked by the calendar: [hits, days] by score band.
 // Severe: 212 days in every season, hit = a report within 50 miles at about the right time.
-// Winter: 65 days, hit = 6 inches of snow within about 30 miles. See README.
+// Winter: hit = 6 inches of snow within about 30 miles. 69 picks, October to December 2026, with the snow
+// ensemble. winterAlone is the older 65-day record, for when only HRRR is available. See README.
 const RECORD = {
   tornado: { high: [12, 19], mid: [9, 44], low: [7, 62] },
   hail: { high: [30, 43], mid: [26, 78], low: [9, 29] },
   wind: { high: [33, 41], mid: [50, 83], low: [10, 38] },
-  winter: { high: [23, 26], mid: [16, 27], low: [4, 10] }
+  winter: { high: [42, 44], mid: [15, 20], low: [1, 5] },
+  winterAlone: { high: [23, 26], mid: [16, 27], low: [4, 10] }
 };
 // Words follow the record: Strong 80% or more, Good 50, Fair 35, Long shot below that.
 const LABEL = {
@@ -82,7 +84,8 @@ function recheck(day) {
 }
 const band = s => s >= 60 ? "high" : s >= 35 ? "mid" : "low";
 function record(mode, score) {
-  const r = RECORD[mode] && RECORD[mode][band(score)];
+  const day = state.data.days[state.day], set = RECORD[mode === "winter" && !day.ensemble ? "winterAlone" : mode];
+  const r = set && set[band(score)];
   return r ? `${mode === "winter" ? "6+ in of snow" : "Hit"} ${r[0]} of ${r[1]} days${mode === "winter" ? "" : ""}` : "Not tested enough yet";
 }
 const SPC = { NONE: "no thunder outlook", TSTM: "general thunder", MRGL: "Marginal", SLGT: "Slight", ENH: "Enhanced", MDT: "Moderate", HIGH: "High" };
@@ -144,7 +147,7 @@ function render() {
     $("any").onclick = () => setRange(9999);
   } else $("list").innerHTML = `<div class="empty"><h2>No ${what} target</h2><p>${day.spc_top && day.spc_top[state.mode] === 0 ? `The Storm Prediction Center has no ${what} odds anywhere for this period.` : "Nothing in the country scores high enough to be worth a drive for this period."} This updates through the day.</p></div>`;
   const gen = new Date(state.data.generated), run = new Date(day.run);
-  $("src").textContent = `Scored ${when(gen)} from the ${String(run.getUTCHours()).padStart(2, "0")}Z HRRR run. Covers ${when(new Date(day.start))} to ${when(new Date(day.end))}. Drive times are a range and Leave by uses the slow end, plus 45 minutes to spare. Your maps app gives the real ETA.`;
+  $("src").textContent = `Scored ${when(gen)} from the ${String(run.getUTCHours()).padStart(2, "0")}Z HRRR run${state.mode === "winter" ? (day.ensemble ? ` and the ${day.ens_run.slice(11, 13)}Z snow ensemble` : " alone. The snow ensemble was not available") : ""}. Covers ${when(new Date(day.start))} to ${when(new Date(day.end))}. Drive times are a range and Leave by uses the slow end, plus 45 minutes to spare. Your maps app gives the real ETA.`;
   freshness();
   state.shown = near.map(p => p.t);
   document.querySelectorAll("#list .card").forEach(el => { checkWarnings(el); checkDrive(el); });
