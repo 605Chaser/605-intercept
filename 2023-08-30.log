@@ -1,0 +1,7 @@
+SPC layer unavailable: https://www.spc.noaa.gov/products/outlook/archive/2023/day1otlk_20230830_1630_torn.nolyr.geojson HTTP Error 502: Bad Gateway
+Traceback (most recent call last):
+  File "/home/runner/work/605-intercept/605-intercept/engine/replay_watch.py", line 86, in <module>
+    main(sys.argv[1], sys.argv[2])
+  File "/home/runner/work/605-intercept/605-intercept/engine/replay_watch.py", line 54, in main
+    raise RuntimeError("No outlook")
+RuntimeError: No outlook
