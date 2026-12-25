@@ -57,6 +57,13 @@ tornado 9 to 8, hail 8 to 10, wind 11 to 21. Tornado hits did not improve, but i
 - Agreement between model runs did not separate hits from misses, because the runs nearly always agreed. The Confidence line was removed.
 - A learned tornado formula (12 versions, trained on 2021 to 2023) only tied the current one on 2024 and 2025: 9 hits in 32 days each.
 
+### Second model and afternoon update
+
+- Adding GFS to HRRR for tornado targets did not hold up: better by 2 hits on 68 days through 2023, worse by 6 on 55 days in 2024 and 2025.
+- The 18Z HRRR run with SPC's 16:30Z outlook beat the 12Z run with the 13Z outlook, judged on the same late reports:
+  top tornado target within 50 miles on 35 of 86 days against 26, and 17 of 22 against 11 of 21 at a score of 60 or more.
+  Hail 68 against 60 of 109, wind 80 against 79 of 116. These counts do not check the target's time window.
+
 ### Winter
 
 65 days (every 9th day, December to March, five winters) checked against NOAA's national snowfall analysis.

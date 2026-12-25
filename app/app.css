@@ -42,6 +42,7 @@ details ul{padding-left:18px;margin-bottom:10px}details li{margin:5px 0}details 
 .btn{display:block;width:100%;min-height:48px;margin-top:10px;border:1px solid var(--line);background:var(--s2);font-weight:600}
 .btn[aria-pressed=true]{border-color:var(--c);color:var(--c)}.btn:disabled{opacity:.55}
 #watching{list-style:none;padding:0;margin-top:6px}#watching li{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--line);padding:6px 0}#watching button{color:var(--mut);text-decoration:underline;flex:none;padding:0 4px}
+.again{color:var(--mut);font-size:15px;margin-bottom:10px}.again b{color:var(--tx)}
 .nws.drive{background:#5a1a0c}.acts .btn{margin-top:10px}
 .lead{stroke:var(--c);stroke-width:4;fill:none}.dot{fill:var(--c)}
 @media(min-width:1000px){

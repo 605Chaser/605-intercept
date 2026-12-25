@@ -73,6 +73,13 @@ const LABEL = {
   wind: { high: "Strong", mid: "Good", low: "Long shot" },
   winter: { high: "Strong", mid: "Good", low: "Weak" }
 };
+// On 86 past tornado days the top pick hit 26 times from the 12Z run and 35 times from the 18Z run,
+// which is ready at about 20Z. So morning cards say to look again.
+function recheck(day) {
+  const at = new Date(`${day.date}T20:00:00Z`);
+  return state.mode === "tornado" && new Date(day.run) < new Date(`${day.date}T17:00:00Z`) && at > new Date()
+    ? `<p class="again"><b>Check again after ${when(at)}.</b> Afternoon tornado targets hit about a third more often than morning ones.</p>` : "";
+}
 const band = s => s >= 60 ? "high" : s >= 35 ? "mid" : "low";
 function record(mode, score) {
   const r = RECORD[mode] && RECORD[mode][band(score)];
@@ -101,6 +108,7 @@ function card(p, i) {
   <div class="nws quiet">Checking NWS warnings</div>
   <div class="nws drive" hidden></div>
   ${t.dark && state.mode !== "winter" ? `<p class="late" style="margin-bottom:12px">Peaks after dark. Storms and tornadoes are hard to see at night.</p>` : ""}
+  ${recheck(state.data.days[state.day])}
   ${state.mode === "tornado" && t.score < 60 ? `<p class="late" style="margin-bottom:12px">Not worth a drive for tornadoes. Targets under 60 hit only 16 of 106 days.</p>` : ""}
   <div class="acts"><a class="go" href="${navUrl(s)}" target="_blank" rel="noopener">Navigate to ${esc(s.name)}</a>
   <button type="button" class="btn watch" data-i="${i}">Watch this target</button></div>
