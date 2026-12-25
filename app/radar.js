@@ -8,7 +8,7 @@ const $ = id => document.getElementById(id), BUCKET = "https://unidata-nexrad-le
 const PAST = [
   { id: "greenfield", name: "Greenfield, IA tornado, May 21, 2024", site: "DMX", end: "2024-05-21T20:42:00Z", at: [-94.46, 41.3], zoom: 9.2 },
   { id: "rolling", name: "Rolling Fork, MS tornado, Mar 24, 2023", site: "DGX", end: "2023-03-25T01:10:00Z", at: [-90.88, 32.9], zoom: 9.2 },
-  { id: "derecho", name: "South Dakota derecho, May 12, 2022", site: "FSD", end: "2022-05-12T22:55:00Z", at: [-96.9, 43.7], zoom: 7.6 }
+  { id: "derecho", name: "South Dakota derecho, May 12, 2022", site: "FSD", end: "2022-05-12T22:32:00Z", at: [-96.9, 43.7], zoom: 7.6 }
 ];
 // Colour stops: value, red, green, blue, strength.
 const VIEW = {
@@ -70,6 +70,7 @@ function addLayers() {
   drawWarnings(); draw();
 }
 map.on("style.load", addLayers);
+setTimeout(() => document.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show"), 6000);  // folds into the (i) button
 const USGS = { version: 8, sources: { b: { type: "raster", tiles: ["https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}"], tileSize: 256, maxzoom: 16, attribution: "USGS The National Map" } }, layers: [{ id: "b", type: "raster", source: "b", paint: { "raster-brightness-max": .55, "raster-saturation": -.6 } }] };
 fetch("https://tiles.openfreemap.org/styles/dark", { signal: AbortSignal.timeout(8000) }).then(r => { if (!r.ok) throw 0; return r.json(); }).then(s => {
   // Lift the roads and names so they read over radar colours.
