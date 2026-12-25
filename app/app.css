@@ -86,3 +86,4 @@ details{margin-top:2px}summary{min-height:36px}
 #pstep.one .two{grid-template-columns:1fr}
 .do[data-act=wait]{border-color:#4fd08a}.do[data-act=wait] b{color:#4fd08a}
 .better{border:1px solid #4fd08a;border-radius:14px;padding:12px 16px;margin-top:12px}.better b{color:#4fd08a}.better .btn{min-height:44px}
+@media(max-width:480px){.row{flex-wrap:wrap;gap:8px 10px}.row .range{margin-left:auto}header{flex-wrap:wrap}.age{margin-left:auto}.loc{gap:12px}.loc button{text-align:right}}
