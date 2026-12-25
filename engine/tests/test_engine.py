@@ -134,10 +134,10 @@ def test_winter_rank_keeps_ice_and_follows_the_ensemble():
     model, chance, ice = (np.zeros((20, 20)) for _ in range(3))
     chance[3:8, 3:8], model[3:8, 3:8] = 90, 40        # the ensemble is sure, HRRR less so
     model[12:16, 12:16] = 60                          # HRRR alone
-    r = sci.winter_rank(model, chance, ice)
+    r = np.maximum(*sci.winter_rank(model, chance, ice))
     assert r[5, 5] > 65 and r[14, 14] < 25
     ice[12:16, 12:16] = 0.4
-    assert sci.winter_rank(model, chance, ice)[14, 14] > 50
+    assert np.maximum(*sci.winter_rank(model, chance, ice))[14, 14] > 50
 
 
 def test_ensemble_snow_covers_the_same_hours(monkeypatch):
@@ -164,7 +164,7 @@ def test_since_compares_with_a_run_three_hours_older():
 def test_join_continues_the_snow_total_from_another_run():
     t0 = dt.datetime(2026, 12, 25, 12, tzinfo=dt.timezone.utc)
     lat, lon = np.full((4, 4), 43.5), np.full((4, 4), -96.7)
-    names = ("stp ship mlcape mucape srh1 shear6 gust mlcin lcl lr t2 vis asnow frzr ustm vstm uh25 uh02 refc hail wind10 echo echolen").split()
+    names = ("stp ship mlcape mucape srh1 shear6 gust mlcin lcl lr t2 vis asnow frzr ustm vstm uh25 uh02 refc hail wind10 echo echolen snod vis10").split()
 
     def part(first, n, total):
         hours = []
@@ -181,3 +181,15 @@ def test_join_continues_the_snow_total_from_another_run():
     assert len(g["valid"]) == 18 and all((b - a).total_seconds() == 3600 for a, b in zip(g["valid"], g["valid"][1:]))
     assert np.allclose(np.diff(snow), 0.02, atol=1e-5)
     assert g["S"]["winter"].shape[0] == 18 and g["S"]["winter"][-1].max() > 0
+
+
+def test_blizzard_needs_wind_cold_and_snow_to_blow():
+    one = lambda *a: float(sci.blizzard_score(np.full((6, 1, 1), sci.blizzard_hour(*map(np.float64, a))))[0, 0])
+    assert one(50, 0.3, 15, 3, 3) > 95          # 3 inches and 50 mph
+    assert 35 < one(50, 6, 5, 0, 10) < 50       # ground blizzard: clear sky, old snow on the ground
+    assert one(50, 6, 15, 0, 0) == 0            # bare ground
+    assert one(20, 0.3, 15, 6, 6) == 0          # heavy snow, light wind
+    assert one(50, 0.3, 38, 3, 3) == 0          # too warm
+    short = np.zeros((10, 1, 1))
+    short[4] = 1
+    assert sci.blizzard_score(short)[0, 0] == 25  # one bad hour is not a blizzard

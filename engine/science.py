@@ -100,6 +100,20 @@ def winter_score(snow6_in, rate_in, gust_mph, vis_mi, ice6_in, t2f):
     return 100.0 * np.clip(np.maximum(snowy, ice) * cold, 0.0, 1.0)
 
 
+def blizzard_hour(gust_mph, vis_mi, t2f, new_snow_in, depth_in):
+    """0-1 for one hour: strong wind in the cold, over falling snow or snow loose enough to blow."""
+    wind = ramp(gust_mph, 30, 45) * (1.0 - ramp(t2f, 30, 34))
+    falling = 1.0 - ramp(vis_mi, 0.5, 2.0)
+    loose = np.maximum(ramp(new_snow_in, 0.3, 2.0), 0.6 * ramp(depth_in, 2.0, 6.0))
+    return np.nan_to_num(wind * np.maximum(falling, 0.7 * loose))
+
+
+def blizzard_score(hours):
+    """0-100 from the worst four hours. hours: (H, ny, nx) of blizzard_hour."""
+    n = min(4, len(hours))
+    return 100.0 * np.sort(hours, axis=0)[-n:].sum(axis=0) / 4
+
+
 def storm_length(refc, dx_km=3.0, dbz=40):
     """Length in km of the 40 dBZ echo each point belongs to (0 where there is none).
 
@@ -128,10 +142,14 @@ def winter_rank(model, chance, ice_in):
     """Ensemble snow chances pick the area. HRRR adds wind, snow rate and ice.
 
     model and chance are 0-100 grids. Ice storms keep HRRR's score, since the ensemble only has snow.
+    Returns (snow, ice) rankings.
     """
     from scipy.ndimage import gaussian_filter
     snow = 0.65 * gaussian_filter(chance, 0.7) + 0.35 * model
-    return np.maximum(snow, 0.9 * np.where(ice_in >= 0.1, model, 0))
+    return snow, 0.9 * np.where(ice_in >= 0.1, model, 0)
+
+
+BLIZZARD_WEIGHT = 0.8        # chosen so blizzards rank fairly without pushing out good snow targets
 
 
 # How high a target can score, given SPC's highest odds in the country that day.

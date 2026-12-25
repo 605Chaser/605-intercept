@@ -22,7 +22,7 @@ SEVERE = ("tornado", "hail", "wind")
 MIN_SCORE = {"tornado": 12, "hail": 15, "wind": 15, "winter": 15}
 SEPARATION_MI = 80
 MAX_TARGETS = 12
-VERSION = 6                  # raise when scoring changes, so saved results are not mixed
+VERSION = 7                  # raise when scoring changes, so saved results are not mixed
 UTC = dt.timezone.utc
 warnings.filterwarnings("ignore", message="All-NaN")
 warnings.filterwarnings("ignore", message="Mean of empty")
@@ -52,7 +52,7 @@ def reduce_hour(f):
         shear6=shear6, gust=g("gust")).items()}
     o.update({n: blocks(a, "mean") for n, a in dict(
         mlcin=g("mlcin"), lcl=lcl, lr=lr, t2=g("t2"), vis=g("vis"), asnow=g("asnow"),
-        frzr=g("frzr"), ustm=g("ustm"), vstm=g("vstm")).items()})
+        frzr=g("frzr"), snod=g("snod"), vis10=np.minimum(g("vis"), 16093), ustm=g("ustm"), vstm=g("vstm")).items()})
     o.update({n: blocks(g(n), "max") for n in ("uh25", "uh02", "refc", "hail", "wind10")})
     length = sci.storm_length(g("refc"))
     o["echo"], o["echolen"] = blocks(length > 0, "mean"), blocks(length, "mean")
@@ -84,7 +84,7 @@ def score_hours(hours, valid, lat, lon):
     snow_in = np.nan_to_num(get("asnow")) * 39.37
     ice_in = np.nan_to_num(get("frzr")) / 25.4
     ex = dict(snow6=np.zeros_like(out["winter"]), ice6=np.zeros_like(out["winter"]),
-              rate=np.zeros_like(out["winter"]))
+              rate=np.zeros_like(out["winter"]), bliz=np.zeros_like(out["winter"]), loose=np.zeros_like(out["winter"]))
     for i, h in enumerate(hours):
         uh25, uh02, refc = near(h["uh25"]), near(h["uh02"]), near(h["refc"])
         hail_mm, gust = near(h["hail"]) * 1000.0, near(h["wind10"])
@@ -108,6 +108,9 @@ def score_hours(hours, valid, lat, lon):
         out["winter"][i] = sci.winter_score(
             ex["snow6"][i], ex["rate"][i], h["gust"] * 2.237, h["vis"] / 1609.34,
             ex["ice6"][i], (h["t2"] - 273.15) * 1.8 + 32)
+        ex["loose"][i] = np.maximum(snow_in[i] - snow_in[0], 0)
+        ex["bliz"][i] = sci.blizzard_hour(h["gust"] * 2.237, h.get("vis10", h["vis"]) / 1609.34, (h["t2"] - 273.15) * 1.8 + 32,
+                                          ex["loose"][i], np.nan_to_num(h.get("snod", 0 * h["gust"])) * 39.37)
     for m in MODES:
         out[m] = np.nan_to_num(out[m])
     return out, ex
@@ -206,6 +209,11 @@ def spc_words(mode, odds, j, i):
     return [f"SPC gives {odds[j, i]:.0f}% {mode} odds here. The highest in the country is {odds.max():.0f}%."]
 
 
+def blizzard_words(x):
+    return [f"Strong wind over about {x['loose_in']:.0f} in of fresh or existing snow. "
+            "That can cause whiteouts even with little new snow."]
+
+
 def snow_words(x):
     w = [f"{x['snow_chance']:.0f}% chance of 6 inches or more nearby, from NOAA's 14-forecast ensemble."]
     if x["snow6_in"] < 0.5 and x["ice6_in"] < 0.05:
@@ -229,11 +237,18 @@ def find_targets(mode, S, hours, ex, valid, lat, lon, mask, places, odds=None, s
     if odds is not None:
         comb = sci.anchored_rank(mode, comb, odds)
         floor = max(0.25 * comb[mask].max(), 1)
-    if snow is not None:
-        ice = np.nan_to_num(hours[-1]["frzr"] - hours[0]["frzr"]) / 25.4
-        comb, floor = sci.winter_rank(comb, snow[0], ice), 12
+    if mode == "winter":
+        ice_in = np.nan_to_num(hours[-1]["frzr"] - hours[0]["frzr"]) / 25.4
+        ice = np.where(ice_in >= 0.1, comb, 0)
+        if snow is not None:
+            (comb, ice), floor = sci.winter_rank(comb, snow[0], ice_in), 12
+        whiteout = gaussian_filter(sci.blizzard_score(ex["bliz"]), 0.7)
+        kinds = np.stack([comb, ice, sci.BLIZZARD_WEIGHT * whiteout])     # snow, ice, blizzard
+        comb = kinds.max(axis=0)
     comb = np.where(mask, comb, 0)
     local = np.stack([maximum_filter(s, size=3) for s in S])
+    if mode == "winter":
+        blowing = np.stack([maximum_filter(100 * s, size=3) for s in ex["bliz"]])
     out = []
     while len(out) < MAX_TARGETS:
         j, i = np.unravel_index(int(np.argmax(comb)), comb.shape)
@@ -241,7 +256,13 @@ def find_targets(mode, S, hours, ex, valid, lat, lon, mask, places, odds=None, s
         if sc < floor:
             break
         la, lo = float(lat[j, i]), float(lon[j, i])
-        series = local[:, j, i]
+        kind = None
+        if mode == "winter":
+            # HRRR's own snow score counts ice too, so call it ice when freezing rain is what drives it.
+            kind = ("snow", "ice", "blizzard")[int(np.argmax(kinds[:, j, i]))]
+            if kind == "snow" and ice_in[j, i] >= 0.1 and float(ex["snow6"][:, j, i].max()) < 1:
+                kind = "ice"
+        series = blowing[:, j, i] if kind == "blizzard" else local[:, j, i]
         k = int(np.argmax(series))
         cut = 0.5 * series[k]
         a = b = k
@@ -265,6 +286,9 @@ def find_targets(mode, S, hours, ex, valid, lat, lon, mask, places, odds=None, s
                  snow_chance=float(snow[1][sl].max()) if snow is not None else 0.0,
                  rate_in=float(ex["rate"][max(k - 3, 0):k + 4, sl[0], sl[1]].max()))
         x = {n: (round(v, 2) if np.isfinite(v) else 0.0) for n, v in x.items()}
+        if mode == "winter":
+            x["blizzard"] = round(float(whiteout[j, i]))
+            x["loose_in"] = round(max(float(np.nanmax(ex["loose"][k][sl])), float(np.mean(np.nan_to_num(h.get("snod", 0 * h["gust"])[sl]))) * 39.37), 1)
         ln = float(echo_length(h)[j, i])
         x["storm_km"] = round(ln) if np.isfinite(ln) else 0
         u, v = md("ustm"), md("vstm")
@@ -278,7 +302,8 @@ def find_targets(mode, S, hours, ex, valid, lat, lon, mask, places, odds=None, s
             lat=round(la, 3), lon=round(lo, 3), near=town, score=round(min(sc, 100)), model=round(float(day_score(S)[j, i])),
             start=(valid[a] - dt.timedelta(hours=1)).isoformat(), peak=valid[k].isoformat(),
             end=valid[b].isoformat(), dark=bool(sun < -4), staging=st, motion=motion,
-            why=spc_words(mode, odds, j, i) + (snow_words(x) if snow is not None else []) + describe(mode, x) + (setup_words(ln) if mode in SEVERE else []), values=x))
+            kind=kind,
+            why=spc_words(mode, odds, j, i) + (blizzard_words(x) if kind == "blizzard" else []) + (snow_words(x) if snow is not None else []) + describe(mode, x) + (setup_words(ln) if mode in SEVERE else []), values=x))
         comb = np.where(sci.miles(la, lo, lat, lon) < SEPARATION_MI, 0, comb)
     return out
 

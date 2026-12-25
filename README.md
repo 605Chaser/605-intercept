@@ -127,6 +127,16 @@ RRFS did not beat HRRR for severe weather with SPC odds: tornado 12 against 15 o
 - Later updates helped. At 3 PM, targets that had moved 50 miles or more hit on 16 of 42 days, against 8 of 42 for the old spot.
 - A watch does show how far to trust a target. At 3 PM, picks scoring 35 or more hit on 19 of 33 days inside a tornado watch, and 7 of 33 when no tornado watch was out anywhere (all days with SPC odds).
 
+### Blizzards and ice storms
+
+321 winter days from December 2020 to December 2026: every day with 5 or more zones under a blizzard or ice storm warning (196), 65 calendar days, and every day from October 10 to December 23, 2026. Truth is what airports measured. The code is `engine/replay_blizzard.py` on the `replay` branch.
+
+- The old winter score was under 35 at 54% of the airports that had 3 or more hours of blizzard conditions (35 mph and a quarter mile). With under 4 inches of forecast snow the median was 8.
+- The blizzard score is the worst four hours of strong, cold wind over falling or loose snow. On 74 blizzard warning days from winters not used for tuning, the top pick within 500 miles of Sioux Falls had blizzard or near-blizzard conditions within 50 miles on 44 days, against 34 before. For the Plains and Midwest it was 48 against 35.
+- It counts at 80% next to snow. This fall the top national pick still got 6 inches or more on 57 days, against 58 of 69 without it.
+- By score, weighting ordinary days up to their real share, Plains targets hit about 8 in 10 at 60 or more, 6 in 10 at 35 to 59, and 2 in 10 below. Almost no ordinary day scored 60 or more. Nationally it was 4, 3 and 1 in 10, partly because few mountain airports can confirm a hit.
+- Ice was left alone. On ice storm warning days, 24 of 26 top picks at 60 or more had at least a tenth of an inch nearby, and 20 of 26 a quarter inch.
+
 ### Tried and left out
 
 - Blending with runs 6 and 12 hours older: fewer hits.

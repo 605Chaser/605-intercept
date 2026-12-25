@@ -10,11 +10,16 @@ function heading(a, b, c, d) {
 // A suggestion from the score, the timing and how far away you are. here = NWS alerts at the target.
 function doNow(p, here = []) {
   const t = p.t, m = state.mode, b = band(t.score), now = Date.now(), town = t.staging.name;
-  const good = /Good|Strong/.test(LABEL[m][b]), [hit, n] = recordOf(m, t.score);
+  const bz = t.kind === "blizzard", good = /Good|Strong/.test(labelOf(t));
+  const [hit, n] = bz ? [`about ${blizzardOf(t)[0]}`, 10] : recordOf(m, t.score);
   const lifted = !good && m === "tornado" && t.score >= 35 && here.includes("Tornado Watch");
   const say = (act, word, text) => ({ act, word, text });
   if (now - new Date(state.data.generated) > 3 * HR) return say("hold", "Hold", "This data is old. Wait for an update before you decide.");
   if (p.late === "missed") return say("stay", "Too late", "You would arrive after it ends.");
+  if (whiteout(t) && t.score >= 35 && p.dist != null) {
+    if (p.dist <= 30) return say("hold", "Stay put", "You are close. Stay in town with fuel, food and warm gear. Do not drive once visibility drops.");
+    if (p.late) return say("stay", "Stay home", "It would already be going when you got there. Do not drive into a blizzard.");
+  }
   if (t.none) return say("hold", "Your call", "The app has no target within 60 miles of here, so it can't say if this is worth the drive.");
   if (!good && !lifted) return t.score < 35
     ? say("stay", "Stay home", `Low score. Top targets like this hit only ${hit} of ${n} days.`)
@@ -24,11 +29,12 @@ function doNow(p, here = []) {
   if (p.dist <= 30) return say("hold", "Hold", "You are close. Stay near town with a way out, and go by live radar.");
   if (p.leave - now > HR) return p.start - now > 18 * HR
     ? say("plan", "Plan for it", "Early pick. Expect it to shift, so check again before you leave.")
-    : say("hold", "Hold", `Worth the drive, but you have time. Leave by ${when(p.leave)} and check again before you go.`);
+    : say("hold", "Hold", `Worth the drive, but you have time. Leave by ${when(p.leave)} and check ${whiteout(t) ? "the forecast and roads" : "again"} before you go.`);
   if (p.late === "tight" && p.arrive - p.start > 0.6 * (p.end - p.start)) return say("stay", "Too late", `You would arrive about ${when(p.arrive)} and only catch the end.`);
   if (p.late === "tight") return say("go", "Go now", `You are running late. You would arrive about ${when(p.arrive)}.`);
   if (lifted || (m !== "winter" && p.start - now > 3 * HR))
     return say("closer", "Get closer", `Start toward ${town}, but stay flexible. The target can still shift.`);
+  if (whiteout(t)) return say("go", "Go now", `Be in ${town} before it starts, and plan to stay until roads reopen.`);
   return say("go", "Go now", `Head for ${town}.`);
 }
 const doHtml = a => `<p class="do" data-act="${a.act}"><b>${a.word}</b> ${esc(a.text)}</p>`;
@@ -79,7 +85,7 @@ function minePlan(day) {
   if (!m || m.mode !== state.mode || m.date !== day.date) return null;
   const cur = day.modes[m.mode].map(t => ({ t, d: miles(m.lat, m.lon, t.lat, t.lon) })).filter(x => x.d <= 60).sort((a, b) => a.d - b.d)[0];
   const c = cur && cur.t;
-  return plan({ ...m, score: c ? c.score : 0, none: !c, start: c ? c.start : day.start, end: c ? c.end : day.end, dark: !!(c && c.dark), fixed: true });
+  return plan({ ...m, score: c ? c.score : 0, none: !c, kind: c ? c.kind : null, values: c ? c.values : null, start: c ? c.start : day.start, end: c ? c.end : day.end, dark: !!(c && c.dark), fixed: true });
 }
 function mineCard(p, near, i) {
   const t = p.t, m = state.mine, best = near[0], far = best && miles(t.lat, t.lon, best.t.lat, best.t.lon);
@@ -92,11 +98,11 @@ function mineCard(p, near, i) {
   else if (best) note = `The app's top pick for you, near ${esc(best.t.near)}, is not clearly better. It scores ${best.t.score}.`;
   const was = m.score && !t.none && Math.abs(m.score - t.score) >= 10 ? `<dt>Score here</dt><dd>Was ${m.score} when you locked it, now ${t.score}</dd>` : "";
   return `<article class="card mine" data-i="${i}" data-lat="${t.lat}" data-lon="${t.lon}">
-  <div class="top"><div><h2>Your target: ${esc(t.near)}</h2><p class="sub">Locked. It stays here until you change it.</p></div>
-  <div class="score"><b>${t.none ? "–" : t.score}</b><small>${t.none ? "No score" : LABEL[state.mode][band(t.score)]}</small></div></div>
+  <div class="top"><div><h2>Your target: ${esc(t.near)}</h2>${kindLine(t)}<p class="sub">Locked. It stays here until you change it.</p></div>
+  <div class="score"><b>${t.none ? "–" : t.score}</b><small>${t.none ? "No score" : labelOf(t)}</small></div></div>
   ${doHtml(doNow(p))}<p class="again">${note}</p>
   <dl>${driveRows(p)}${was}</dl>
-  <p class="tw" hidden></p><div class="nws quiet">Checking NWS warnings</div><div class="nws drive" hidden></div>
+  <p class="tw" hidden></p><div class="nws quiet">Checking NWS warnings</div><div class="nws drive" hidden></div>${danger(t)}
   <div class="acts"><a class="go" href="${navUrl(t.staging)}" target="_blank" rel="noopener">Navigate to ${esc(t.staging.name)}</a>${sw}
   <button type="button" class="btn watch" data-i="${i}">Watch this target</button><button type="button" class="btn" data-unlock="1">Clear my target</button></div></article>`;
 }

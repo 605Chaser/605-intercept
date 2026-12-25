@@ -85,8 +85,26 @@ function recheck(day) {
   return "";
 }
 const band = s => s >= 60 ? "high" : s >= 35 ? "mid" : "low";
+// Blizzard targets: hits per 10 days, hit = an airport within 50 miles with 2 or more hours of 30+ mph wind and half a
+// mile or less in snow. Weighted so ordinary winter days count fairly. Few mountain airports, so less is proven there.
+const BLIZZARD = {
+  plains: { high: [8, "Strong"], mid: [6, "Good"], low: [2, "Weak"] },
+  other: { high: [4, "Fair"], mid: [3, "Long shot"], low: [1, "Weak"] }
+};
+const blizzardOf = t => BLIZZARD[t.lon > -106 && t.lon < -86 && t.lat > 36 ? "plains" : "other"][band(t.score)];
+const labelOf = t => t.kind === "blizzard" ? blizzardOf(t)[1] : LABEL[state.mode][band(t.score)];
+const KIND = { snow: "Heavy snow", blizzard: "Blizzard", ice: "Ice" };
+function kindLine(t) {
+  if (!t.kind) return "";
+  const both = t.kind === "snow" && (t.values || {}).blizzard >= 60;
+  return `<p class="kind">${KIND[t.kind]}${both ? " with blizzard conditions" : ""}</p>`;
+}
+const whiteout = t => t.kind === "blizzard" || (t.values || {}).blizzard >= 60;
+const danger = t => whiteout(t) ? `<p class="late" style="margin-bottom:12px">Whiteouts, closed roads and deadly cold are the danger here. Never drive into a blizzard.</p>` : "";
 const recordOf = (mode, score) => RECORD[mode === "winter" && !state.data.days[state.day].ensemble ? "winterAlone" : mode]?.[band(score)];
-function record(mode, score) {
+function record(mode, score, t) {
+  if (t.kind === "blizzard") return `Blizzard conditions on about ${blizzardOf(t)[0]} of 10 days like this`;
+  if (t.kind === "ice") return `Ice nearby on ${{ high: "24 of 26", mid: "26 of 30", low: "11 of 20" }[band(score)]} ice storm days`;
   const r = recordOf(mode, score);
   return r ? `${mode === "winter" ? "6+ in of snow" : "Hit"} ${r[0]} of ${r[1]} days${mode === "winter" ? "" : ""}` : "Not tested enough yet";
 }
@@ -100,21 +118,22 @@ function driveRows(p) {
       : `<dt>Leave by</dt><dd>${p.leave < new Date() ? "Now" : when(p.leave)}</dd>`);
 }
 function card(p, i) {
-  const t = p.t, s = t.staging, label = LABEL[state.mode][band(t.score)], weak = label === "Weak" || label === "Long shot";
+  const t = p.t, s = t.staging, label = labelOf(t), weak = label === "Weak" || label === "Long shot";
   const spc = t.spc ? `<dt>SPC</dt><dd>${SPC[t.spc.cat] || esc(t.spc.cat)}${t.spc.prob ? `, ${t.spc.prob}% ${state.mode}` : ""}</dd>`
     : state.mode === "winter" ? "" : `<dt>SPC</dt><dd class="late">Not available. Ranked by the model alone</dd>`;
   const link = `https://radar.weather.gov/?settings=v1_${btoa(JSON.stringify({ agenda: { id: "weather", center: [t.lon, t.lat], zoom: 7 } }))}`;
   return `<article class="card${weak ? " weak" : ""}" data-i="${i}" data-lat="${t.lat}" data-lon="${t.lon}">
-  <div class="top"><div><h2><span>${i + 1}</span> Near ${esc(t.near)}</h2>
+  <div class="top"><div><h2><span>${i + 1}</span> Near ${esc(t.near)}</h2>${kindLine(t)}
   <p class="sub">${when(p.start)} to ${when(p.end)}, best near ${clock(new Date(t.peak))}${t.dark ? ". After dark" : ""}</p></div>
   <div class="score"><b>${t.score}</b><small>${label}</small></div></div>
   ${doHtml(doNow(p))}${changed(t)}
-  <dl>${driveRows(p)}<dt>Stage in</dt><dd>${esc(s.name)}</dd><dt>Track record</dt><dd>${record(state.mode, t.score)}</dd>${spc}
+  <dl>${driveRows(p)}<dt>Stage in</dt><dd>${esc(s.name)}</dd><dt>Track record</dt><dd>${record(state.mode, t.score, t)}</dd>${spc}
   ${t.motion ? `<dt>Storms move</dt><dd>${t.motion.toward} at ${t.motion.mph} mph</dd>` : ""}</dl>
   <p class="tw" hidden></p>
   <div class="nws quiet">Checking NWS warnings</div>
   <div class="nws drive" hidden></div>
   ${t.dark && state.mode !== "winter" ? `<p class="late" style="margin-bottom:12px">Peaks after dark. Storms and tornadoes are hard to see at night.</p>` : ""}
+  ${danger(t)}
   ${recheck(state.data.days[state.day])}
   <div class="acts"><a class="go" href="${navUrl(s)}" target="_blank" rel="noopener">Navigate to ${esc(s.name)}</a>
   <button type="button" class="btn watch" data-i="${i}">Watch this target</button>

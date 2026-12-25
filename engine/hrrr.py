@@ -35,6 +35,7 @@ FIELDS = {
     "gust": ("GUST", "surface", "inst"),
     "vis": ("VIS", "surface", "inst"),
     "asnow": ("ASNOW", "surface", "acc"),
+    "snod": ("SNOD", "surface", "inst"),
     "frzr": ("FRZR", "surface", "acc"),
     "ustm": ("USTM", f"0-6000 {AG}", "inst"),
     "vstm": ("VSTM", f"0-6000 {AG}", "inst"),
