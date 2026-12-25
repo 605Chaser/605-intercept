@@ -30,4 +30,14 @@ assert(c[0][1].endsWith("/605Chaser/605-intercept/actions/workflows/score.yml/di
 [c, h] = await run("bad", 120, 401); assert.equal(h.lastStart.note, "GitHub said 401, key does not start with github_pat_");
 [c, h] = await run("github_pat_" + "a".repeat(40), 120, 401); assert.match(h.lastStart.note, /wrong length \(51/);
 [c, h] = await run(' "github_pat_' + "a".repeat(82) + '"\n', 120); assert.equal(c[0][2], "Bearer github_pat_" + "a".repeat(82)); assert.equal(h.lastStart.note, "started");
+// The built-in alarm must work with no cron at all, started by a single visit.
+{
+  const calls = [], key = "github_pat_" + "b".repeat(82);
+  const mf = new Miniflare({ modules: true, script: out.outputFiles[0].text, compatibilityDate: "2026-06-01", bindings: { GITHUB_KEY: key },
+    durableObjects: { WATCHER: { className: "Watcher", useSQLite: true } }, serviceBindings: { ASSETS: () => new Response("app") },
+    async outboundService(r) { const u = new URL(r.url); if (u.host === "api.github.com") { calls.push(1); return new Response(null, { status: 204 }); } return Response.json({ generated: new Date(Date.now() - 7e6).toISOString(), days: [] }); } });
+  await mf.dispatchFetch("https://app.test/api/health"); await new Promise(r => setTimeout(r, 3000));
+  const h = await (await mf.dispatchFetch("https://app.test/api/health")).json();
+  assert.equal(calls.length, 1); assert.equal(h.lastStart.note, "started"); await mf.dispose();
+}
 console.log("refresh ok");

@@ -93,8 +93,11 @@ export class Watcher extends DurableObject {
     };
   }
   // Starts the GitHub scoring job when targets are getting old. GitHub's own timer is unreliable.
-  async refreshTargets(token) {
+  async refreshTargets() {
     const now = Date.now(), last = this.get("dispatch", {});
+    let token = this.env.GITHUB_KEY;
+    if (now - this.get("lastLook", 0) < 5 * MIN) return;
+    this.put("lastLook", now);
     // Copying can add spaces, quotes or a "Bearer" in front. Clean that up, and describe a bad key without showing it.
     token = (token || "").replace(/\s+/g, "").replace(/^["']|["']$/g, "").replace(/^Bearer/i, "");
     if (!token) { this.put("dispatch", { ...last, note: "no key" }); return; }
@@ -118,8 +121,19 @@ export class Watcher extends DurableObject {
     if (note !== "started") console.log("refresh failed:", note);
     this.put("dispatch", { at: now, note });
   }
-  health() { return { targetsScored: this.get("lastModel"), lastStart: this.get("dispatch"), watching: this.count(""), warningsChecked: this.get("lastNws") }; }
-  async tick() { if (this.count("") || this.sql.exec("SELECT COUNT(*) AS n FROM test WHERE result IS NULL").one().n) await this.wake(Date.now() + 1000); }
+  async health() {
+    await this.tick();
+    return { targetsScored: this.get("lastModel"), lastStart: this.get("dispatch"), watching: this.count(""), warningsChecked: this.get("lastNws"), lastLook: this.get("lastLook") };
+  }
+  // Two timers keep this going: this alarm, which always sets the next one, and Cloudflare's cron.
+  nextAlarm() {
+    const t = this.sql.exec("SELECT MIN(due) AS d FROM test WHERE result IS NULL").one().d, soon = Date.now() + 1000;
+    const next = [Math.max(this.get("lastLook", 0) + 10 * MIN, soon)];
+    if (t) next.push(Math.max(t, soon));
+    if (this.count("")) next.push(Math.max(this.get("lastRun", 0) + MIN, soon));
+    return Math.min(...next);
+  }
+  async tick() { await this.wake(this.nextAlarm()); }
 
   async alarm() {
     try { await this.runTests(); } catch (e) { console.log("test error", String(e)); }
@@ -129,11 +143,8 @@ export class Watcher extends DurableObject {
       try { await this.check(); } catch (e) { console.log("check error", String(e)); }
     }
     this.sql.exec("DELETE FROM test WHERE due < ?", Date.now() - 864e5);
-    const next = [];
-    const t = this.sql.exec("SELECT MIN(due) AS d FROM test WHERE result IS NULL").one().d;
-    if (t) next.push(t);
-    if (this.count("")) next.push(Math.max(this.get("lastRun", 0) + MIN, Date.now() + 1000));
-    if (next.length) await this.ctx.storage.setAlarm(Math.min(...next));
+    try { await this.refreshTargets(); } catch (e) { console.log("refresh error", String(e)); }
+    await this.ctx.storage.setAlarm(this.nextAlarm());
   }
 
   async push(sub, msg, ttl) {
@@ -254,6 +265,6 @@ export default {
   async scheduled(_, env) {
     const bot = env.WATCHER.get(env.WATCHER.idFromName("main"));
     await bot.tick();
-    await bot.refreshTargets(env.GITHUB_KEY);
+    await bot.refreshTargets();
   }
 };
