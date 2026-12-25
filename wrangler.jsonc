@@ -2,5 +2,7 @@
   // Cloudflare hosts the app folder. The closed-app alert sender gets added here next.
   "name": "605-intercept",
   "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
   "assets": { "directory": "./app" }
 }
