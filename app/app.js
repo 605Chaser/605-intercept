@@ -55,11 +55,28 @@ function navUrl(s) {
     ? `https://maps.apple.com/?daddr=${s.lat},${s.lon}&dirflg=d`
     : `https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lon}&travelmode=driving&dir_action=navigate`;
 }
-const tier = s => s >= 60 ? "Strong" : s >= 35 ? "Fair" : "Weak";
+// Top national target on 28 past days picked by the calendar: [hits, days] by score band.
+// A hit is a report of that type within 50 miles at about the right time. See README.
+const RECORD = {
+  tornado: { high: [1, 5], mid: [1, 7], low: [0, 13] },
+  hail: { high: [8, 13], mid: [5, 12], low: [0, 2] },
+  wind: { high: [3, 5], mid: [5, 15], low: [4, 7] }
+};
+const LABEL = {
+  tornado: { high: "Fair", mid: "Long shot", low: "Long shot" },
+  hail: { high: "Good", mid: "Fair", low: "Weak" },
+  wind: { high: "Good", mid: "Fair", low: "Weak" },
+  winter: { high: "Strong", mid: "Fair", low: "Weak" }
+};
+const band = s => s >= 60 ? "high" : s >= 35 ? "mid" : "low";
+function record(mode, score) {
+  const r = RECORD[mode] && RECORD[mode][band(score)];
+  return r ? `Hit ${r[0]} of ${r[1]} days at this score` : "Not tested enough yet";
+}
 const SPC = { NONE: "no thunder outlook", TSTM: "general thunder", MRGL: "Marginal", SLGT: "Slight", ENH: "Enhanced", MDT: "Moderate", HIGH: "High" };
 
 function card(p, i) {
-  const t = p.t, s = t.staging, weak = t.score < 35;
+  const t = p.t, s = t.staging, label = LABEL[state.mode][band(t.score)], weak = label === "Weak" || label === "Long shot";
   let drive = "";
   if (p.dist != null) {
     drive = `<dt>Drive</dt><dd>About ${Math.round(p.dist)} mi, ${duration(p.hours)}</dd>`;
@@ -73,8 +90,8 @@ function card(p, i) {
   return `<article class="card${weak ? " weak" : ""}" data-lat="${t.lat}" data-lon="${t.lon}">
   <div class="top"><div><h2><span>${i + 1}</span> Near ${esc(t.near)}</h2>
   <p class="sub">${when(p.start)} to ${when(p.end)}, best near ${clock(new Date(t.peak))}${t.dark ? ". After dark" : ""}</p></div>
-  <div class="score"><b>${t.score}</b><small>${tier(t.score)}</small></div></div>
-  <dl>${drive}<dt>Stage in</dt><dd>${esc(s.name)}</dd><dt>Confidence</dt><dd>${conf}</dd>${spc}
+  <div class="score"><b>${t.score}</b><small>${label}</small></div></div>
+  <dl>${drive}<dt>Stage in</dt><dd>${esc(s.name)}</dd><dt>Confidence</dt><dd>${conf}</dd><dt>Track record</dt><dd>${record(state.mode, t.score)}</dd>${spc}
   ${t.motion ? `<dt>Storms move</dt><dd>${t.motion.toward} at ${t.motion.mph} mph</dd>` : ""}</dl>
   <div class="nws quiet">Checking NWS warnings</div>
   ${t.dark && state.mode !== "winter" ? `<p class="late" style="margin-bottom:12px">Peaks after dark. Storms and tornadoes are hard to see at night.</p>` : ""}

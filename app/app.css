@@ -29,7 +29,7 @@ form{display:flex;gap:8px;margin-bottom:8px}input{flex:1;min-width:0;background:
 .top{display:flex;justify-content:space-between;gap:12px}
 h2{font-size:22px;line-height:1.2;letter-spacing:-.015em}h2 span{color:var(--c)}
 .sub{color:var(--mut);font-size:15px;margin-top:3px}
-.score{text-align:right;flex:none}.score b{display:block;font-size:34px;line-height:1;color:var(--c);font-variant-numeric:tabular-nums}.score small{font-size:14px;color:var(--mut)}
+.score{text-align:right;flex:none;white-space:nowrap}.score b{display:block;font-size:34px;line-height:1;color:var(--c);font-variant-numeric:tabular-nums}.score small{font-size:14px;color:var(--mut)}
 dl{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;margin:14px 0}dt{color:var(--mut);font-size:15px}dd{font-weight:600}
 .late{color:var(--warn)}
 .go{display:flex;align-items:center;justify-content:center;min-height:54px;border-radius:10px;background:var(--c);color:var(--on);font-weight:700;font-size:17px;text-decoration:none;text-align:center;padding:6px 12px}
