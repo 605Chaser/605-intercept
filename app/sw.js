@@ -1,7 +1,7 @@
 // App shell: newest version when online, last saved copy when there is no signal.
 // Target data is kept by the page itself, which always shows how old it is.
-const CACHE = "605-intercept-v20";
-const SHELL = ["./", "app.css?v=20", "app.js?v=20", "chase.js?v=20", "ahead.js?v=20", "alerts.js?v=20", "map.json", "manifest.json", "app-icon-192.png", "badge-96.png"];
+const CACHE = "605-intercept-v21";
+const SHELL = ["./", "app.css?v=21", "app.js?v=21", "chase.js?v=21", "ahead.js?v=21", "alerts.js?v=21", "map.json", "manifest.json", "gold-icon-192.png", "badge-96.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: "reload" }))))); self.skipWaiting(); });
 self.addEventListener("activate", e => e.waitUntil(
   caches.keys().then(k => Promise.all(k.filter(n => n !== CACHE).map(n => caches.delete(n)))).then(() => self.clients.claim())));
@@ -19,7 +19,7 @@ self.addEventListener("push", e => {
   let m = {};
   try { m = e.data.json(); } catch { /* still show something: iPhone drops silent pushes */ }
   e.waitUntil(self.registration.showNotification(m.title || "605 Intercept", {
-    body: m.body || "Open the app for details.", tag: m.tag, renotify: !!m.tag, icon: "app-icon-192.png", badge: "badge-96.png", data: { url: m.url || "./" }
+    body: m.body || "Open the app for details.", tag: m.tag, renotify: !!m.tag, icon: "gold-icon-192.png", badge: "badge-96.png", data: { url: m.url || "./" }
   }));
 });
 self.addEventListener("notificationclick", e => {
