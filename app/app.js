@@ -107,7 +107,7 @@ function recheck(day, p) {
   const due = run < at(17) && at(20) > nowMs() ? at(20) : run < at(20) && at(22) > nowMs() ? at(22) : null;
   if (!due) return "";
   // A good target can be too far away to wait for the next update.
-  if (p.leave && p.leave < due && /Good|Strong/.test(labelOf(p.t)) && p.late !== "missed") return `<p class="again"><b>Check again on the way, after ${when(due)}.</b> Later updates are better, but this one is too far to wait for.</p>`;
+  if (p.leave && p.leave < due && /Good|Strong/.test(labelOf(p.t)) && !p.t.dark && p.late !== "missed") return `<p class="again"><b>Check again on the way, after ${when(due)}.</b> Later updates are better, but this one is too far to wait for.</p>`;
   if (due - at(20) === 0) return `<p class="again"><b>Check again after ${when(due)}.</b> Afternoon tornado targets hit about a third more often than morning ones.</p>`;
   return `<p class="again"><b>Check again after ${when(due)}.</b> Late updates kept helping on past days.</p>`;
 }
