@@ -65,6 +65,28 @@ function doNow(p, here = []) {
   if (whiteout(t)) return say("go", "Go now", `Be in ${town} before it starts, and plan to stay until roads reopen.`);
   return say("go", "Go now", `Head for ${town}.`);
 }
+// When nothing on this tab is worth a drive, point to a tab that has something. Best past record first.
+const WORTH = ["go", "closer", "wait"];
+function betterTab(day) {
+  const here = state.mode, found = [];
+  try {
+    for (const m of ["tornado", "hail", "wind", "winter"]) {
+      state.mode = m;
+      const p = (day.modes[m] || []).map(plan).filter(x => !x.over && (x.dist == null || x.dist <= state.range)).sort((a, b) => b.fit - a.fit)
+        .slice(0, 3).find(x => WORTH.includes(doNow(x).act));
+      if (!p) continue;
+      if (m === here) return null;
+      const r = p.t.kind === "blizzard" ? [blizzardOf(p.t)[0], 10] : recordOf(m, p.t.score);
+      found.push({ m, p, act: doNow(p), label: labelOf(p.t), rate: r[0] / r[1] });
+    }
+  } finally { state.mode = here; }
+  return found.sort((a, b) => b.rate - a.rate)[0] || null;
+}
+const betterHtml = b => `<div class="better"><p><b>${esc(NAMES[b.m][0].toUpperCase() + NAMES[b.m].slice(1))} has a better shot.</b> Near ${esc(b.p.t.near)}, ${b.p.t.score}, ${b.label}. ${esc(b.act.word)}.</p><button type="button" class="btn" data-tab="${b.m}">See ${NAMES[b.m]}</button></div>`;
+document.addEventListener("click", e => {
+  const m = e.target.dataset && e.target.dataset.tab;
+  if (m) { state.mode = m; if (!practice.on) store.set("mode", m); render(); scrollTo(0, 0); }
+});
 const doHtml = a => `<p class="do" data-act="${a.act}"><b>${a.word}</b> ${esc(a.text)}${a.stop
   ? ` <a href="${navUrl(a.stop)}" target="_blank" rel="noopener">Directions to ${esc(a.stop.name)}</a>` : ""}</p>`;
 
@@ -77,7 +99,7 @@ function changed(t) {
   const sc = Math.abs(t.score - s.score) >= 5 ? ` Score ${s.score} to ${t.score}.` : "";
   const diff = t.score - s.score, trend = diff <= -10 ? "Same area, but weaker" : diff >= 10 ? "Same area, and stronger" : "Holding steady";
   if (s.mi < 25) return `<p class="again"><b>${trend}</b> since ${at}.${sc}</p>`;
-  return `<p class="again"><b>Moved ${s.mi} mi ${esc(s.dir)}</b> since ${at}.${sc}${s.mi >= 50 && state.mode === "tornado"
+  return `<p class="again"><b>Moved ${s.mi} mi ${esc(s.dir)}</b> since ${at}.${sc}${s.mi >= 50 && state.mode === "tornado" && t.score >= 35 && !part()
     ? " On past afternoons, the new spot hit twice as often as the old one after a move this big." : ""}</p>`;
 }
 

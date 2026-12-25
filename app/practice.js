@@ -33,7 +33,7 @@ async function startPractice() {
     const file = await r.json(), winter = DAYS_PAST.winter.includes(d);
     await loadTowns();
     const keep = { data: state.data, me: state.me, mode: state.mode, day: state.day };
-    Object.assign(practice, { on: true, file, i: 0, winter, mystery, picks: [], tops: [], keep, result: false });
+    Object.assign(practice, { on: true, file, i: 0, winter, mystery, picks: [], tops: [], better: [], keep, result: false });
     state.mode = winter ? "winter" : "tornado";               // the same start every day, so it gives nothing away
     if ($("pfrom").value === "area") state.me = nearby(file, winter ? "winter" : "tornado") || state.me;
     msg.textContent = "";
@@ -117,11 +117,11 @@ function paintPractice(near) {
   document.querySelectorAll(".modes button").forEach(b => { b.disabled = practice.result ? b.dataset.m !== state.mode : practice.winter !== (b.dataset.m === "winter"); });
   if (practice.result) return;
   practice.tops[practice.i] = practice.tops[practice.i] || {};
-  practice.tops[practice.i][state.mode] = near[0] ? { t: near[0].t, act: doNow(near[0], pastWarnings(near[0].t.lat, near[0].t.lon)) } : null;
+  practice.tops[practice.i][state.mode] = near[0] ? { t: near[0].t, hours: near[0].hours, act: doNow(near[0], pastWarnings(near[0].t.lat, near[0].t.lon)) } : null;
   $("pnow").innerHTML = !l ? "<b>No pick yet.</b> Pick a target, or stay home." : !l.t ? "<b>You are staying home.</b> You can still pick a target."
     : `<b>Your pick:</b> ${NAMES[l.mode]} near ${esc(l.t.near)}.${l.i < practice.i ? ` ${holding(l)}` : ""}`;
   // The next stop can be hours away. Say so when a good target can't wait that long.
-  const soon = !last && !(l && l.t) && near.find(p => p.leave && p.leave < Date.parse(practice.file.stops[practice.i + 1].at) && ["go", "closer", "wait"].includes(doNow(p, pastWarnings(p.t.lat, p.t.lon)).act));
+  const soon = !last && !(l && l.t) && near.find(p => p.leave && p.leave < Date.parse(practice.file.stops[practice.i + 1].at) && WORTH.includes(doNow(p, pastWarnings(p.t.lat, p.t.lon)).act));
   if (soon) $("pnow").innerHTML = `${l ? "<b>You are staying home.</b>" : "<b>No pick yet.</b>"} ${esc(soon.t.near)} can't wait until ${hourOf(practice.file.stops[practice.i + 1])}. You would have to leave ${soon.leave <= nowMs() ? "now" : `by ${when(soon.leave)}`}.`;
   $("phome").hidden = !!l && !l.t; $("pstep").classList.toggle("one", !!l && !l.t); $("phome").textContent = l && l.t ? "Go home" : "Stay home";
   $("pnext").textContent = last ? "See what happened" : `Go to ${hourOf(practice.file.stops[practice.i + 1])}`;
@@ -161,16 +161,27 @@ function nearestReport(l) {
   const zero = Date.parse(practice.file.date + "T12:00:00Z");
   return practice.file.truth[l.mode].filter(r => zero + r[2] * 6e4 >= l.at).reduce((a, b) => miles(l.t.lat, l.t.lon, b[0], b[1]) < miles(l.t.lat, l.t.lon, a[0], a[1]) ? b : a).slice(0, 2);
 }
-// Was staying home the right call? Judged by the app's top picks for this kind of storm, and by the odds it gave.
+// Was staying home the right call? Judged by the app's top picks for this kind of storm, the odds it gave, and whether
+// you could have been there in time.
 function homeCall(mode) {
-  const tops = practice.file.stops.map((s, i) => { const x = (practice.tops[i] || {})[mode]; if (!x) return null; practice.from = Date.parse(s.at); return { ...x, j: judge(mode, x.t, 0) }; }).filter(Boolean);
-  const go = tops.find(x => x.j.hit && ["go", "closer", "wait"].includes(x.act.act)), hit = go || tops.filter(x => x.j.hit).pop(), last = tops[tops.length - 1], what = NAMES[mode];
-  if (!last) return { head: "Good call", tone: "yes", text: `You stayed home. The app never had a ${what} target in your range.` };
-  if (!hit) return { head: "Good call", tone: "yes", t: last.t, text: `You stayed home, and the app's top ${what} picks for you all missed.` };
-  const got = mode === "winter" ? `up to ${hit.j.most} in of snow fell within 30 miles` : `it had ${plural(hit.j.near, `${what} report`)} within 50 miles, the closest ${Math.round(hit.j.best.d)} mi away at ${clock(new Date(hit.j.best.at))}`;
+  const weigh = (x, m, i) => {
+    const at = Date.parse(practice.file.stops[i].at), arrive = at + (x.hours || 0) * 36e5;
+    practice.from = at;
+    const j = judge(m, x.t, arrive);
+    return { ...x, j, made: j.hit && arrive <= Date.parse(x.t.end) && (m === "winter" || j.after > 0) };
+  };
+  const tops = practice.file.stops.map((s, i) => (practice.tops[i] || {})[mode] && weigh(practice.tops[i][mode], mode, i)).filter(Boolean);
+  const other = practice.better.map((b, i) => b && { m: b.m, ...weigh({ t: b.p.t, hours: b.p.hours, act: b.act }, b.m, i) }).filter(b => b && b.made)[0];
+  const also = other ? ` You did have a ${NAMES[other.m]} chase: the app said "${other.act.word}" for its target near ${esc(other.t.near)}, and that hit.` : "";
+  const what = NAMES[mode], last = tops[tops.length - 1], hits = tops.filter(x => x.j.hit), made = hits.filter(x => x.made);
+  if (!last) return { head: "Good call", tone: "yes", text: `You stayed home. The app never had a ${what} target in your range.${also}` };
+  if (!hits.length) return { head: "Good call", tone: "yes", t: last.t, text: `You stayed home, and the app's top ${what} picks for you all missed.${also}` };
+  if (!made.length) { const h = hits[hits.length - 1]; return { head: "Good call", tone: "yes", t: h.t, text: `You stayed home. The app's pick near ${esc(h.t.near)} did hit, but you could not have been there in time.${also}` }; }
+  const go = made.find(x => WORTH.includes(x.act.act)), hit = go || made[made.length - 1];
+  const got = mode === "winter" ? `up to ${hit.j.most} in of snow fell within 30 miles` : `it had ${plural(hit.j.after, `${what} report`)} within 50 miles after you could have been there, the closest ${Math.round(hit.j.best.d)} mi away at ${clock(new Date(hit.j.best.at))}`;
   if (go) return { head: "You missed one", tone: "no", t: hit.t, text: `You stayed home, but the app said "${go.act.word}" and its pick near ${esc(hit.t.near)} hit: ${got}.` };
   const r = hit.t.kind === "blizzard" ? null : recordOf(mode, hit.t.score);
-  return { head: "Fair call, but it hit", tone: "", t: hit.t, text: `The app never told you to go, so staying home made sense. This time its pick near ${esc(hit.t.near)} hit anyway: ${got}.${r && r[0] / r[1] < 0.4 ? ` Targets like that hit only ${r[0]} of ${r[1]} times, so most of the time it would not have paid off.` : ` Its last word there was "${hit.act.word}."`}` };
+  return { head: "Fair call, but it hit", tone: "", t: hit.t, text: `The app never told you to go, so staying home made sense. This time its pick near ${esc(hit.t.near)} hit anyway: ${got}.${r && r[0] / r[1] < 0.4 ? ` Targets like that hit only ${r[0]} of ${r[1]} times, so most of the time it would not have paid off.` : ` Its last word there was "${hit.act.word}."`}${also}` };
 }
 function showResult() {
   practice.result = true;

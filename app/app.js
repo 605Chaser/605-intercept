@@ -208,6 +208,9 @@ function render() {
     $("list").innerHTML = `<div class="empty"><h2>No ${what} target within ${Number(state.range).toLocaleString()} miles</h2><p>The best in the country is near ${esc(b.t.near)}${b.dist ? `, about ${Math.round(b.dist).toLocaleString()} miles away` : ""}. It scores ${b.t.score} of 100.</p><button type="button" id="any">Show any distance</button></div>`;
     $("any").onclick = () => setRange(9999);
   } else $("list").innerHTML = `<div class="empty"><h2>No ${what} target</h2><p>${day.spc_top && day.spc_top[state.mode] === 0 ? `The Storm Prediction Center has no ${what} odds anywhere for this period.` : "Nothing in the country scores high enough to be worth a drive for this period."} This updates through the day.</p></div>`;
+  const better = betterTab(day);
+  if (better) $("list").insertAdjacentHTML("afterbegin", betterHtml(better));
+  if (practice.on) (practice.better = practice.better || [])[practice.i] = better;
   state.plans = [...near];
   if (own) { state.plans.push(own); $("list").insertAdjacentHTML("afterbegin", mineCard(own, near, near.length)); }
   const gen = new Date(state.data.generated), run = new Date(day.run);
