@@ -8,7 +8,7 @@
 <title>605 radar test</title>
 <link rel="icon" href="gold-icon-192.png">
 <link rel="stylesheet" href="vendor/maplibre-gl.css">
-<link rel="stylesheet" href="radar.css?r=2">
+<link rel="stylesheet" href="radar.css?r=4">
 </head>
 <body>
 <header>
@@ -20,14 +20,14 @@
 <section class="panel">
   <div class="legend"><canvas id="bar" width="256" height="1" aria-hidden="true"></canvas><div id="ticks"></div></div>
   <div class="seg" role="group" aria-label="Radar view"><button data-p="N0B">Reflectivity</button><button data-p="N0G">Velocity</button><button data-p="N0C">Debris (CC)</button></div>
-  <div class="loop"><button id="play" type="button">Play</button><input id="slide" type="range" min="0" max="0" value="0" step="1" aria-label="Scan"><span id="nth"></span></div>
-  <div class="picks">
-    <label>Radar <select id="site"></select></label>
+  <div class="loop"><button id="play" type="button">Play</button><input id="slide" type="range" min="0" max="0" value="0" step="1" aria-label="Scan"><span id="nth" class="sr"></span><button id="opt" type="button" aria-expanded="false" aria-controls="more">Options</button></div>
+  <div id="more">
     <label>Show <select id="when"></select></label>
+    <label>Radar <select id="site"></select></label>
+    <p id="note"></p>
   </div>
-  <p id="note"></p>
 </section>
 <script src="vendor/maplibre-gl.js"></script>
-<script type="module" src="radar.js?r=3"></script>
+<script type="module" src="radar.js?r=4"></script>
 </body>
 </html>

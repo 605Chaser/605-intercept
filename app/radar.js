@@ -63,19 +63,51 @@ const fc = l => ({ type: "FeatureCollection", features: l });
 const drawWarnings = () => map.getSource("warn")?.setData(fc(past ? [] : warnings));
 function addLayers() {
   if (!map.getSource("warn")) map.addSource("warn", { type: "geojson", data: fc([]) });
-  const under = map.getStyle().layers.find(l => l["source-layer"] === "transportation" || l.type === "symbol")?.id;
+  const under = map.getStyle().layers.find(l => l.id === "far-minor" || l.type === "symbol")?.id;
   if (!map.getLayer("radar")) map.addLayer(layer, under);
   const col = ["match", ["get", "event"], ...Object.entries(WARN).flat(), "#fff"];
   if (!map.getLayer("warn-edge")) { map.addLayer({ id: "warn-edge", type: "line", source: "warn", paint: { "line-color": "#000", "line-width": 5 } }); map.addLayer({ id: "warn", type: "line", source: "warn", paint: { "line-color": col, "line-width": 3 } }); }
   drawWarnings(); draw();
 }
-map.on("style.load", addLayers);
+map.on("style.load", () => { addLayers(); fillMap(); });
 setTimeout(() => document.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show"), 6000);  // folds into the (i) button
+// Towns and far-out highways come from the app's own files.
+let mapData;
+function fillMap() {
+  if (!map.getSource("towns")) return;
+  const get = u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); });
+  mapData = mapData || Promise.all([
+    get("places.json").then(l => fc(l.filter(p => !/[(]/.test(p[0])).map((p, i) => ({ type: "Feature", properties: { n: p[0], pop: p[4], i }, geometry: { type: "Point", coordinates: [p[3], p[2]] } })))),
+    get("roads.json").then(g => {
+      const xy = []; let y = 0, x = 0; for (let i = 0; i < g.n.length; i += 2) { y += g.n[i]; x += g.n[i + 1]; xy.push([x / 100, y / 100]); }
+      const by = [[], [], []];
+      for (const e of g.e) { const l = [xy[e[0]]]; let [px, py] = l[0]; for (let i = 4; i < e.length; i += 2) { py += e[i] / 100; px += e[i + 1] / 100; l.push([px, py]); } l.push(xy[e[1]]); by[Math.min(e[3], 2)].push(l); }
+      return fc(by.map((c, k) => ({ type: "Feature", properties: { k }, geometry: { type: "MultiLineString", coordinates: c } })));
+    })]);
+  mapData.then(([t, r]) => { map.getSource("towns")?.setData(t); map.getSource("far")?.setData(r); }).catch(e => { mapData = null; console.warn(e.message); });
+}
 const USGS = { version: 8, sources: { b: { type: "raster", tiles: ["https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}"], tileSize: 256, maxzoom: 16, attribution: "USGS The National Map" } }, layers: [{ id: "b", type: "raster", source: "b", paint: { "raster-brightness-max": .55, "raster-saturation": -.6 } }] };
 fetch("https://tiles.openfreemap.org/styles/dark", { signal: AbortSignal.timeout(8000) }).then(r => { if (!r.ok) throw 0; return r.json(); }).then(s => {
-  // Lift the roads and names so they read over radar colours.
-  for (const l of s.layers) { if (l["source-layer"] === "transportation" && l.type === "line") l.paint = { ...l.paint, "line-color": /motorway|trunk|primary/.test(l.id) ? "#c9d1da" : "#7f8a96" };
-    if (l.type === "symbol") l.paint = { ...l.paint, "text-color": "#fff", "text-halo-color": "#0b0d10", "text-halo-width": 1.6 }; }
+  s.layers = s.layers.filter(l => !(l["source-layer"] === "transportation" && l.type === "line") && !/^(place_(other|suburb|village|town|city|city_large)|highway_name)/.test(l.id) && !/^aeroway/.test(l.id));
+  const at = s.layers.findIndex(l => l.type === "symbol"), edge = s.layers.find(l => l.id === "boundary_state");
+  if (edge) edge.paint = { ...edge.paint, "line-color": "#8b97a5", "line-opacity": .8 };
+  const road = (id, src, layer, filter, color, width, min, max) => ({ id, type: "line", source: src, ...(layer && { "source-layer": layer }), filter, minzoom: min, maxzoom: max, layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": color, "line-width": ["interpolate", ["linear"], ["zoom"], ...width] } });
+  const cls = (...c) => ["match", ["get", "class"], c, true, false], T = "transportation", M = "openmaptiles";
+  s.sources.far = { type: "geojson", data: fc([]) }; s.sources.towns = { type: "geojson", data: fc([]) };
+  s.layers.splice(at < 0 ? s.layers.length : at, 0,
+    // Zoomed out, the street map only has freeways, so the app's own highway map fills in.
+    road("far-minor", "far", null, [">=", ["get", "k"], 2], "#55606c", [5, .3, 7, 1], 5.5, 7), road("far-us", "far", null, ["==", ["get", "k"], 1], "#8793a0", [4, .4, 7, 1.3], 4, 7), road("far-fwy", "far", null, ["==", ["get", "k"], 0], "#d3dae2", [3, .8, 7, 2.2], 3, 7),
+    road("near-local", M, T, cls("minor", "service", "track"), "#3d4650", [11, .5, 14, 2], 11, 24), road("near-minor", M, T, cls("secondary", "tertiary"), "#66717d", [8, .8, 11, 1.6, 14, 3], 8, 24),
+    road("near-us", M, T, cls("primary", "trunk"), "#98a4b1", [7, 1.3, 11, 2.4, 14, 4], 7, 24), road("near-fwy", M, T, cls("motorway"), "#d3dae2", [7, 2.2, 11, 3.4, 14, 5], 7, 24));
+  const halo = { "text-color": "#fff", "text-halo-color": "#0b0d10", "text-halo-width": 1.6 }, font = ["Noto Sans Regular"], ref = ["to-string", ["get", "ref"]], net = ["to-string", ["get", "network"]];
+  s.layers = s.layers.filter(l => l.type !== "symbol" || /state|water/.test(l.id));
+  s.layers.push({ id: "road-number", type: "symbol", source: M, "source-layer": "transportation_name", minzoom: 7, filter: cls("motorway", "trunk", "primary"),
+    layout: { "symbol-placement": "line", "symbol-spacing": 260, "text-rotation-alignment": "viewport", "text-size": 11, "text-font": font, "text-padding": 6,
+      "text-field": ["case", ["==", ref, ""], "", ["in", ";", ref], ["slice", ref, 0, ["index-of", ";", ref]], ["in", " ", ref], ref, ["==", net, "us-interstate"], ["concat", "I-", ref], ["==", net, "us-highway"], ["concat", "US ", ref], ref] }, paint: { ...halo, "text-color": "#ffe08a" } },
+    { id: "places", type: "symbol", source: M, "source-layer": "place", minzoom: 10, filter: cls("city", "town", "village", "hamlet"),
+      layout: { "text-field": ["coalesce", ["get", "name_en"], ["get", "name"]], "text-font": font, "symbol-sort-key": ["get", "rank"], "text-size": ["match", ["get", "class"], "city", 17, "town", 15, 12], "text-padding": 3 }, paint: halo },
+    { id: "towns", type: "symbol", source: "towns", maxzoom: 10, filter: [">=", ["get", "pop"], ["step", ["zoom"], 50000, 5, 15000, 6, 4000, 7, 900, 8, 250, 9, 0]],
+      layout: { "text-field": ["get", "n"], "text-font": font, "symbol-sort-key": ["get", "i"], "text-size": ["interpolate", ["linear"], ["zoom"], 5, ["case", [">", ["get", "pop"], 100000], 13, 11], 10, ["case", [">", ["get", "pop"], 20000], 17, 13]], "text-padding": ["interpolate", ["linear"], ["zoom"], 5, 12, 9, 3] }, paint: halo });
   map.setStyle(s, { diff: false }); }).catch(() => map.setStyle(USGS, { diff: false }));
 
 map.on("click", e => {
@@ -167,6 +199,7 @@ for (const b of document.querySelectorAll("[data-p]")) b.onclick = () => { if (p
 $("smooth").onchange = () => { store.set("smooth-" + prod, $("smooth").checked ? "1" : "0"); layer.smooth($("smooth").checked); };
 $("play").onclick = () => { if (playing) return stop(); if (frames.length < 2) return; $("play").textContent = "Stop"; step(); };
 $("slide").oninput = () => { stop(); at = +$("slide").value; draw(); };
+$("opt").onclick = () => { const o = $("more").classList.toggle("open"); $("opt").setAttribute("aria-expanded", o); };
 $("me").onclick = () => me && map.easeTo({ center: me, zoom: Math.max(map.getZoom(), 8) });
 if (navigator.geolocation) { let dot; navigator.geolocation.watchPosition(p => {
   const first = !me; me = [p.coords.longitude, p.coords.latitude]; $("me").hidden = false;
