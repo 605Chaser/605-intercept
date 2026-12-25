@@ -40,7 +40,8 @@ function changed(t) {
   const at = `the ${when(new Date(s.run))} model run`;
   if (s.fresh) return `<p class="again"><b>New</b> since ${at}.</p>`;
   const sc = Math.abs(t.score - s.score) >= 5 ? ` Score ${s.score} to ${t.score}.` : "";
-  if (s.mi < 25) return `<p class="again"><b>Holding steady</b> since ${at}.${sc}</p>`;
+  const diff = t.score - s.score, trend = diff <= -10 ? "Same area, but weaker" : diff >= 10 ? "Same area, and stronger" : "Holding steady";
+  if (s.mi < 25) return `<p class="again"><b>${trend}</b> since ${at}.${sc}</p>`;
   return `<p class="again"><b>Moved ${s.mi} mi ${esc(s.dir)}</b> since ${at}.${sc}${s.mi >= 50 && state.mode === "tornado"
     ? " On past afternoons, the new spot hit twice as often as the old one after a move this big." : ""}</p>`;
 }

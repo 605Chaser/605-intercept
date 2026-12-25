@@ -1,7 +1,7 @@
 // App shell: newest version when online, last saved copy when there is no signal.
 // Target data is kept by the page itself, which always shows how old it is.
-const CACHE = "605-intercept-v14";
-const SHELL = ["./", "app.css?v=14", "app.js?v=14", "chase.js?v=14", "alerts.js?v=14", "map.json", "manifest.json", "icon-192.png"];
+const CACHE = "605-intercept-v15";
+const SHELL = ["./", "app.css?v=15", "app.js?v=15", "chase.js?v=15", "alerts.js?v=15", "map.json", "manifest.json", "icon-192.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: "reload" }))))); self.skipWaiting(); });
 self.addEventListener("activate", e => e.waitUntil(
   caches.keys().then(k => Promise.all(k.filter(n => n !== CACHE).map(n => caches.delete(n)))).then(() => self.clients.claim())));

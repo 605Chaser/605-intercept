@@ -115,6 +115,19 @@ def test_ensemble_spans_stay_inside_the_window():
     assert rrfs.spans(6, 30) == [(6, 30)]
     assert rrfs.spans(3, 21) == [(3, 15), (9, 21)]
     assert rrfs.spans(10, 15) == []
+    assert rrfs.spans(7, 24) == [(9, 21), (12, 24)]
+
+
+def test_every_window_asks_for_hours_the_ensemble_has():
+    """Snow odds only end on every third forecast hour. Asking for others failed on December 25, 2026."""
+    import rrfs
+    for first in range(0, 55):
+        for last in range(first + 6, 61):
+            got = rrfs.spans(first, last)
+            assert got, (first, last)
+            for a, b in got:
+                assert b % 3 == 0 and b - a in (6, 12, 24) and 0 <= a and b <= 60
+                assert a >= first - 2 and b <= last + 2, (first, last, a, b)
 
 
 def test_winter_rank_keeps_ice_and_follows_the_ensemble():

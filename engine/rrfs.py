@@ -93,10 +93,19 @@ def latest_ensemble(now):
 
 
 def spans(first, last):
-    """Forecast-hour spans the ensemble offers that lie inside first..last. Empty under 6 hours."""
+    """Forecast-hour spans the ensemble offers for hours first..last. Empty under 6 hours.
+
+    Snow odds only exist for 6, 12 and 24 hour spans ending on every third forecast hour, so round to those:
+    inward when 6 hours still fit, otherwise outward by an hour or two.
+    """
+    if last - first < 6:
+        return []
+    a, b = -(-first // 3) * 3, last // 3 * 3
+    if b - a < 6:
+        a, b = first // 3 * 3, min(-(-last // 3) * 3, 60)
     for length in (24, 12, 6):
-        if last - first >= length:
-            return sorted({(first, first + length), (last - length, last)})
+        if b - a >= length:
+            return sorted({(a, a + length), (b - length, b)})
     return []
 
 
