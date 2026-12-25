@@ -157,8 +157,11 @@ function render() {
   $("loctext").textContent = state.me ? `From ${state.me.name || "your location"}` : "No location set";
   if (!state.data) return;
   const days = state.data.days;
-  state.day = Math.min(state.day, days.length - 1);
-  $("days").innerHTML = days.map((d, i) => `<button type="button" data-d="${i}" aria-pressed="${i === state.day}">${dayName(d)}</button>`).join("");
+  if (!isAhead()) state.day = Math.min(state.day, days.length - 1);
+  $("days").innerHTML = days.map((d, i) => `<button type="button" data-d="${i}" aria-pressed="${i === state.day}">${dayName(d)}</button>`).join("")
+    + `<button type="button" data-d="ahead" aria-pressed="${isAhead()}">Ahead</button>`;
+  document.body.classList.toggle("ahead", isAhead());
+  if (isAhead()) { state.shown = []; state.plans = []; paintMine(); return renderAhead(); }
   const day = days[state.day], all = day.modes[state.mode].map(plan).filter(p => !p.over);
   const near = all.filter(p => p.dist == null || p.dist <= state.range).sort((a, b) => b.fit - a.fit).slice(0, 3);
   const own = minePlan(day);
@@ -338,7 +341,7 @@ $("locform").onsubmit = e => {
 $("gps").onclick = locate;
 $("locbtn").onclick = () => $("locform").hidden ? openForm() : ($("locform").hidden = true);
 document.querySelector(".modes").onclick = e => { const m = e.target.dataset.m; if (m) { state.mode = m; store.set("mode", m); render(); } };
-$("days").onclick = e => { if (e.target.dataset.d) { state.day = +e.target.dataset.d; render(); } };
+$("days").onclick = e => { if (e.target.dataset.d) { state.day = e.target.dataset.d === "ahead" ? "ahead" : +e.target.dataset.d; render(); } };
 $("range").onchange = e => setRange(e.target.value);
 $("age").onclick = load;
 $("navpick").hidden = !isApple;

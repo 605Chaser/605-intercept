@@ -1,0 +1,36 @@
+name: Probe
+on: { push: { branches: [dry], paths: [".github/workflows/probe.yml"] } }
+permissions: { contents: write }
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install -q -r engine/requirements.txt
+      - run: |
+          mkdir out; git fetch --depth 1 origin data && git archive FETCH_HEAD | tar -x -C out
+          (time python engine/targets.py out) > out/log.txt 2>&1 || true
+          (time python engine/targets.py out) > out/log1.txt 2>&1 || true
+          cat > p.py <<'P'
+          import sys,json,re,datetime as dt; sys.path.insert(0,'engine'); import targets as tg, extended as ex, hrrr
+          if __name__=='__main__':
+              real=hrrr.http
+              for d,name in (('2024-01-06','blizzard'),('2025-03-12','outbreak')):
+                  now=dt.datetime.strptime(d,'%Y-%m-%d').replace(hour=15,tzinfo=tg.UTC); end1=now.replace(hour=12)+dt.timedelta(days=1)
+                  def http(u,*a,**k):
+                      m=re.search(r'outlook/day(\d)otlk_prob',u)
+                      if m and m[1]=='3':
+                          try: return real(f"{ex.SPC}/outlook/archive/{now:%Y}/day3otlk_{now:%Y%m%d}_0730_prob.nolyr.geojson")
+                          except Exception: return real(f"{ex.SPC}/outlook/archive/{now:%Y}/day3otlk_{now:%Y%m%d}_0830_prob.nolyr.geojson")
+                      if m: return real(f"{ex.SPC}/exper/day4-8/archive/{now:%Y}/day{m[1]}prob_{now:%Y%m%d}.nolyr.geojson")
+                      return real(u,*a,**k)
+                  hrrr.http=http
+                  lat,lon=(tg.blocks(a,'mean') for a in hrrr.grid(now.replace(hour=12),1))
+                  o=ex.outlook(now,end1,lat,lon,tg.land_mask(lat,lon),tg.Places()); json.dump(o,open(f'out/{name}.json','w'))
+                  for x in o['days']: print(name,x['date'],x['lead'],[(a['prob'],a['where']) for a in x['severe'] or []] if x['severe'] is not None else None,[(a['kind'],a['peak'],a['where']) for a in x['winter'] or []])
+          P
+          python p.py > out/log2.txt 2>&1 || true
+          cd out; git init -q -b probe-out; git config user.name bot; git config user.email actions@users.noreply.github.com; git add -A; git commit -qm x
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" probe-out

@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="icon-192.png">
-<link rel="stylesheet" href="app.css?v=17">
+<link rel="stylesheet" href="app.css?v=18">
 </head>
 <body data-mode="tornado">
 <div class="bar">
@@ -28,7 +28,7 @@
 <main>
   <div id="here" class="alert" hidden></div>
   <div class="row"><div class="seg" id="days"></div>
-    <label class="range">Within <select id="range"><option value="300">300 mi</option><option value="600">600 mi</option><option value="1000">1,000 mi</option><option value="9999">Any distance</option></select></label></div>
+    <label class="range"><span>Within</span> <select id="range" aria-label="Within"><option value="300">300 mi</option><option value="600">600 mi</option><option value="1000">1,000 mi</option><option value="9999">Any distance</option></select></label></div>
   <figure class="map"><svg id="map" viewBox="0 0 975 610" role="img" aria-label="Map of ranked targets"></svg></figure>
   <div class="loc"><span id="loctext">Finding your location</span><button id="locbtn" type="button">Change</button></div>
   <form id="locform" hidden><input id="town" list="towns" placeholder="Town, ST" autocomplete="off" aria-label="Starting town"><datalist id="towns"></datalist><button>Set</button><button type="button" id="gps">Use GPS</button></form>
@@ -48,12 +48,13 @@
     <p><b>What to do now</b> is a suggestion from the score, the timing and how far away you are. It cannot see roads, your safety or what is on radar. You make the call.</p>
     <p><b>Track record:</b> how the top target in the country did on past days at that score. For tornado, hail and wind, a hit is a report within 50 miles at about the right time, on 212 days across all seasons. For winter it is 6 inches of snow within about 30 miles, on 69 days this fall and early winter. Blizzard targets were checked against airport reports on 321 winter days.</p>
     <p id="src"></p>
-    <p>Model data: NOAA HRRR and RRFS ensemble. Outlooks: Storm Prediction Center. Warnings: National Weather Service. Towns: GeoNames.</p>
+    <p>Model data: NOAA HRRR, RRFS ensemble and National Blend of Models. Outlooks: Storm Prediction Center. Warnings: National Weather Service. Towns: GeoNames.</p>
   </section>
 </main>
-<script src="app.js?v=17"></script>
-<script src="chase.js?v=17"></script>
-<script src="alerts.js?v=17"></script>
+<script src="app.js?v=18"></script>
+<script src="chase.js?v=18"></script>
+<script src="ahead.js?v=18"></script>
+<script src="alerts.js?v=18"></script>
 <script>start();</script>
 </body>
 </html>
