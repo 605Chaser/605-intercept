@@ -1,0 +1,31 @@
+name: Road times between towns
+on: { push: { branches: [replay], paths: [".github/workflows/roads.yml"] }, workflow_dispatch: {} }
+permissions: { contents: write }
+jobs:
+  roads:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir out
+          python3 - <<'P'
+          import json, random, time, urllib.request
+          random.seed(605)
+          P = [p for p in json.load(open('engine/data/places.json')) if p[4] >= 1000]
+          home = [p for p in P if p[1] in ('SD','ND','NE','IA','MN')]
+          out = []
+          for k in range(8):                       # a few polite requests, 1 every 5 seconds
+              s = random.sample(home, 12) + random.sample(P, 60)
+              u = 'https://router.project-osrm.org/table/v1/driving/' + ';'.join(f'{p[3]},{p[2]}' for p in s) + '?annotations=duration,distance&sources=' + ';'.join(map(str, range(12)))
+              try:
+                  j = json.load(urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': '605-intercept road calibration'}), timeout=60))
+              except Exception as e:
+                  print('failed', e, getattr(e, 'read', lambda: b'')()[:200]); continue
+              for a in range(12):
+                  for b in range(12, 72):
+                      if j['durations'][a][b]: out.append([s[a][2], s[a][3], s[b][2], s[b][3], j['distances'][a][b] / 1609.34, j['durations'][a][b] / 3600])
+              time.sleep(5)
+          json.dump(out, open('out/roads.json', 'w')); print(len(out))
+          P
+          cd out; git init -q -b roads; git config user.name bot; git config user.email actions@users.noreply.github.com; git add -A; git commit -qm roads
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" roads
