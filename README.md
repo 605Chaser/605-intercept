@@ -90,6 +90,20 @@ All three misses at 60 or more were ice storms, which this measure does not coun
 Not adopted yet: ranking by total snow alone hit more often (51 of 65 days against 43 of 63), but it ignores wind and ice,
 and it was only a clear winner on the final check days. It needs new days before a switch.
 
+### RRFS and its ensemble against HRRR
+
+Every day from August 13 to December 23, 2026 (133 days, 12Z runs, same scoring). Snow used the 75 days from October 10 on. The code is on the `replay` branch.
+
+| Snow top pick, 75 days | 6 in or more nearby | Median |
+|---|---|---|
+| HRRR (what the app uses) | 45 of 64 picks | 10.9 in |
+| RRFS, same scoring | 49 of 66 picks | 12.1 in |
+| Ensemble snow chances, 06Z | 58 of 69 picks | 13.1 in |
+
+The ensemble hit on 14 days when HRRR missed. HRRR hit on 1 day when the ensemble missed. Within 500 straight miles of Sioux Falls it was much closer: 14 of 30 against 12 of 32. The ensemble was no better at landing near a winter storm report (17 of 69 against 18 of 64), and it does not cover ice or blizzard conditions.
+
+RRFS did not beat HRRR for severe weather with SPC odds: tornado 12 against 15 of 66, hail 31 against 34 of 71, wind 47 against 52 of 87. These are fall days, so spring still needs its own test.
+
 ### Tried and left out
 
 - Blending with runs 6 and 12 hours older: fewer hits.
