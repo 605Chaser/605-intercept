@@ -101,12 +101,15 @@ const lateRecord = (mode, score) => {
 const wordFor = ([a, b]) => a / b >= 0.8 ? "Strong" : a / b >= 0.5 ? "Good" : a / b >= 0.35 ? "Fair" : "Long shot";
 // Later tornado targets hit more often: 26 of 86 from the 12Z run and 35 of 86 from the 18Z run, which is ready
 // at about 20Z. On other past days, targets updated by 22Z beat staying put, 33 to 23 of 74.
-function recheck(day) {
+function recheck(day, p) {
   if (state.mode !== "tornado") return "";
   const run = new Date(day.run), at = h => new Date(`${day.date}T${h}:00:00Z`);
-  if (run < at(17) && at(20) > nowMs()) return `<p class="again"><b>Check again after ${when(at(20))}.</b> Afternoon tornado targets hit about a third more often than morning ones.</p>`;
-  if (run < at(20) && at(22) > nowMs()) return `<p class="again"><b>Check again after ${when(at(22))}.</b> Late updates kept helping on past days.</p>`;
-  return "";
+  const due = run < at(17) && at(20) > nowMs() ? at(20) : run < at(20) && at(22) > nowMs() ? at(22) : null;
+  if (!due) return "";
+  // A good target can be too far away to wait for the next update.
+  if (p.leave && p.leave < due && /Good|Strong/.test(labelOf(p.t)) && p.late !== "missed") return `<p class="again"><b>Check again on the way, after ${when(due)}.</b> Later updates are better, but this one is too far to wait for.</p>`;
+  if (due - at(20) === 0) return `<p class="again"><b>Check again after ${when(due)}.</b> Afternoon tornado targets hit about a third more often than morning ones.</p>`;
+  return `<p class="again"><b>Check again after ${when(due)}.</b> Late updates kept helping on past days.</p>`;
 }
 const band = s => s >= 60 ? "high" : s >= 35 ? "mid" : "low";
 // Blizzard targets: hits per 10 days, hit = an airport within 50 miles with 2 or more hours of 30+ mph wind and half a
@@ -164,7 +167,7 @@ function card(p, i) {
   <div class="nws drive" hidden></div>
   ${t.dark && state.mode !== "winter" ? `<p class="late" style="margin-bottom:12px">Peaks after dark. Storms and tornadoes are hard to see at night.</p>` : ""}
   ${danger(t)}
-  ${recheck(state.data.days[state.day])}
+  ${recheck(state.data.days[state.day], p)}
   ${practice.on ? `<div class="acts">${pickBtn(i)}</div>` : `<div class="acts"><a class="go" href="${navUrl(s)}" target="_blank" rel="noopener">Navigate to ${esc(s.name)}</a>
   ${driveBtn(p, i)}<button type="button" class="btn watch" data-i="${i}">Watch this target</button>
   ${isMine(t) ? `<p class="sub">This is your target</p>` : `<button type="button" class="btn" data-lock="${i}">Lock as my target</button>`}</div>`}

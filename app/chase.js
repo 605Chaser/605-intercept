@@ -57,7 +57,7 @@ function doNow(p, here = []) {
   }
   if (p.leave - now > HR) return p.start - now > 18 * HR
     ? say("plan", "Plan for it", "Early pick. Expect it to shift, so check again before you leave.")
-    : say("hold", "Hold", `Worth the drive, but you have time. Leave by ${when(p.leave)} and check ${whiteout(t) ? "the forecast and roads" : "again"} before you go.`);
+    : say("wait", `Leave by ${when(p.leave)}`, `Worth the drive, and you still have time. Check ${whiteout(t) ? "the forecast and roads" : "for an update"} before you go.`);
   if (p.late === "tight" && p.arrive - p.start > 0.6 * (p.end - p.start)) return say("stay", "Too late", `You would arrive about ${when(p.arrive)} and only catch the end.`);
   if (p.late === "tight") return say("go", "Go now", `You are running late. You would arrive about ${when(p.arrive)}.`);
   if (lifted || (m !== "winter" && p.start - now > 3 * HR))
