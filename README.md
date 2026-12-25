@@ -107,6 +107,20 @@ By score, the version in the app hit on 42 of 44 at 60 or more, 15 of 20 at 35 t
 
 RRFS did not beat HRRR for severe weather with SPC odds: tornado 12 against 15 of 66, hail 31 against 34 of 71, wind 47 against 52 of 87. These are fall days, so spring still needs its own test.
 
+### Watches, discussions and later updates (tornado)
+
+129 days from 2021 to 2025, frozen at three times of day with only what was out by then. Counts tornado days with a report at least an hour later, and a hit is a report within 50 miles of the top pick. The code is on the `replay` branch.
+
+| | 1 PM CDT | 3 PM | 5 PM |
+|---|---|---|---|
+| Keep the 1 PM pick | 35 of 90 | 33 of 82 | 23 of 74 |
+| Live method, updated | 35 of 90 | 39 of 82 | 33 of 74 |
+| Best watch or discussion blend | 34 of 90 | 40 of 82 | 35 of 74 |
+
+- Pulling targets toward watches and discussions did not hold up. The best blend was no better through 2023 and gained only in 2024 and 2025, so it was left out.
+- Later updates helped. At 3 PM, targets that had moved 50 miles or more hit on 16 of 42 days, against 8 of 42 for the old spot.
+- A watch does show how far to trust a target. At 3 PM, picks scoring 35 or more hit on 19 of 33 days inside a tornado watch, and 7 of 33 when no tornado watch was out anywhere (all days with SPC odds).
+
 ### Tried and left out
 
 - Blending with runs 6 and 12 hours older: fewer hits.
