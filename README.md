@@ -14,6 +14,12 @@ Near storms, go by live radar and National Weather Service warnings.
 Shear, helicity, CAPE and updraft helicity are HRRR's own values, not estimates.
 The scoring rules are in `engine/science.py`.
 
+## Alerts
+
+`worker/` runs on Cloudflare. While anyone is watching a target it checks NWS storm warnings every minute,
+watches and winter products every five minutes, and new model scoring every ten. It makes and keeps its own keys,
+and it never receives a phone's location. Test: `node worker/tests/alerts.test.mjs`.
+
 ## Replay results
 
 Each day was scored from its 12Z run and checked against local storm reports.
@@ -35,7 +41,7 @@ To replay other days: Actions tab, "Replay past storm days", Run workflow.
 
 ## Not built yet
 
-- Alerts when the app is closed
+- Alerts along the drive (only the target and staging town are watched)
 - Frontogenesis and downdraft CAPE in the scoring
 - Road closures
 

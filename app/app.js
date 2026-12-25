@@ -79,6 +79,7 @@ function card(p, i) {
   <div class="nws quiet">Checking NWS warnings</div>
   ${t.dark && state.mode !== "winter" ? `<p class="late" style="margin-bottom:12px">Peaks after dark. Storms and tornadoes are hard to see at night.</p>` : ""}
   <a class="go" href="${navUrl(s)}" target="_blank" rel="noopener">Navigate to ${esc(s.name)}</a>
+  <button type="button" class="btn watch" data-i="${i}">Watch this target</button>
   <details><summary>Why this spot</summary><ul>${t.why.map(w => `<li>${esc(w)}</li>`).join("")}</ul>
   <a href="${esc(link)}" target="_blank" rel="noopener">Radar here</a>
   ${state.mode === "winter" ? `<a href="https://www.google.com/search?q=511+road+conditions+${esc(s.name.slice(-2))}" target="_blank" rel="noopener">Road conditions</a>` : `<a href="https://www.spc.noaa.gov/products/outlook/" target="_blank" rel="noopener">SPC outlooks</a>`}</details></article>`;
@@ -113,7 +114,9 @@ function render() {
   const gen = new Date(state.data.generated), run = new Date(day.run);
   $("src").textContent = `Scored ${when(gen)} from the ${String(run.getUTCHours()).padStart(2, "0")}Z HRRR run. Covers ${when(new Date(day.start))} to ${when(new Date(day.end))}. Drive times are rough. Your maps app gives the real ETA.`;
   freshness();
-  document.querySelectorAll(".card").forEach(checkWarnings);
+  state.shown = near.map(p => p.t);
+  document.querySelectorAll("#list .card").forEach(checkWarnings);
+  if (window.paintAlerts) paintAlerts();
 }
 
 function drawMap(all, near) {

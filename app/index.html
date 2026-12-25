@@ -33,6 +33,13 @@
   <div class="loc"><span id="loctext">Finding your location</span><button id="locbtn" type="button">Change</button></div>
   <form id="locform" hidden><input id="town" list="towns" placeholder="Town, ST" autocomplete="off" aria-label="Starting town"><datalist id="towns"></datalist><button>Set</button><button type="button" id="gps">Use GPS</button></form>
   <section id="list" aria-live="polite"></section>
+  <section id="alerts" class="card">
+    <h2>Alerts</h2>
+    <p id="alertmsg" class="sub">Checking</p>
+    <ul id="watching"></ul>
+    <button id="test" class="btn" type="button" hidden>Send test alert</button>
+    <p id="testmsg" class="sub" role="status"></p>
+  </section>
   <section class="foot">
     <label id="navpick" hidden>Open directions in <select id="navapp"><option value="google">Google Maps</option><option value="apple">Apple Maps</option></select></label>
     <p><b>Use this to pick a target, not to work a storm.</b> Scores come from an hourly forecast model and will bust sometimes. Near storms, go by live radar and National Weather Service warnings. Keep emergency alerts on.</p>
@@ -41,5 +48,6 @@
   </section>
 </main>
 <script src="app.js"></script>
+<script src="alerts.js"></script>
 </body>
 </html>
