@@ -24,12 +24,12 @@ void main(){
   if (uSmooth) {
     vec2 a = texelFetch(uAng, ivec2(r, 0), 0).rg;
     float t = clamp((mod(az - a.x + 540.0, 360.0) - 180.0) / a.y, 0.0, 1.0) - 0.5, c = g - 0.5;
-    int r0 = t < 0.0 ? r - 1 : r, b0 = int(floor(c)); float fr = t < 0.0 ? t + 1.0 : t, fb = c - float(b0), sum = 0.0, w = 0.0;
+    int r0 = t < 0.0 ? r - 1 : r, b0 = int(floor(c)); float fr = smoothstep(0.1, 0.9, t < 0.0 ? t + 1.0 : t), fb = smoothstep(0.1, 0.9, c - float(b0)), sum = 0.0, w = 0.0;
     for (int i = 0; i < 4; i++) {
       int bi = i & 1, ri = i >> 1; float x = raw(b0 + bi, r0 + ri), q = (bi == 1 ? fb : 1.0 - fb) * (ri == 1 ? fr : 1.0 - fr);
       if (x > 1.5) { sum += x * q; w += q; }
     }
-    if (w >= 0.5) v = sum / w; else if (v > 1.5) v = 0.0;
+    if (w >= 0.35) v = sum / w; else if (v > 1.5) v = 0.0;
   }
   int lo = int(floor(v)); vec4 k = texelFetch(uLut, ivec2(lo, 0), 0);
   if (uSmooth && lo > 1 && lo < 255) k = mix(k, texelFetch(uLut, ivec2(lo + 1, 0), 0), v - float(lo));
