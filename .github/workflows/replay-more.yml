@@ -1,8 +1,6 @@
 name: Replay more severe days
 
 on:
-  push:
-    branches: [replay]
   workflow_dispatch:
     inputs:
       days:

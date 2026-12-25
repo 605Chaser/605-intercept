@@ -31,17 +31,19 @@ function when(d) {
   const same = d.toDateString() === new Date().toDateString();
   return (same ? "" : d.toLocaleDateString([], { weekday: "short" }) + " ") + clock(d);
 }
-function duration(h) {
-  const m = Math.round(h * 12) * 5;
-  return m < 60 ? `${m} min` : `${Math.floor(m / 60)} hr${m % 60 ? ` ${m % 60} min` : ""}`;
+function driveTime(p) {
+  if (p.hours < 1.25) return `${Math.round(p.quick * 12) * 5} to ${Math.round(p.hours * 12) * 5} min`;
+  const a = Math.round(p.quick * 2) / 2, b = Math.max(Math.round(p.hours * 2) / 2, a + 0.5);
+  return `${a} to ${b} hr`;
 }
-
 function plan(t) {
   const start = new Date(t.start), end = new Date(t.end), now = new Date();
   const p = { t, start, end, over: end < now, dist: null, fit: t.score };
   if (state.me) {
     p.dist = miles(state.me.lat, state.me.lon, t.staging.lat, t.staging.lon) * 1.2; // roads run longer than a straight line
-    p.hours = p.dist / 60;
+    // Quick is close to Google's times. Slow comes from 5,759 real road routes. Plan by the slow one.
+    p.quick = 0.2 + p.dist / 1.2 * 0.0183;
+    p.hours = 0.25 + p.dist / 1.2 * 0.0221;
     p.arrive = new Date(+now + p.hours * 36e5);
     p.leave = new Date(+start - 45 * 6e4 - p.hours * 36e5);
     const late = (p.arrive - start) / Math.max(end - start, 36e5);
@@ -55,17 +57,18 @@ function navUrl(s) {
     ? `https://maps.apple.com/?daddr=${s.lat},${s.lon}&dirflg=d`
     : `https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lon}&travelmode=driving&dir_action=navigate`;
 }
-// Top national target on 55 past days picked by the calendar: [hits, days] by score band.
-// A hit is a report of that type within 50 miles at about the right time. See README.
+// Top national target on past days picked by the calendar: [hits, days] by score band.
+// Severe: 212 days in every season, hit = a report within 50 miles at about the right time.
+// Winter: 65 days, hit = 6 inches of snow within about 30 miles. See README.
 const RECORD = {
-  tornado: { high: [3, 7], mid: [5, 20], low: [3, 16] },
-  hail: { high: [16, 22], mid: [5, 23], low: [2, 9] },
-  wind: { high: [19, 21], mid: [16, 23], low: [3, 11] },
-  winter: { high: [23, 26], mid: [16, 27], low: [4, 10] }   // 65 winter days, hit = 6 inches of snow within about 30 miles
+  tornado: { high: [12, 19], mid: [9, 44], low: [7, 62] },
+  hail: { high: [30, 43], mid: [26, 78], low: [9, 29] },
+  wind: { high: [33, 41], mid: [50, 83], low: [10, 38] },
+  winter: { high: [23, 26], mid: [16, 27], low: [4, 10] }
 };
 // Words follow the record: Strong 80% or more, Good 50, Fair 35, Long shot below that.
 const LABEL = {
-  tornado: { high: "Fair", mid: "Long shot", low: "Long shot" },
+  tornado: { high: "Good", mid: "Long shot", low: "Long shot" },
   hail: { high: "Good", mid: "Long shot", low: "Long shot" },
   wind: { high: "Strong", mid: "Good", low: "Long shot" },
   winter: { high: "Strong", mid: "Good", low: "Weak" }
@@ -73,7 +76,7 @@ const LABEL = {
 const band = s => s >= 60 ? "high" : s >= 35 ? "mid" : "low";
 function record(mode, score) {
   const r = RECORD[mode] && RECORD[mode][band(score)];
-  return r ? `${mode === "winter" ? "6+ in of snow" : "Hit"} ${r[0]} of ${r[1]} days${mode === "winter" ? "" : " at this score"}` : "Not tested enough yet";
+  return r ? `${mode === "winter" ? "6+ in of snow" : "Hit"} ${r[0]} of ${r[1]} days${mode === "winter" ? "" : ""}` : "Not tested enough yet";
 }
 const SPC = { NONE: "no thunder outlook", TSTM: "general thunder", MRGL: "Marginal", SLGT: "Slight", ENH: "Enhanced", MDT: "Moderate", HIGH: "High" };
 
@@ -81,12 +84,11 @@ function card(p, i) {
   const t = p.t, s = t.staging, label = LABEL[state.mode][band(t.score)], weak = label === "Weak" || label === "Long shot";
   let drive = "";
   if (p.dist != null) {
-    drive = `<dt>Drive</dt><dd>About ${Math.round(p.dist)} mi, ${duration(p.hours)}</dd>`;
+    drive = `<dt>Drive</dt><dd>About ${Math.round(p.dist).toLocaleString()} mi, ${driveTime(p)}</dd>`;
     drive += p.late === "missed" ? `<dt>Timing</dt><dd class="late">You would arrive after it ends</dd>`
       : p.late === "tight" ? `<dt>Timing</dt><dd class="late">Already late. Arrive about ${when(p.arrive)}</dd>`
       : `<dt>Leave by</dt><dd>${p.leave < new Date() ? "Now" : when(p.leave)}</dd>`;
   }
-  const conf = t.runs[1] ? `${t.confidence[0].toUpperCase() + t.confidence.slice(1)} (in ${t.runs[0]} of last ${t.runs[1]} runs)` : "Low (first run for this day)";
   const spc = t.spc ? `<dt>SPC</dt><dd>${SPC[t.spc.cat] || esc(t.spc.cat)}${t.spc.prob ? `, ${t.spc.prob}% ${state.mode}` : ""}</dd>`
     : state.mode === "winter" ? "" : `<dt>SPC</dt><dd class="late">Not available. Ranked by the model alone</dd>`;
   const link = `https://radar.weather.gov/?settings=v1_${btoa(JSON.stringify({ agenda: { id: "weather", center: [t.lon, t.lat], zoom: 7 } }))}`;
@@ -94,10 +96,11 @@ function card(p, i) {
   <div class="top"><div><h2><span>${i + 1}</span> Near ${esc(t.near)}</h2>
   <p class="sub">${when(p.start)} to ${when(p.end)}, best near ${clock(new Date(t.peak))}${t.dark ? ". After dark" : ""}</p></div>
   <div class="score"><b>${t.score}</b><small>${label}</small></div></div>
-  <dl>${drive}<dt>Stage in</dt><dd>${esc(s.name)}</dd><dt>Confidence</dt><dd>${conf}</dd><dt>Track record</dt><dd>${record(state.mode, t.score)}</dd>${spc}
+  <dl>${drive}<dt>Stage in</dt><dd>${esc(s.name)}</dd><dt>Track record</dt><dd>${record(state.mode, t.score)}</dd>${spc}
   ${t.motion ? `<dt>Storms move</dt><dd>${t.motion.toward} at ${t.motion.mph} mph</dd>` : ""}</dl>
   <div class="nws quiet">Checking NWS warnings</div>
   ${t.dark && state.mode !== "winter" ? `<p class="late" style="margin-bottom:12px">Peaks after dark. Storms and tornadoes are hard to see at night.</p>` : ""}
+  ${state.mode === "tornado" && t.score < 60 ? `<p class="late" style="margin-bottom:12px">Not worth a drive for tornadoes. Targets under 60 hit only 16 of 106 days.</p>` : ""}
   <a class="go" href="${navUrl(s)}" target="_blank" rel="noopener">Navigate to ${esc(s.name)}</a>
   <button type="button" class="btn watch" data-i="${i}">Watch this target</button>
   <details><summary>Why this spot</summary><ul>${t.why.map(w => `<li>${esc(w)}</li>`).join("")}</ul>
@@ -132,7 +135,7 @@ function render() {
     $("any").onclick = () => setRange(9999);
   } else $("list").innerHTML = `<div class="empty"><h2>No ${what} target</h2><p>${day.spc_top && day.spc_top[state.mode] === 0 ? `The Storm Prediction Center has no ${what} odds anywhere for this period.` : "Nothing in the country scores high enough to be worth a drive for this period."} This updates through the day.</p></div>`;
   const gen = new Date(state.data.generated), run = new Date(day.run);
-  $("src").textContent = `Scored ${when(gen)} from the ${String(run.getUTCHours()).padStart(2, "0")}Z HRRR run. Covers ${when(new Date(day.start))} to ${when(new Date(day.end))}. Drive times are rough. Your maps app gives the real ETA.`;
+  $("src").textContent = `Scored ${when(gen)} from the ${String(run.getUTCHours()).padStart(2, "0")}Z HRRR run. Covers ${when(new Date(day.start))} to ${when(new Date(day.end))}. Drive times are a range and Leave by uses the slow end, plus 45 minutes to spare. Your maps app gives the real ETA.`;
   freshness();
   state.shown = near.map(p => p.t);
   document.querySelectorAll("#list .card").forEach(checkWarnings);

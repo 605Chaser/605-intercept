@@ -1,5 +1,5 @@
 name: Road times between towns
-on: { push: { branches: [replay], paths: [".github/workflows/roads.yml"] }, workflow_dispatch: {} }
+on: { workflow_dispatch: {} }
 permissions: { contents: write }
 jobs:
   roads:

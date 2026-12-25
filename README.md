@@ -38,6 +38,19 @@ Top target hits, before and after letting SPC pick the area:
 The setting was chosen on 2023 and 2024, then checked once on 2022 and 2025. On those fresh days alone:
 tornado 9 to 8, hail 8 to 10, wind 11 to 21. Tornado hits did not improve, but it issued fewer targets with nothing nearby (37 to 29).
 
+### All seasons, by score
+
+157 more days (every 9th day, August to March 2021 to 2025, and new spring days) were run with the scoring fixed. With the first 55, that is 212.
+
+| Score | Tornado | Hail | Wind |
+|---|---|---|---|
+| 60 or more | 12 of 19 | 30 of 43 | 33 of 41 |
+| 35 to 59 | 9 of 44 | 26 of 78 | 50 of 83 |
+| Under 35 | 7 of 62 | 9 of 29 | 10 of 38 |
+
+- Agreement between model runs did not separate hits from misses, because the runs nearly always agreed. The Confidence line was removed.
+- A learned tornado formula (12 versions, trained on 2021 to 2023) only tied the current one on 2024 and 2025: 9 hits in 32 days each.
+
 ### Winter
 
 65 days (every 9th day, December to March, five winters) checked against NOAA's national snowfall analysis.
