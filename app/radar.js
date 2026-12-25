@@ -2,7 +2,7 @@
 // live app yet: it has to hold up next to other radar apps first.
 import { SITES } from "./radar-sites.js";
 import { read } from "./radar-decode.js";
-import { radarLayer } from "./radar-gl.js";
+import { radarLayer } from "./radar-gl.js?r=5";
 
 const $ = id => document.getElementById(id), BUCKET = "https://unidata-nexrad-level3.s3.amazonaws.com/", FRAMES = 10, CHECK = 15000, KT = 1.943844;
 const PAST = [
@@ -12,11 +12,11 @@ const PAST = [
 ];
 // Colour stops: value, red, green, blue, strength.
 const VIEW = {
-  N0B: { mul: 1, unit: "dBZ", ticks: ["5", "20", "35", "50", "65", "75 dBZ"], lo: 5, hi: 75, smooth: true,
-    stops: [[5, 70, 84, 100, 0], [12, 84, 104, 126, .45], [20, 64, 140, 200, .8], [25, 40, 190, 190, .9], [30, 30, 175, 70, 1], [38, 14, 110, 36, 1], [40, 250, 225, 40, 1], [47, 240, 150, 20, 1], [50, 235, 50, 30, 1], [58, 150, 10, 20, 1], [60, 235, 60, 215, 1], [68, 130, 50, 190, 1], [70, 255, 255, 255, 1], [75, 200, 240, 255, 1]] },
-  N0G: { mul: KT, unit: "kt", ticks: ["Toward 120", "60", "0", "60", "120 kt away"], lo: -120, hi: 120, smooth: false,
+  N0B: { mul: 1, unit: "dBZ", ticks: [[5, "5"], [20, "20"], [35, "35"], [50, "50"], [65, "65"], [75, "75 dBZ"]], lo: 5, hi: 75, smooth: true,
+stops: [[5, 80, 100, 125, 0], [10, 85, 115, 150, .55], [18, 60, 140, 215, .9], [20, 50, 170, 225, 1], [25, 40, 200, 110, 1], [30, 22, 160, 50, 1], [34.5, 12, 115, 32, 1], [35, 255, 240, 50, 1], [42, 245, 185, 25, 1], [49.5, 240, 120, 15, 1], [50, 245, 45, 30, 1], [59.5, 150, 8, 18, 1], [60, 175, 20, 80, 1], [65, 240, 70, 225, 1], [70, 160, 80, 230, 1], [75, 255, 255, 255, 1]] },
+  N0G: { mul: KT, unit: "kt", ticks: [[-120, "Toward 120"], [-60, "60"], [0, "0"], [60, "60"], [120, "120 kt away"]], lo: -120, hi: 120, smooth: false,
     stops: [[-120, 240, 170, 255, 1], [-90, 120, 90, 255, 1], [-64, 60, 225, 255, 1], [-50, 60, 255, 140, 1], [-20, 14, 150, 50, 1], [-3, 70, 96, 76, .85], [0, 105, 105, 105, .8], [3, 100, 74, 72, .85], [20, 160, 22, 22, 1], [50, 255, 60, 50, 1], [64, 255, 170, 40, 1], [90, 255, 245, 110, 1], [120, 255, 255, 255, 1]] },
-  N0C: { mul: 1, unit: "", ticks: ["0.2", "0.45", "0.7", "0.95", "1.05"], lo: .2, hi: 1.05, smooth: false,
+  N0C: { mul: 1, unit: "", ticks: [[.2, "0.2"], [.5, "0.5"], [.8, "0.8"], [.95, "0.95"], [1.05, "1.05"]], lo: .2, hi: 1.05, smooth: false,
     stops: [[.2, 20, 20, 90, .8], [.5, 40, 90, 220, 1], [.7, 60, 200, 230, 1], [.8, 70, 210, 90, 1], [.88, 245, 225, 60, 1], [.94, 240, 130, 30, 1], [.97, 180, 30, 40, 1], [1, 110, 20, 60, 1], [1.05, 220, 200, 215, 1]] }
 };
 const WARN = { "Tornado Warning": "#ff2a2a", "Severe Thunderstorm Warning": "#ffd21f", "Flash Flood Warning": "#23d160", "Snow Squall Warning": "#5fb8ff" };
@@ -25,7 +25,7 @@ const store = { get(k, d) { try { return localStorage.getItem("radar-" + k) ?? d
 const q = new URLSearchParams(location.search);
 let prod = VIEW[q.get("p")] ? q.get("p") : "N0B", past = PAST.find(x => x.id === q.get("storm")) || null, auto = store.get("site", "auto") === "auto", site = auto ? "FSD" : store.get("site");
 if (!SITES.some(s => s[0] === site)) site = "FSD";
-let frames = [], at = 0, playing = null, run = 0, me = null, failed = null, warnFail = false, warnings = [];
+let base = store.get("map", "dark"), frames = [], at = 0, playing = null, run = 0, me = null, failed = null, warnFail = false, warnings = [];
 
 /* ---- decoding, off the main thread ---- */
 const worker = new Worker("radar-decode.js", { type: "module" }), waiting = new Map(); let nextId = 0;
@@ -63,7 +63,7 @@ const fc = l => ({ type: "FeatureCollection", features: l });
 const drawWarnings = () => map.getSource("warn")?.setData(fc(past ? [] : warnings));
 function addLayers() {
   if (!map.getSource("warn")) map.addSource("warn", { type: "geojson", data: fc([]) });
-  const under = map.getStyle().layers.find(l => l.id === "far-minor" || l.type === "symbol")?.id;
+  const under = map.getStyle().layers.find(l => l.id === "county" || l.type === "symbol")?.id;
   if (!map.getLayer("radar")) map.addLayer(layer, under);
   const col = ["match", ["get", "event"], ...Object.entries(WARN).flat(), "#fff"];
   if (!map.getLayer("warn-edge")) { map.addLayer({ id: "warn-edge", type: "line", source: "warn", paint: { "line-color": "#000", "line-width": 5 } }); map.addLayer({ id: "warn", type: "line", source: "warn", paint: { "line-color": col, "line-width": 3 } }); }
@@ -93,21 +93,24 @@ fetch("https://tiles.openfreemap.org/styles/dark", { signal: AbortSignal.timeout
   if (edge) edge.paint = { ...edge.paint, "line-color": "#8b97a5", "line-opacity": .8 };
   const road = (id, src, layer, filter, color, width, min, max) => ({ id, type: "line", source: src, ...(layer && { "source-layer": layer }), filter, minzoom: min, maxzoom: max, layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": color, "line-width": ["interpolate", ["linear"], ["zoom"], ...width] } });
   const cls = (...c) => ["match", ["get", "class"], c, true, false], T = "transportation", M = "openmaptiles";
+  s.sources.sat = { type: "raster", tiles: ["https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}"], tileSize: 256, maxzoom: 16, attribution: "Satellite: USGS" };
   s.sources.far = { type: "geojson", data: fc([]) }; s.sources.towns = { type: "geojson", data: fc([]) };
   s.layers.splice(at < 0 ? s.layers.length : at, 0,
     // Zoomed out, the street map only has freeways, so the app's own highway map fills in.
+    { id: "sat", type: "raster", source: "sat", layout: { visibility: base === "sat" ? "visible" : "none" }, paint: { "raster-brightness-max": .62, "raster-saturation": -.15 } },
+    { id: "county", type: "line", source: M, "source-layer": "boundary", minzoom: 6.5, filter: ["==", ["get", "admin_level"], 6], paint: { "line-color": "#5d6875", "line-width": ["interpolate", ["linear"], ["zoom"], 7, .6, 11, 1.4], "line-opacity": .8 } },
     road("far-minor", "far", null, [">=", ["get", "k"], 2], "#55606c", [5, .3, 7, 1], 5.5, 7), road("far-us", "far", null, ["==", ["get", "k"], 1], "#8793a0", [4, .4, 7, 1.3], 4, 7), road("far-fwy", "far", null, ["==", ["get", "k"], 0], "#d3dae2", [3, .8, 7, 2.2], 3, 7),
     road("near-local", M, T, cls("minor", "service", "track"), "#3d4650", [11, .5, 14, 2], 11, 24), road("near-minor", M, T, cls("secondary", "tertiary"), "#66717d", [8, .8, 11, 1.6, 14, 3], 8, 24),
     road("near-us", M, T, cls("primary", "trunk"), "#98a4b1", [7, 1.3, 11, 2.4, 14, 4], 7, 24), road("near-fwy", M, T, cls("motorway"), "#d3dae2", [7, 2.2, 11, 3.4, 14, 5], 7, 24));
-  const halo = { "text-color": "#fff", "text-halo-color": "#0b0d10", "text-halo-width": 1.6 }, font = ["Noto Sans Regular"], ref = ["to-string", ["get", "ref"]], net = ["to-string", ["get", "network"]];
+  const halo = { "text-color": "#fff", "text-halo-color": "#0b0d10", "text-halo-width": 1.8 }, font = ["Noto Sans Bold"], ref = ["to-string", ["get", "ref"]], net = ["to-string", ["get", "network"]];
   s.layers = s.layers.filter(l => l.type !== "symbol" || /state|water/.test(l.id));
   s.layers.push({ id: "road-number", type: "symbol", source: M, "source-layer": "transportation_name", minzoom: 7, filter: cls("motorway", "trunk", "primary"),
-    layout: { "symbol-placement": "line", "symbol-spacing": 260, "text-rotation-alignment": "viewport", "text-size": 11, "text-font": font, "text-padding": 6,
+    layout: { "symbol-placement": "line", "symbol-spacing": 260, "text-rotation-alignment": "viewport", "text-size": 12, "text-font": font, "text-padding": 6,
       "text-field": ["case", ["==", ref, ""], "", ["in", ";", ref], ["slice", ref, 0, ["index-of", ";", ref]], ["in", " ", ref], ref, ["==", net, "us-interstate"], ["concat", "I-", ref], ["==", net, "us-highway"], ["concat", "US ", ref], ref] }, paint: { ...halo, "text-color": "#ffe08a" } },
     { id: "places", type: "symbol", source: M, "source-layer": "place", minzoom: 10, filter: cls("city", "town", "village", "hamlet"),
-      layout: { "text-field": ["coalesce", ["get", "name_en"], ["get", "name"]], "text-font": font, "symbol-sort-key": ["get", "rank"], "text-size": ["match", ["get", "class"], "city", 17, "town", 15, 12], "text-padding": 3 }, paint: halo },
+      layout: { "text-field": ["coalesce", ["get", "name_en"], ["get", "name"]], "text-font": font, "symbol-sort-key": ["get", "rank"], "text-size": ["match", ["get", "class"], "city", 20, "town", 17, 13], "text-padding": 3 }, paint: halo },
     { id: "towns", type: "symbol", source: "towns", maxzoom: 10, filter: [">=", ["get", "pop"], ["step", ["zoom"], 50000, 5, 15000, 6, 4000, 7, 900, 8, 250, 9, 0]],
-      layout: { "text-field": ["get", "n"], "text-font": font, "symbol-sort-key": ["get", "i"], "text-size": ["interpolate", ["linear"], ["zoom"], 5, ["case", [">", ["get", "pop"], 100000], 13, 11], 10, ["case", [">", ["get", "pop"], 20000], 17, 13]], "text-padding": ["interpolate", ["linear"], ["zoom"], 5, 12, 9, 3] }, paint: halo });
+      layout: { "text-field": ["get", "n"], "text-font": font, "symbol-sort-key": ["get", "i"], "text-size": ["interpolate", ["linear"], ["zoom"], 5, ["case", [">", ["get", "pop"], 100000], 15, 12], 10, ["case", [">", ["get", "pop"], 20000], 20, 15]], "text-padding": ["interpolate", ["linear"], ["zoom"], 5, 12, 9, 3] }, paint: halo });
   map.setStyle(s, { diff: false }); }).catch(() => map.setStyle(USGS, { diff: false }));
 
 map.on("click", e => {
@@ -171,7 +174,7 @@ function step() { at = (at + 1) % Math.max(1, frames.length); draw(); playing = 
 function legend() {
   const v = VIEW[prod], c = $("bar").getContext("2d"), s = lut(prod)({ lo: (v.lo - 2 * (v.hi - v.lo) / 253) / v.mul, step: (v.hi - v.lo) / 253 / v.mul }), im = c.createImageData(256, 1);
   for (let i = 2; i < 256; i++) im.data.set(s.subarray(i * 4, i * 4 + 4), (i - 2) * 4); im.data.set(im.data.subarray(253 * 4, 254 * 4), 254 * 4); im.data.set(im.data.subarray(253 * 4, 254 * 4), 255 * 4); c.putImageData(im, 0, 0);
-  $("ticks").replaceChildren(...v.ticks.map(t => { const e = document.createElement("span"); e.textContent = t; return e; }));
+  $("ticks").replaceChildren(...v.ticks.map(t => { const e = document.createElement("span"); e.textContent = t[1]; const at = (t[0] - v.lo) / (v.hi - v.lo); e.style.left = at * 100 + "%"; e.style.transform = `translateX(${at < .01 ? 0 : at > .99 ? -100 : -50}%)`; return e; }));
   for (const b of document.querySelectorAll("[data-p]")) b.setAttribute("aria-pressed", b.dataset.p === prod);
   const sm = store.get("smooth-" + prod, v.smooth ? "1" : "0") === "1"; $("smooth").checked = sm; layer.smooth(sm);
 }
@@ -195,6 +198,8 @@ const fly = (c, z) => map.jumpTo({ center: c, zoom: z });
 const home = () => { const s = SITES.find(x => x[0] === site); fly(auto && me ? me : [s[3], s[2]], 7); };
 $("site").onchange = () => { const v = $("site").value; auto = v === "auto"; store.set("site", v); site = auto ? me ? nearest(me[1], me[0]) : "FSD" : v; home(); start(); };
 $("when").onchange = () => { past = PAST.find(p => p.id === $("when").value) || null; if (past) { site = past.site; fly(past.at, past.zoom); } else { const s = store.get("site", "auto"); auto = s === "auto"; site = auto ? me ? nearest(me[1], me[0]) : "FSD" : s; home(); getWarnings(); } siteList(); drawWarnings(); start(); };
+$("base").value = base;
+$("base").onchange = () => { base = $("base").value; store.set("map", base); if (map.getLayer("sat")) map.setLayoutProperty("sat", "visibility", base === "sat" ? "visible" : "none"); };
 for (const b of document.querySelectorAll("[data-p]")) b.onclick = () => { if (prod !== b.dataset.p) { prod = b.dataset.p; start(); } };
 $("smooth").onchange = () => { store.set("smooth-" + prod, $("smooth").checked ? "1" : "0"); layer.smooth($("smooth").checked); };
 $("play").onclick = () => { if (playing) return stop(); if (frames.length < 2) return; $("play").textContent = "Stop"; step(); };
