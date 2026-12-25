@@ -2,7 +2,8 @@ name: Score targets
 
 on:
   schedule:
-    - cron: "38 * * * *"
+    # GitHub starts these late or skips some, so ask twice an hour. A repeat with no new model run stops early.
+    - cron: "23,53 * * * *"
   workflow_dispatch:
   push:
     branches: [main]

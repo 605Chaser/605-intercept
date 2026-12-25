@@ -21,9 +21,7 @@ SEVERE = ("tornado", "hail", "wind")
 MIN_SCORE = {"tornado": 12, "hail": 15, "wind": 15, "winter": 15}
 SEPARATION_MI = 80
 MAX_TARGETS = 12
-# How the live scores are built. Set from the replay comparison (see README).
-OPTS = dict(spc=False, blend=False)
-BLEND = (0.5, 0.3, 0.2)      # newest run, then runs about 6 and 12 hours older
+VERSION = 2                  # raise when scoring changes, so saved results are not mixed
 UTC = dt.timezone.utc
 warnings.filterwarnings("ignore", message="All-NaN")
 warnings.filterwarnings("ignore", message="Mean of empty")
@@ -114,39 +112,13 @@ def score_hours(hours, valid, lat, lon):
     return out, ex
 
 
-def blend(S, valid, older):
-    """Average the severe scores with older runs of the same hours.
-
-    older: up to two (valid times, scores) pairs, newest first. Older runs are smoothed a
-    little, because a storm shifted by one county between runs is still the same storm.
-    """
-    out = dict(S)
-    for m in SEVERE:
-        out[m] = np.empty_like(S[m])
-        for i, t in enumerate(valid):
-            tot, w = BLEND[0] * S[m][i], BLEND[0]
-            for k, (tv, So) in zip(BLEND[1:], older):
-                if t in tv:
-                    tot, w = tot + k * gaussian_filter(So[m][tv.index(t)].astype("float32"), 1), w + k
-            out[m][i] = tot / w
-    return out
-
-
 def spc_grid(layer, lat, lon):
-    """Outlook odds in percent on the block grid, with the contour edges softened."""
+    """Outlook odds in percent on the block grid, 0 outside every contour."""
     p = np.zeros(lat.shape)
     for label, geom in layer:
         if label.replace(".", "", 1).isdigit():
             p = np.where(contains_xy(geom, lon, lat), np.maximum(p, float(label) * 100), p)
     return p
-
-
-def apply_spc(S, odds):
-    out = dict(S)
-    for m, p in odds.items():
-        if p is not None:
-            out[m] = np.minimum(S[m] * sci.spc_factor(m, gaussian_filter(p, 1.5)), 100).astype("float32")
-    return out
 
 
 def land_mask(lat, lon):
@@ -227,22 +199,42 @@ def setup_words(ln):
             "HRRR shows a line of storms, which favors wind over tornadoes."]
 
 
-def find_targets(mode, S, hours, ex, valid, lat, lon, mask, places):
-    """Pick well-separated maxima and describe each one."""
+def spc_words(mode, odds, j, i):
+    if odds is None:
+        return []
+    return [f"SPC gives {odds[j, i]:.0f}% {mode} odds here. The highest in the country is {odds.max():.0f}%."]
+
+
+def day_score(S):
+    """One model score per place for the whole period: mostly the best hour, partly the best three."""
     top = np.sort(S, axis=0)[-3:]
-    comb = np.where(mask, gaussian_filter(0.6 * top[-1] + 0.4 * top.mean(axis=0), 0.7), 0)
+    return gaussian_filter(0.6 * top[-1] + 0.4 * top.mean(axis=0), 0.7)
+
+
+def find_targets(mode, S, hours, ex, valid, lat, lon, mask, places, odds=None):
+    """Pick well-separated maxima and describe each one.
+
+    With SPC odds, places are ranked inside the outlook. Without them, by the model alone.
+    """
+    comb, floor = day_score(S), MIN_SCORE[mode]
+    if odds is not None:
+        comb = sci.anchored_rank(mode, comb, odds)
+        floor = max(0.25 * comb[mask].max(), 1)
+    comb = np.where(mask, comb, 0)
     local = np.stack([maximum_filter(s, size=3) for s in S])
     out = []
     while len(out) < MAX_TARGETS:
         j, i = np.unravel_index(int(np.argmax(comb)), comb.shape)
         sc = float(comb[j, i])
-        if sc < MIN_SCORE[mode]:
+        if sc < floor:
             break
         la, lo = float(lat[j, i]), float(lon[j, i])
         series = local[:, j, i]
         k = int(np.argmax(series))
         cut = 0.5 * series[k]
         a = b = k
+        if series[k] <= 0:                 # SPC has odds but the model shows nothing
+            a, b = 0, len(series) - 1
         while a > 0 and series[a - 1] >= cut:
             a -= 1
         while b < len(series) - 1 and series[b + 1] >= cut:
@@ -270,10 +262,10 @@ def find_targets(mode, S, hours, ex, valid, lat, lon, mask, places):
             motion = dict(toward=compass(u, v), mph=round(float(np.hypot(u, v)) * 2.237))
         sun = float(sci.solar_elevation(np.array(la), np.array(lo), valid[k]))
         out.append(dict(
-            lat=round(la, 3), lon=round(lo, 3), near=town, score=round(min(sc, 100)),
+            lat=round(la, 3), lon=round(lo, 3), near=town, score=round(min(sc, 100)), model=round(float(day_score(S)[j, i])),
             start=(valid[a] - dt.timedelta(hours=1)).isoformat(), peak=valid[k].isoformat(),
             end=valid[b].isoformat(), dark=bool(sun < -4), staging=st, motion=motion,
-            why=describe(mode, x) + (setup_words(ln) if mode in SEVERE else []), values=x))
+            why=spc_words(mode, odds, j, i) + describe(mode, x) + (setup_words(ln) if mode in SEVERE else []), values=x))
         comb = np.where(sci.miles(la, lo, lat, lon) < SEPARATION_MI, 0, comb)
     return out
 
@@ -300,16 +292,25 @@ def scores(run, f_first, f_last, workers=4, log=print, severe_only=False):
     return dict(run=run, hours=hours, valid=valid, S=S, extra=extra, lat=blat, lon=blon, missing=miss)
 
 
-def targets_from(g, S):
-    mask, places = land_mask(g["lat"], g["lon"]), Places()
-    return {m: find_targets(m, S[m], g["hours"], g["extra"], g["valid"], g["lat"], g["lon"], mask, places)
-            for m in MODES}
+def targets_from(g, odds=None):
+    """odds: {mode: grid or None}. Winter never uses them."""
+    mask, places, odds = land_mask(g["lat"], g["lon"]), Places(), odds or {}
+    return {m: find_targets(m, g["S"][m], g["hours"], g["extra"], g["valid"], g["lat"], g["lon"],
+                            mask, places, odds.get(m)) for m in MODES}
 
 
-def combine(g, older, odds, opts=None):
-    opts = OPTS if opts is None else opts
-    S = blend(g["S"], g["valid"], older) if opts.get("blend") else g["S"]
-    return apply_spc(S, odds) if opts.get("spc") else S
+def analyse(run, f_first, f_last, spc_day):
+    """Score one stretch of a run, using SPC's outlook for that day when there is one."""
+    g = scores(run, f_first, f_last)
+    cat, layers = None, {}
+    if spc_day:
+        cat = spc_layer(spc_day, "cat")
+        layers = {m: spc_layer(spc_day, k) for m, k in SPC_KIND.items()}
+    odds = {m: None if l is None else spc_grid(l, g["lat"], g["lon"]) for m, l in layers.items()}
+    modes = targets_from(g, odds)
+    add_spc(modes, cat, layers)
+    return dict(run=run.isoformat(), start=g["valid"][0].isoformat(), end=g["valid"][-1].isoformat(),
+                spc_top={m: float(p.max()) for m, p in odds.items() if p is not None}, modes=modes)
 
 
 # ---------- live run ----------
@@ -382,54 +383,46 @@ def live(outdir):
     if now >= end1:
         end1 += dt.timedelta(days=1)
     span = lambda a, b: int((b - a).total_seconds() // 3600)
-    days = []
+    done = {(d["date"], d["run"]): d for d in old.get("days", []) if old.get("version") == VERSION}
+    today, days, fresh = f"{now:%Y-%m-%d}", [], False
+
+    def spc_day(date):
+        """Which SPC outlook covers this convective day right now. A new Day 1 comes out at 06Z."""
+        if date < today:
+            return 1 if now.hour < 6 else None
+        return 1 if date == today and now.hour >= 6 else 2
 
     r1 = hrrr.latest_run(now, 18)
     first = max(1, span(r1, now.replace(minute=0, second=0, microsecond=0)) + 1)
-    last = min(18, span(r1, end1))
-    if last >= first:
-        d = analyse(r1, first, last)
-        d.update(date=f"{end1 - dt.timedelta(days=1):%Y-%m-%d}", spc_day=1)
-        days.append(d)
-
     r2 = hrrr.latest_run(now, 48, extended=True)
-    f2, date2 = span(r2, end1) + 1, f"{end1:%Y-%m-%d}"
-    kept = next((d for d in old.get("days", []) if d["date"] == date2 and d["run"] == r2.isoformat()), None)
-    if kept:
-        days.append(kept)
-    elif f2 <= 48:
-        d = analyse(r2, f2, min(48, f2 + 23))
-        d["date"] = date2
-        days.append(d)
-
-    # SPC's Day 1 rolls over at 12Z, but the new Day 1 is already out from 06Z.
-    today = f"{now:%Y-%m-%d}"
-    for d in days:
-        day = 1 if d["date"] <= today else 2
-        if d["date"] < today:                       # overnight hours of yesterday's day 1
-            day = 1 if now.hour < 6 else None
-        elif d["date"] == today and now.hour < 6:
-            day = 2
-        if day:
-            add_spc(d["modes"], day)
-        else:
-            for m in SEVERE:
-                for t in d["modes"][m]:
-                    t["spc"] = None
-        add_confidence(d["modes"], d["date"], d["run"], history)
-        if not any(h["date"] == d["date"] and h["run"] == d["run"] for h in history):
-            history.append(dict(date=d["date"], run=d["run"], modes={
+    f2 = span(r2, end1) + 1
+    for run, a, b, start in ((r1, first, min(18, span(r1, end1)), end1 - dt.timedelta(days=1)),
+                             (r2, f2, min(48, f2 + 23), end1)):
+        date = f"{start:%Y-%m-%d}"
+        if (date, run.isoformat()) in done:
+            days.append(done[date, run.isoformat()])
+        elif b >= a:
+            d = analyse(run, a, b, spc_day(date))
+            d["date"] = date
+            add_confidence(d["modes"], date, d["run"], history)
+            history = [h for h in history if (h["date"], h["run"]) != (date, d["run"])]
+            history.append(dict(date=date, run=d["run"], modes={
                 m: [[t["lat"], t["lon"], t["score"]] for t in ts] for m, ts in d["modes"].items()}))
+            days.append(d)
+            fresh = True
+    if not fresh:
+        print("No new HRRR run since the last scoring. Nothing to do.")
+        return
     keep = f"{now - dt.timedelta(days=2):%Y-%m-%d}"
     history = [h for h in history if h["date"] >= keep][-80:]
     os.makedirs(outdir, exist_ok=True)
     with open(f"{outdir}/targets.json", "w") as fp:
-        json.dump(dict(version=1, generated=now.isoformat(), days=days), fp, separators=(",", ":"))
+        json.dump(dict(version=VERSION, generated=now.isoformat(), days=days), fp, separators=(",", ":"))
     with open(f"{outdir}/history.json", "w") as fp:
         json.dump(history, fp, separators=(",", ":"))
     for d in days:
         print(d["date"], d["run"], {m: [(t["near"], t["score"]) for t in ts[:3]] for m, ts in d["modes"].items()})
-        print("  field maxima:", d["peaks"])
+        print("  highest SPC odds:", d["spc_top"])
 
 
 if __name__ == "__main__":

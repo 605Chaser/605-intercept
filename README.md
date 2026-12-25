@@ -8,8 +8,9 @@ Near storms, go by live radar and National Weather Service warnings.
 ## How it works
 
 1. `score.yml` runs every hour on GitHub. It reads NOAA's HRRR model and scores the lower 48 in blocks of about 30 km.
-2. Results go to the `data` branch as `targets.json`.
-3. The phone app in `app/` reads that file, ranks targets by your location, and hands off to your maps app.
+2. For tornado, hail and wind, SPC's outlook odds pick the area and HRRR picks the spot and timing inside it. Winter uses HRRR alone.
+3. Results go to the `data` branch as `targets.json`.
+4. The phone app in `app/` reads that file, ranks targets by your location, and hands off to your maps app.
 
 Shear, helicity, CAPE and updraft helicity are HRRR's own values, not estimates.
 The scoring rules are in `engine/science.py`.
@@ -22,26 +23,26 @@ and it never receives a phone's location. Test: `node worker/tests/alerts.test.m
 
 ## Replay results
 
-36 past days, each scored from its 12Z run and checked against local storm reports.
-28 were picked by the calendar (every 9th day, April to July 2023 and 2024). 8 were hand picked, mostly major outbreaks.
-"Hit" means a report of that type within 50 miles, from an hour before the target window to an hour after.
+Past days scored from the 12Z HRRR run and SPC's 13Z outlook, checked against local storm reports.
+Days are every 9th day from April through July, 2022 to 2025, so quiet days count too (55 days; one was lost to a download error).
+"Hit" is a report of that type within 50 miles, from an hour before the target window to an hour after.
 
-Calendar days only:
+Top target hits, before and after letting SPC pick the area:
 
-| Type | Days with reports | A top 3 target hit |
-|---|---|---|
-| Tornado | 21 | 5 |
-| Hail | 24 | 15 |
-| Wind | 28 | 20 |
+| Type | Days with reports | Model alone | Now |
+|---|---|---|---|
+| Tornado | 44 | 11 | 11 |
+| Hail | 49 | 20 | 22 |
+| Wind | 55 | 22 | 38 |
 
-Tornado, top target by score, all 36 days: 60 or more hit 6 of 10. 35 to 59 hit 1 of 8. Under 35 hit 0 of 14.
-The hand-picked outbreaks make the 60 and up figure look better than it is. On calendar days it was 1 of 5.
+The setting was chosen on 2023 and 2024, then checked once on 2022 and 2025. On those fresh days alone:
+tornado 9 to 8, hail 8 to 10, wind 11 to 21. Tornado hits did not improve, but it issued fewer targets with nothing nearby (37 to 29).
 
-### What was tried
+### Tried and left out
 
-Storm mode and boundaries were tested in tornado and hail scoring and did not help. Hail got worse.
-Boundary detection fires near about two thirds of targets, so it does not separate good spots from bad ones yet.
-Storm mode is used for wind only, where hits were about the same (18 against 17) with fewer high-scoring misses.
+- Blending with runs 6 and 12 hours older: fewer hits.
+- Storm mode for tornado and hail: no help. Hail got worse. Still used for wind.
+- Boundaries: the detector fired near most targets, so it could not tell good spots from bad.
 
 ## Not built yet
 

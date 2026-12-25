@@ -96,21 +96,15 @@ def test_storm_length_tells_a_line_from_a_cell():
     assert 10 < ln[22, 22] < 35 and 220 < ln[120, 100] < 320 and ln[0, 0] == 0
 
 
-def test_blend_steadies_a_shifted_storm():
-    t = [dt.datetime(2024, 5, 1, h) for h in (20, 21)]
-    grid = lambda j: {m: np.pad(np.full((2, 1, 1), 90.0), ((0, 0), (j, 20 - j), (10, 10))) for m in tg.MODES}
-    out = tg.blend(grid(5), t, [(t, grid(12)), (t, grid(12))])["tornado"][0]
-    assert out[5].max() == 45 and 0 < out[12].max() < 45
-    assert tg.blend(grid(5), t, [])["tornado"].max() == 90       # nothing older: unchanged
-    late = [x + dt.timedelta(days=1) for x in t]
-    assert tg.blend(grid(5), t, [(late, grid(12))])["tornado"].max() == 90
-
-
-def test_spc_odds_raise_and_lower_scores():
+def test_spc_picks_the_area_and_the_model_picks_the_spot():
     from shapely.geometry import box
     lat, lon = np.meshgrid(np.linspace(30, 45, 60), np.linspace(-105, -85, 80), indexing="ij")
-    p = tg.spc_grid([("0.02", box(-100, 33, -90, 42)), ("0.15", box(-97, 36, -93, 40)), ("SIGN", box(-105, 30, -85, 45))], lat, lon)
-    assert p.max() == 15 and p[0, 0] == 0
-    S = {m: np.full((1, 60, 80), 60.0, "float32") for m in tg.MODES}
-    out = tg.apply_spc(S, dict(tornado=p, hail=None))
-    assert out["tornado"].max() > 63 and out["tornado"].min() < 16 and out["hail"].max() == 60 and out["winter"].max() == 60
+    p = tg.spc_grid([("0.02", box(-100, 33, -90, 42)), ("0.10", box(-98, 35, -92, 41)), ("SIGN", box(-105, 30, -85, 45))], lat, lon)
+    assert p.max() == 10 and p[0, 0] == 0
+    model = np.zeros(p.shape)
+    model[2, 2] = 100                     # big model storm outside the outlook: ignored
+    model[36:39, 44:47] = 40              # smaller one inside the 10%: chosen
+    r = sci.anchored_rank("tornado", model, p)
+    j, i = np.unravel_index(r.argmax(), r.shape)
+    assert r[2, 2] == 0 and 36 <= j <= 38 and 44 <= i <= 46 and 50 < r.max() <= 75
+    assert sci.anchored_rank("tornado", model, p * 0).max() == 0

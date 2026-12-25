@@ -55,17 +55,18 @@ function navUrl(s) {
     ? `https://maps.apple.com/?daddr=${s.lat},${s.lon}&dirflg=d`
     : `https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lon}&travelmode=driving&dir_action=navigate`;
 }
-// Top national target on 28 past days picked by the calendar: [hits, days] by score band.
+// Top national target on 55 past days picked by the calendar: [hits, days] by score band.
 // A hit is a report of that type within 50 miles at about the right time. See README.
 const RECORD = {
-  tornado: { high: [1, 5], mid: [1, 7], low: [0, 13] },
-  hail: { high: [8, 13], mid: [5, 12], low: [0, 2] },
-  wind: { high: [3, 5], mid: [5, 15], low: [4, 7] }
+  tornado: { high: [3, 7], mid: [5, 20], low: [3, 16] },
+  hail: { high: [16, 22], mid: [5, 23], low: [2, 9] },
+  wind: { high: [19, 21], mid: [16, 23], low: [3, 11] }
 };
+// Words follow the record: Strong 80% or more, Good 50, Fair 35, Long shot below that.
 const LABEL = {
   tornado: { high: "Fair", mid: "Long shot", low: "Long shot" },
-  hail: { high: "Good", mid: "Fair", low: "Weak" },
-  wind: { high: "Good", mid: "Fair", low: "Weak" },
+  hail: { high: "Good", mid: "Long shot", low: "Long shot" },
+  wind: { high: "Strong", mid: "Good", low: "Long shot" },
   winter: { high: "Strong", mid: "Fair", low: "Weak" }
 };
 const band = s => s >= 60 ? "high" : s >= 35 ? "mid" : "low";
@@ -85,7 +86,8 @@ function card(p, i) {
       : `<dt>Leave by</dt><dd>${p.leave < new Date() ? "Now" : when(p.leave)}</dd>`;
   }
   const conf = t.runs[1] ? `${t.confidence[0].toUpperCase() + t.confidence.slice(1)} (in ${t.runs[0]} of last ${t.runs[1]} runs)` : "Low (first run for this day)";
-  const spc = t.spc ? `<dt>SPC</dt><dd>${SPC[t.spc.cat] || esc(t.spc.cat)}${t.spc.prob ? `, ${t.spc.prob}% ${state.mode}` : ""}</dd>` : "";
+  const spc = t.spc ? `<dt>SPC</dt><dd>${SPC[t.spc.cat] || esc(t.spc.cat)}${t.spc.prob ? `, ${t.spc.prob}% ${state.mode}` : ""}</dd>`
+    : state.mode === "winter" ? "" : `<dt>SPC</dt><dd class="late">Not available. Ranked by the model alone</dd>`;
   const link = `https://radar.weather.gov/?settings=v1_${btoa(JSON.stringify({ agenda: { id: "weather", center: [t.lon, t.lat], zoom: 7 } }))}`;
   return `<article class="card${weak ? " weak" : ""}" data-lat="${t.lat}" data-lon="${t.lon}">
   <div class="top"><div><h2><span>${i + 1}</span> Near ${esc(t.near)}</h2>
@@ -127,7 +129,7 @@ function render() {
     const b = all[0];
     $("list").innerHTML = `<div class="empty"><h2>No ${what} target within ${Number(state.range).toLocaleString()} miles</h2><p>The best in the country is near ${esc(b.t.near)}${b.dist ? `, about ${Math.round(b.dist).toLocaleString()} miles away` : ""}. It scores ${b.t.score} of 100.</p><button type="button" id="any">Show any distance</button></div>`;
     $("any").onclick = () => setRange(9999);
-  } else $("list").innerHTML = `<div class="empty"><h2>No ${what} target</h2><p>Nothing in the country scores high enough to be worth a drive for this period. This updates every hour.</p></div>`;
+  } else $("list").innerHTML = `<div class="empty"><h2>No ${what} target</h2><p>${day.spc_top && day.spc_top[state.mode] === 0 ? `The Storm Prediction Center has no ${what} odds anywhere for this period.` : "Nothing in the country scores high enough to be worth a drive for this period."} This updates through the day.</p></div>`;
   const gen = new Date(state.data.generated), run = new Date(day.run);
   $("src").textContent = `Scored ${when(gen)} from the ${String(run.getUTCHours()).padStart(2, "0")}Z HRRR run. Covers ${when(new Date(day.start))} to ${when(new Date(day.end))}. Drive times are rough. Your maps app gives the real ETA.`;
   freshness();

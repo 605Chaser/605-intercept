@@ -13,10 +13,6 @@ import hrrr
 import science as sci
 import targets as tg
 
-VARIANTS = {
-    "base": dict(spc=False, blend=False),
-    "spc": dict(spc=True, blend=False),
-}
 KINDS = {
     "tornado": ("TORNADO",),
     "hail": ("HAIL",),
@@ -59,18 +55,13 @@ def main(day, outdir):
     H = lambda n: dt.timedelta(hours=n)
     run = dt.datetime.strptime(day, "%Y-%m-%d").replace(hour=12, tzinfo=tg.UTC)
     g = tg.scores(run, 1, 24)
-    older = []                               # run blending did not help, so older runs are skipped
     odds = {}
     for m, k in tg.SPC_KIND.items():
         layer = tg.spc_layer(1, k, f"{run:%Y%m%d}_1300")
         if layer is None:
             raise RuntimeError("No archived SPC outlook for " + day)
         odds[m] = tg.spc_grid(layer, g["lat"], g["lon"])
-    picks = {n: tg.targets_from(g, tg.combine(g, older, odds, o)) for n, o in VARIANTS.items()}
-    # Yardstick: no model at all, just the middle of SPC's highest odds.
-    only = {m: np.repeat(np.where(p > 0, 20 + tg.gaussian_filter(p, 4), 0)[None], 24, 0).astype("float32")
-            for m, p in odds.items()}
-    picks["spc_only"] = tg.targets_from(g, {**only, "winter": g["S"]["winter"] * 0})
+    picks = {"model_only": tg.targets_from(g), "live": tg.targets_from(g, odds)}
 
     obs, total = reports(run, run + H(24))
     summary = dict(day=day, all_reports=total, counts={m: len(o) for m, o in obs.items()},

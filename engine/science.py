@@ -124,17 +124,28 @@ def storm_length(refc, dx_km=3.0, dbz=40):
     return out
 
 
-# How much SPC's morning odds raise or lower a score. No odds at all cuts it hard.
-SPC_CURVE = {
-    "tornado": ([0, 2, 5, 10, 15, 30], [0.25, 0.60, 0.85, 1.00, 1.12, 1.20]),
-    "hail": ([0, 5, 15, 30, 45], [0.40, 0.75, 1.00, 1.12, 1.20]),
-    "wind": ([0, 5, 15, 30, 45], [0.40, 0.75, 1.00, 1.12, 1.20]),
+# How high a target can score, given SPC's highest odds in the country that day.
+SPC_CEILING = {
+    "tornado": ([2, 5, 10, 15, 30], [0.35, 0.55, 0.75, 0.90, 1.00]),
+    "hail": ([5, 15, 30, 45], [0.40, 0.65, 0.85, 1.00]),
+    "wind": ([5, 15, 30, 45], [0.40, 0.65, 0.85, 1.00]),
 }
+MODEL_WEIGHT = 0.7
 
 
-def spc_factor(mode, prob):
-    x, y = SPC_CURVE[mode]
-    return np.interp(prob, x, y)
+def anchored_rank(mode, model, odds):
+    """SPC's odds pick the area. The model picks the spot inside it.
+
+    model and odds are 2-D grids. Returns 0-100, and 0 wherever SPC has no odds.
+    """
+    from scipy.ndimage import gaussian_filter
+    if odds.max() <= 0:
+        return np.zeros(odds.shape)
+    p = gaussian_filter(odds, 4)
+    p = np.where(odds > 0, p / p.max(), 0)
+    c = np.where(odds > 0, model, 0)
+    c = c / max(c.max(), 1e-9)
+    return 100 * np.interp(odds.max(), *SPC_CEILING[mode]) * p * (1 - MODEL_WEIGHT + MODEL_WEIGHT * c)
 
 
 def solar_elevation(lat, lon, when):
