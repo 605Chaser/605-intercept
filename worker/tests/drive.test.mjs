@@ -92,7 +92,7 @@ world.model.days[0].modes.tornado = [tgt];
 [s, j] = await call("drive", body); assert.equal(s, 200, JSON.stringify(j)); assert.equal(j.drive.to, "Rapid City, SD");
 assert(!JSON.stringify(j).includes("43.7"), "the route is never sent back");
 [s] = await call("watch", { sub, target: tgt }); assert.equal(s, 200);
-await sleep(3500); let got = taken(); assert.equal(got.length, 1, "one alert for both: " + got); console.log(got[0]); assert.match(got[0], /^On your drive: Tornado Warning: Near Mile 30, SD.*Also: Blizzard Warning near Mile 240, SD/);
+await sleep(3500); let got = taken(); assert.equal(got.length, 1, "one alert for both: " + got); console.log(got[0]); assert.match(got[0], /^Tornado Warning ahead: Near Mile 30, SD.*Also: Blizzard Warning near Mile 240, SD/);
 await sleep(60000); assert.deepEqual(taken(), [], "nothing is repeated");
 [s, j] = await call("status", { endpoint: sub.endpoint }); assert(Date.now() - j.lastNws < 7e4 && Date.now() - j.lastRoad < 13e4);
 await call("unwatch", { endpoint: sub.endpoint, id: j.watching[0].id });

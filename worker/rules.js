@@ -153,11 +153,11 @@ export function driveHits(d, feats, now) {
 export function driveMessage(hits, tz, now) {
   const h = hits[0], day = h.ends - now > 12 * HOUR;
   const time = h.begins > now + HOUR ? `, from ${clock(h.begins, tz, true)}` : `, until ${clock(h.ends, tz, day)}`;
-  const far = h.ahead > 20 ? ` Roughly ${h.ahead} mi ahead if you have kept moving.` : " Close to where you should be by now.";
+  const far = h.ahead > 20 ? ` About ${h.ahead.toLocaleString("en-US")} mi ahead.` : " Close to you by now.";
   const others = hits.slice(1, 3).map(x => `${x.event} near ${x.town}`), more = hits.length - 1 - others.length;
   return {
-    title: `On your drive: ${h.event}`,
-    body: `Near ${h.town}${time}.${far}${others.length ? ` Also: ${others.join(", ")}${more ? ` and ${more} more` : ""}.` : ""} ${h.road ? "Check road reports before you go on." : "Do not drive into it. Check live radar."}`,
+    title: `${h.event} ahead`,
+    body: `Near ${h.town}${time}.${far} ${h.road ? "Check roads first." : "Do not drive into it. Check radar."}${others.length ? ` Also: ${others.join(", ")}${more ? ` and ${more} more` : ""}.` : ""}`,
     tag: h.key
   };
 }
