@@ -1,0 +1,2 @@
+Possible issue encountered when converting Shape #415 to GeoJSON: Shapefile format requires that all polygon interior holes be contained by an exterior ring, but the Shape contained interior holes (defined by counter-clockwise orientation in the shapefile format) that were orphaned, i.e. not contained by any exterior rings. The rings were still included but were encoded as GeoJSON exterior rings instead of holes.
+2025-02-11 missing [] most observed 13.2 warned blocks [('Hillsville, VA', 69), ('Altavista, VA', 51), ('Chapman, KS', 44)]
