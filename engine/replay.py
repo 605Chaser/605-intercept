@@ -14,10 +14,10 @@ import science as sci
 import targets as tg
 
 VARIANTS = {
-    "base": dict(mode=False, boundary=False),
-    "mode": dict(mode=True, boundary=False),
-    "boundary": dict(mode=False, boundary=True),
-    "both": dict(mode=True, boundary=True),
+    "base": dict(spc=False, blend=False),
+    "spc": dict(spc=True, blend=False),
+    "blend": dict(spc=False, blend=True),
+    "both": dict(spc=True, blend=True),
 }
 KINDS = {
     "tornado": ("TORNADO",),
@@ -58,16 +58,34 @@ def check(t, o):
 
 
 def main(day, outdir):
+    H = lambda n: dt.timedelta(hours=n)
     run = dt.datetime.strptime(day, "%Y-%m-%d").replace(hour=12, tzinfo=tg.UTC)
-    res = tg.analyse(run, 1, 24, variants=VARIANTS)
-    obs, total = reports(run, run + dt.timedelta(hours=24))
-    summary = dict(day=day, all_reports=total, counts={m: len(o) for m, o in obs.items()}, variants={})
-    for name, modes in res["variants"].items():
+    g = tg.scores(run, 1, 24)
+    older = []
+    for back in (6, 12):                     # what you would also have had that morning
+        o = tg.scores(run - H(back), 1 + back, 24 + back, severe_only=True)
+        older.append((o["valid"], o["S"]))
+    odds = {}
+    for m, k in tg.SPC_KIND.items():
+        layer = tg.spc_layer(1, k, f"{run:%Y%m%d}_1300")
+        if layer is None:
+            raise RuntimeError("No archived SPC outlook for " + day)
+        odds[m] = tg.spc_grid(layer, g["lat"], g["lon"])
+    picks = {n: tg.targets_from(g, tg.combine(g, older, odds, o)) for n, o in VARIANTS.items()}
+    # Yardstick: no model at all, just the middle of SPC's highest odds.
+    only = {m: np.repeat(np.where(p > 0, 20 + tg.gaussian_filter(p, 4), 0)[None], 24, 0).astype("float32")
+            for m, p in odds.items()}
+    picks["spc_only"] = tg.targets_from(g, {**only, "winter": g["S"]["winter"] * 0})
+
+    obs, total = reports(run, run + H(24))
+    summary = dict(day=day, all_reports=total, counts={m: len(o) for m, o in obs.items()},
+                   spc_max={m: float(p.max()) for m, p in odds.items()}, missing=g["missing"], variants={})
+    for name, modes in picks.items():
         summary["variants"][name] = {m: [dict(
             near=t["near"], score=t["score"], start=t["start"][11:16], end=t["end"][11:16],
-            boundary=t["values"]["boundary"], storm_km=t["values"]["storm_km"], **check(t, obs[m]))
-            for t in modes[m][:5]] for m in tg.MODES}
-    summary["peaks"], summary["missing"] = res["peaks"], res["missing"]
+            spc=round(float(odds[m][np.unravel_index(int(np.argmin(sci.miles(t["lat"], t["lon"], g["lat"], g["lon"]))),
+                                                     g["lat"].shape)])) if m in odds else None,
+            **check(t, obs[m])) for t in modes[m][:5]] for m in tg.MODES}
     os.makedirs(outdir, exist_ok=True)
     with open(f"{outdir}/{day}.json", "w") as fp:
         json.dump(summary, fp, separators=(",", ":"))

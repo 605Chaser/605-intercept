@@ -8,7 +8,7 @@ from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 from scipy.ndimage import gaussian_filter, maximum_filter, uniform_filter
-from shapely import contains_xy
+from shapely import contains_xy, make_valid
 from shapely.geometry import shape
 
 import hrrr
@@ -21,10 +21,9 @@ SEVERE = ("tornado", "hail", "wind")
 MIN_SCORE = {"tornado": 12, "hail": 15, "wind": 15, "winter": 15}
 SEPARATION_MI = 80
 MAX_TARGETS = 12
-# Which extra ingredients count in the live scores. In the 36-day replay comparison (see README)
-# storm mode did not help tornado or hail targets, and neither did boundaries, so both stay out
-# of those scores. Storm mode counts for wind only.
-OPTS = dict(wind_mode=True)
+# How the live scores are built. Set from the replay comparison (see README).
+OPTS = dict(spc=False, blend=False)
+BLEND = (0.5, 0.3, 0.2)      # newest run, then runs about 6 and 12 hours older
 UTC = dt.timezone.utc
 warnings.filterwarnings("ignore", message="All-NaN")
 warnings.filterwarnings("ignore", message="Mean of empty")
@@ -58,13 +57,12 @@ def reduce_hour(f):
     o.update({n: blocks(g(n), "max") for n in ("uh25", "uh02", "refc", "hail", "wind10")})
     length = sci.storm_length(g("refc"))
     o["echo"], o["echolen"] = blocks(length > 0, "mean"), blocks(length, "mean")
-    o["bnd"] = blocks(sci.boundary_strength(g("u10"), g("v10"), g("t2"), g("td2"), g("psfc"), g("refc")), 95)
     return {k: v.astype("float32") for k, v in o.items()}
 
 
 def _job(a):
-    run, fh = a
-    f, missing = hrrr.fetch_hour(run, fh)
+    run, fh, names = a
+    f, missing = hrrr.fetch_hour(run, fh, names)
     return fh, reduce_hour(f), missing
 
 
@@ -79,27 +77,9 @@ def echo_length(h):
     return np.where(n > 0.005, t / np.maximum(n, 1e-6), np.nan)
 
 
-def adjust(hours, i, opts):
-    """Multipliers for tornado, hail and wind from storm mode and nearby boundaries."""
-    k = dict(tornado=1.0, hail=1.0, wind=1.0)
-    ln = echo_length(hours[i])
-    lone = np.where(np.isfinite(ln), 1 - sci.ramp(ln, 60, 180), 0.5)
-    if opts.get("mode"):
-        k["tornado"] = 0.7 + 0.4 * lone
-        k["hail"] = 0.85 + 0.25 * lone
-    if opts.get("mode") or opts.get("wind_mode"):
-        k["wind"] = 1.1 - 0.3 * lone
-    if opts.get("boundary"):
-        b = np.max([near(h["bnd"]) for h in hours[max(0, i - 3):i + 1]], axis=0)
-        k["tornado"] = k["tornado"] * (0.85 + 0.3 * b)
-        k["hail"] = k["hail"] * (0.9 + 0.2 * b)
-    return k
-
-
-def score_hours(hours, valid, lat, lon, opts=None):
+def score_hours(hours, valid, lat, lon):
     """hours: list of block dicts in time order -> {mode: (H, ny, nx)}, extras."""
     H = len(hours)
-    opts = OPTS if opts is None else opts
     out = {m: np.zeros((H,) + lat.shape, "float32") for m in MODES}
     get = lambda n: np.stack([h[n] for h in hours])
     snow_in = np.nan_to_num(get("asnow")) * 39.37
@@ -113,9 +93,12 @@ def score_hours(hours, valid, lat, lon, opts=None):
         out["hail"][i] = sci.hail_score(h["ship"], uh25, hail_mm, refc)
         out["wind"][i] = sci.wind_score(h["mucape"], h["shear6"], gust, refc)
         day = 0.55 + 0.45 * sci.ramp(sci.solar_elevation(lat, lon, valid[i]), -6, 0)
-        k = adjust(hours, i, opts)
+        # A line of storms favors wind; separate storms do not.
+        ln = echo_length(h)
+        lone = np.where(np.isfinite(ln), 1 - sci.ramp(ln, 60, 180), 0.5)
+        out["wind"][i] = np.minimum(out["wind"][i] * (1.1 - 0.3 * lone), 100)
         for m in SEVERE:
-            out[m][i] = np.minimum(out[m][i] * k[m], 100) * day
+            out[m][i] *= day
         # accumulation centred on this hour, clipped to the hours we have
         a, b = max(0, i - 3), min(H - 1, i + 3)
         if b - a < 6:
@@ -129,6 +112,41 @@ def score_hours(hours, valid, lat, lon, opts=None):
     for m in MODES:
         out[m] = np.nan_to_num(out[m])
     return out, ex
+
+
+def blend(S, valid, older):
+    """Average the severe scores with older runs of the same hours.
+
+    older: up to two (valid times, scores) pairs, newest first. Older runs are smoothed a
+    little, because a storm shifted by one county between runs is still the same storm.
+    """
+    out = dict(S)
+    for m in SEVERE:
+        out[m] = np.empty_like(S[m])
+        for i, t in enumerate(valid):
+            tot, w = BLEND[0] * S[m][i], BLEND[0]
+            for k, (tv, So) in zip(BLEND[1:], older):
+                if t in tv:
+                    tot, w = tot + k * gaussian_filter(So[m][tv.index(t)].astype("float32"), 1), w + k
+            out[m][i] = tot / w
+    return out
+
+
+def spc_grid(layer, lat, lon):
+    """Outlook odds in percent on the block grid, with the contour edges softened."""
+    p = np.zeros(lat.shape)
+    for label, geom in layer:
+        if label.replace(".", "", 1).isdigit():
+            p = np.where(contains_xy(geom, lon, lat), np.maximum(p, float(label) * 100), p)
+    return p
+
+
+def apply_spc(S, odds):
+    out = dict(S)
+    for m, p in odds.items():
+        if p is not None:
+            out[m] = np.minimum(S[m] * sci.spc_factor(m, gaussian_filter(p, 1.5)), 100).astype("float32")
+    return out
 
 
 def land_mask(lat, lon):
@@ -243,8 +261,7 @@ def find_targets(mode, S, hours, ex, valid, lat, lon, mask, places):
                  rate_in=float(ex["rate"][max(k - 3, 0):k + 4, sl[0], sl[1]].max()))
         x = {n: (round(v, 2) if np.isfinite(v) else 0.0) for n, v in x.items()}
         ln = float(echo_length(h)[j, i])
-        b_near = float(max(np.nanmax(q["bnd"][sl]) for q in hours[max(0, k - 3):k + 1]))
-        x["boundary"], x["storm_km"] = round(b_near, 2), round(ln) if np.isfinite(ln) else 0
+        x["storm_km"] = round(ln) if np.isfinite(ln) else 0
         u, v = md("ustm"), md("vstm")
         town, dist = places.nearest(la, lo)
         st = staging(mode, la, lo, u, v, places)
@@ -261,13 +278,15 @@ def find_targets(mode, S, hours, ex, valid, lat, lon, mask, places):
     return out
 
 
-def analyse(run, f_first, f_last, workers=4, log=print, variants=None):
+def scores(run, f_first, f_last, workers=4, log=print, severe_only=False):
+    """Download and score one stretch of one HRRR run."""
     lat, lon = hrrr.grid(run, f_first)
     rot = np.sin(np.radians(38.5)) * np.radians(lon + 97.5)   # grid wind -> true wind
     blat, blon, brot = (blocks(a, "mean") for a in (lat, lon, rot))
     fhs = list(range(f_first, f_last + 1))
+    names = [n for n in hrrr.FIELDS if not (severe_only and n in hrrr.WINTER_ONLY)]
     with ProcessPoolExecutor(workers) as ex:
-        res = sorted(ex.map(_job, [(run, f) for f in fhs]), key=lambda r: r[0])
+        res = sorted(ex.map(_job, [(run, f, names) for f in fhs]), key=lambda r: r[0])
     miss = sorted({m for r in res for m in r[2]})
     if miss:
         log("Fields missing from HRRR:", miss)
@@ -277,36 +296,43 @@ def analyse(run, f_first, f_last, workers=4, log=print, variants=None):
         h["ustm"] = u * np.cos(brot) + v * np.sin(brot)
         h["vstm"] = -u * np.sin(brot) + v * np.cos(brot)
     valid = [run + dt.timedelta(hours=f) for f in fhs]
-    mask, places = land_mask(blat, blon), Places()
+    S, extra = score_hours(hours, valid, blat, blon)
+    return dict(run=run, hours=hours, valid=valid, S=S, extra=extra, lat=blat, lon=blon, missing=miss)
 
-    def pick(opts):
-        S, extra = score_hours(hours, valid, blat, blon, opts)
-        return {m: find_targets(m, S[m], hours, extra, valid, blat, blon, mask, places) for m in MODES}
-    modes = pick(OPTS)
-    peaks = {n: round(float(np.nanmax([np.nanmax(h[n]) for h in hours])), 3) for n in hours[0]}
-    return dict(run=run.isoformat(), start=valid[0].isoformat(), end=valid[-1].isoformat(),
-                missing=miss, modes=modes, peaks=peaks,
-                **({"variants": {n: pick(o) for n, o in variants.items()}} if variants else {}))
+
+def targets_from(g, S):
+    mask, places = land_mask(g["lat"], g["lon"]), Places()
+    return {m: find_targets(m, S[m], g["hours"], g["extra"], g["valid"], g["lat"], g["lon"], mask, places)
+            for m in MODES}
+
+
+def combine(g, older, odds, opts=None):
+    opts = OPTS if opts is None else opts
+    S = blend(g["S"], g["valid"], older) if opts.get("blend") else g["S"]
+    return apply_spc(S, odds) if opts.get("spc") else S
 
 
 # ---------- live run ----------
 
+SPC_KIND = {"tornado": "torn", "hail": "hail", "wind": "wind"}
 SPC_RANK = {"TSTM": 1, "MRGL": 2, "SLGT": 3, "ENH": 4, "MDT": 5, "HIGH": 6}
 
 
-def spc_layer(day, kind):
+def spc_layer(day, kind, stamp=None):
+    """Current outlook, or an archived one when stamp is given (such as 20240426_1300)."""
+    base = "https://www.spc.noaa.gov/products/outlook"
+    url = (f"{base}/archive/{stamp[:4]}/day{day}otlk_{stamp}_{kind}.nolyr.geojson" if stamp
+           else f"{base}/day{day}otlk_{kind}.nolyr.geojson")
     try:
-        raw = hrrr.http(f"https://www.spc.noaa.gov/products/outlook/day{day}otlk_{kind}.nolyr.geojson", tries=2)
-        return [(f["properties"].get("LABEL", ""), shape(f["geometry"]))
+        raw = hrrr.http(url, tries=3)
+        return [(f["properties"].get("LABEL", ""), make_valid(shape(f["geometry"])))
                 for f in json.loads(raw)["features"] if f.get("geometry")]
     except Exception as e:
-        print("SPC layer unavailable:", day, kind, e)
+        print("SPC layer unavailable:", url, e)
         return None
 
 
-def add_spc(modes, day):
-    cat = spc_layer(day, "cat")
-    probs = {m: spc_layer(day, k) for m, k in (("tornado", "torn"), ("hail", "hail"), ("wind", "wind"))}
+def add_spc(modes, cat, probs):
     for m in SEVERE:
         for t in modes[m]:
             if cat is None:

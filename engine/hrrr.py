@@ -18,7 +18,6 @@ FIELDS = {
     "mlcin": ("CIN", f"90-0 {MB}", "inst"),
     "mucape": ("CAPE", f"255-0 {MB}", "inst"),
     "srh1": ("HLCY", f"1000-0 {AG}", "inst"),
-    "srh3": ("HLCY", f"3000-0 {AG}", "inst"),
     "su6": ("VUCSH", f"0-6000 {AG}", "inst"),
     "sv6": ("VVCSH", f"0-6000 {AG}", "inst"),
     "uh25": ("MXUPHL", f"5000-2000 {AG}", "max"),
@@ -38,8 +37,6 @@ FIELDS = {
     "asnow": ("ASNOW", "surface", "acc"),
     "frzr": ("FRZR", "surface", "acc"),
     "ustm": ("USTM", f"0-6000 {AG}", "inst"),
-    "u10": ("UGRD", f"10 {AG}", "inst"),
-    "v10": ("VGRD", f"10 {AG}", "inst"),
     "vstm": ("VSTM", f"0-6000 {AG}", "inst"),
 }
 
@@ -103,7 +100,7 @@ def pick(rows, var, lev, kind):
 def decode(buf, sub=0, coords=False):
     import eccodes as ec
     ec.codes_grib_multi_support_on()
-    pos, k = 0, 0
+    k = 0
     # A byte range normally holds one message; walk on for packed U/V pairs.
     import tempfile
     with tempfile.TemporaryFile() as f:
@@ -129,6 +126,10 @@ def decode(buf, sub=0, coords=False):
         return v, lat, np.where(lon > 180, lon - 360, lon)
     finally:
         ec.codes_release(h)
+
+
+# The severe scores do not need these, so older runs skip them.
+WINTER_ONLY = {"gust", "vis", "asnow", "frzr"}
 
 
 def fetch_hour(run, fh, names=None):

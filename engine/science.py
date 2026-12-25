@@ -100,31 +100,12 @@ def winter_score(snow6_in, rate_in, gust_mph, vis_mi, ice6_in, t2f):
     return 100.0 * np.clip(np.maximum(snowy, ice) * cold, 0.0, 1.0)
 
 
-def boundary_strength(u, v, t2, td2, psfc, refc, dx_km=3.0):
-    """0 to 1: surface convergence lined up with a moisture or temperature gradient.
-
-    Finds fronts, drylines and old outflow. Ground already under storms is left
-    out, so a storm's own outflow does not count as the boundary that made it.
-    """
-    from scipy.ndimage import gaussian_filter, maximum_filter
-    sm = lambda a: gaussian_filter(np.nan_to_num(a, nan=float(np.nanmean(a))), 4)
-    us, vs = sm(u), sm(v)
-    m = dx_km * 1000.0
-    conv = -(np.gradient(us, m, axis=1) + np.gradient(vs, m, axis=0)) * 1e5
-    q = mixing_ratio(td2, psfc)
-    thv = t2 * (100000.0 / psfc) ** 0.2857 * (1 + 0.00061 * q)
-    grad = lambda a: np.hypot(np.gradient(a, dx_km, axis=0), np.gradient(a, dx_km, axis=1)) * 100.0
-    sharp = np.maximum(ramp(grad(sm(q)), 2, 10), ramp(grad(sm(thv)), 2, 10))
-    stormy = maximum_filter(np.nan_to_num(refc), size=9) >= 30
-    return np.where(stormy, 0.0, ramp(conv, 4, 20) * sharp)
-
-
 def storm_length(refc, dx_km=3.0, dbz=40):
     """Length in km of the 40 dBZ echo each point belongs to (0 where there is none).
 
     A lone supercell is short. A squall line is long.
     """
-    from scipy.ndimage import label, mean
+    from scipy.ndimage import label
     mask = np.nan_to_num(refc) >= dbz
     lab, n = label(mask, structure=np.ones((3, 3)))
     out = np.zeros(refc.shape, "float32")
@@ -141,6 +122,19 @@ def storm_length(refc, dx_km=3.0, dbz=40):
     big = (jj + ii) / 2 + np.sqrt(((jj - ii) / 2) ** 2 + ji ** 2)
     out[j, i] = (np.maximum(np.sqrt(12 * big), 1) * dx_km)[k]
     return out
+
+
+# How much SPC's morning odds raise or lower a score. No odds at all cuts it hard.
+SPC_CURVE = {
+    "tornado": ([0, 2, 5, 10, 15, 30], [0.25, 0.60, 0.85, 1.00, 1.12, 1.20]),
+    "hail": ([0, 5, 15, 30, 45], [0.40, 0.75, 1.00, 1.12, 1.20]),
+    "wind": ([0, 5, 15, 30, 45], [0.40, 0.75, 1.00, 1.12, 1.20]),
+}
+
+
+def spc_factor(mode, prob):
+    x, y = SPC_CURVE[mode]
+    return np.interp(prob, x, y)
 
 
 def solar_elevation(lat, lon, when):
