@@ -1,0 +1,5 @@
+2021-03-17 missing set() stations 2534 blizzard 3h+ 3 near 3h+ 4 most ice 0.07999999821186066 warned [115, 0, 64] lsr 18 model white 100.0 bytes 755311
+2023-02-01 missing set() stations 2521 blizzard 3h+ 1 near 3h+ 2 most ice 0.15000000596046448 warned [0, 463, 237] lsr 202 model white 16.0 bytes 725730
+Possible issue encountered when converting Shape #390 to GeoJSON: Shapefile format requires that all polygon interior holes be contained by an exterior ring, but the Shape contained interior holes (defined by counter-clockwise orientation in the shapefile format) that were orphaned, i.e. not contained by any exterior rings. The rings were still included but were encoded as GeoJSON exterior rings instead of holes.
+2025-01-20 missing set() stations 2554 blizzard 3h+ 2 near 3h+ 5 most ice 0.14000000059604645 warned [29, 0, 444] lsr 16 model white 83.0 bytes 684645
+2026-10-22 missing set() stations 2608 blizzard 3h+ 1 near 3h+ 1 most ice 0.019999999552965164 warned [0, 0, 0] lsr 0 model white 57.0 bytes 685064

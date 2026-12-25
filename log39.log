@@ -1,0 +1,5 @@
+Possible issue encountered when converting Shape #180 to GeoJSON: Shapefile format requires that all polygon interior holes be contained by an exterior ring, but the Shape contained interior holes (defined by counter-clockwise orientation in the shapefile format) that were orphaned, i.e. not contained by any exterior rings. The rings were still included but were encoded as GeoJSON exterior rings instead of holes.
+2022-01-21 missing set() stations 2532 blizzard 3h+ 8 near 3h+ 15 most ice 0.18000000715255737 warned [0, 29, 148] lsr 176 model white 89.0 bytes 760211
+2023-04-04 missing set() stations 2555 blizzard 3h+ 5 near 3h+ 17 most ice 0.6299999952316284 warned [513, 54, 545] lsr 55 model white 100.0 bytes 833458
+2025-03-18 missing set() stations 2581 blizzard 3h+ 10 near 3h+ 16 most ice 0.05999999865889549 warned [359, 0, 203] lsr 7 model white 100.0 bytes 766255
+2026-11-12 missing set() stations 2612 blizzard 3h+ 0 near 3h+ 0 most ice 0.05000000074505806 warned [0, 0, 5] lsr 0 model white 70.0 bytes 670254
