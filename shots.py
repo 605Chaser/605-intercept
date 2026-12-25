@@ -9,7 +9,9 @@ with sync_playwright() as p:
     c=b.new_context(viewport=dict(width=402,height=690),device_scale_factor=2,geolocation=dict(latitude=43.43,longitude=-96.7),permissions=['geolocation'],timezone_id='America/Chicago',service_workers='block')
     g=c.new_page();g.on('pageerror',lambda e:say('ERR',e));g.on('console',lambda m:say(m.type,m.text[:300]) if m.type in('error','warning') and 'GPU stall' not in m.text else None);g.goto(B+'?storm=derecho')
     g.wait_for_function("window.radarTest&&radarTest.frames.length>=10",timeout=60000)
-    for z,ce in ((4.5,[-97,42]),(6,[-97.2,43.5]),(6.6,[-97.2,43.5]),(7.3,[-97.2,43.5]),(8.6,[-98.4,43.6]),(10.5,[-98.4,43.6]),(12.5,[-96.75,43.5])):
-        g.evaluate("([z,c])=>radarTest.map.jumpTo({zoom:z,center:c})",[z,ce]);g.wait_for_timeout(5000);g.screenshot(path=f'out/z{z}.png')
-        say(z,'towns shown',g.evaluate("new Set(radarTest.map.queryRenderedFeatures().filter(f=>['towns','places'].includes(f.layer.id)).map(f=>f.properties.n||f.properties.name)).size"))
-    g.evaluate("radarTest.map.jumpTo({zoom:7.6,center:[-96.9,43.7]})");g.click('#opt');g.wait_for_timeout(3000);g.screenshot(path='out/opt.png')
+    def go(n,z,ce,w=5000): g.evaluate("([z,c])=>radarTest.map.jumpTo({zoom:z,center:c})",[z,ce]);g.wait_for_timeout(w);g.screenshot(path=f'out/{n}.png')
+    go('d66',6.6,[-97.2,43.5]);go('d86',8.6,[-96.9,43.6])
+    g.click('#opt');g.select_option('#base','sat');g.wait_for_timeout(1000);g.screenshot(path='out/opt.png');g.click('#opt')
+    go('s76',7.6,[-96.9,43.7],8000);g.click('[data-p=N0G]');g.wait_for_timeout(8000);g.screenshot(path='out/svel.png')
+    g.click('[data-p=N0B]');g.click('#opt');g.select_option('#when','');g.click('#opt');g.wait_for_function("radarTest.frames.length>=5",timeout=60000);go('live',9.6,[-96.25,43.72],6000)
+    g.click('#opt');g.select_option('#base','dark');g.click('#opt');go('lived',9.6,[-96.25,43.72])
