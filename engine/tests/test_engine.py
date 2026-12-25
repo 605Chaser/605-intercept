@@ -159,3 +159,25 @@ def test_since_compares_with_a_run_three_hours_older():
     fresh = dict(tornado=[dict(lat=37.4, lon=-97.2, score=66)])
     tg.add_since(fresh, "2027-05-02", "2027-05-01T18:00:00+00:00", hist)
     assert "since" not in fresh["tornado"][0]
+
+
+def test_join_continues_the_snow_total_from_another_run():
+    t0 = dt.datetime(2026, 12, 25, 12, tzinfo=dt.timezone.utc)
+    lat, lon = np.full((4, 4), 43.5), np.full((4, 4), -96.7)
+    names = ("stp ship mlcape mucape srh1 shear6 gust mlcin lcl lr t2 vis asnow frzr ustm vstm uh25 uh02 refc hail wind10 echo echolen").split()
+
+    def part(first, n, total):
+        hours = []
+        for i in range(n):
+            h = {k: np.zeros((4, 4), "float32") for k in names}
+            h["asnow"] += total + 0.02 * i
+            h["t2"] += 263
+            h["vis"] += 800
+            h["gust"] += 15
+            hours.append(h)
+        return dict(hours=hours, valid=[t0 + dt.timedelta(hours=first + i) for i in range(n)], lat=lat, lon=lon, run=t0)
+    g = tg.join(part(1, 12, 0.0), part(12, 7, 5.0))       # the second run has its own, larger total
+    snow = [float(h["asnow"][0, 0]) for h in g["hours"]]
+    assert len(g["valid"]) == 18 and all((b - a).total_seconds() == 3600 for a, b in zip(g["valid"], g["valid"][1:]))
+    assert np.allclose(np.diff(snow), 0.02, atol=1e-5)
+    assert g["S"]["winter"].shape[0] == 18 and g["S"]["winter"][-1].max() > 0

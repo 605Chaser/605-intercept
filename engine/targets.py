@@ -22,7 +22,7 @@ SEVERE = ("tornado", "hail", "wind")
 MIN_SCORE = {"tornado": 12, "hail": 15, "wind": 15, "winter": 15}
 SEPARATION_MI = 80
 MAX_TARGETS = 12
-VERSION = 5                  # raise when scoring changes, so saved results are not mixed
+VERSION = 6                  # raise when scoring changes, so saved results are not mixed
 UTC = dt.timezone.utc
 warnings.filterwarnings("ignore", message="All-NaN")
 warnings.filterwarnings("ignore", message="Mean of empty")
@@ -308,6 +308,18 @@ def scores(run, f_first, f_last, workers=4, log=print, names=None, model="hrrr")
     return dict(run=run, hours=hours, valid=valid, S=S, extra=extra, lat=blat, lon=blon, missing=miss)
 
 
+def join(g, later):
+    """Add hours from a second run onto the end of g. later starts one hour early, to line up the running totals."""
+    base, last = later["hours"][0], g["hours"][-1]
+    more = later["hours"][1:]
+    for h in more:
+        for n in ("asnow", "frzr"):
+            h[n] = np.nan_to_num(last[n]) + np.maximum(np.nan_to_num(h[n]) - np.nan_to_num(base[n]), 0)
+    hours, valid = g["hours"] + more, g["valid"] + later["valid"][1:]
+    S, extra = score_hours(hours, valid, g["lat"], g["lon"])
+    return dict(g, hours=hours, valid=valid, S=S, extra=extra)
+
+
 def targets_from(g, odds=None, snow=None):
     """odds: {mode: grid or None}, for severe. snow: ensemble grids, for winter."""
     mask, places, odds = land_mask(g["lat"], g["lon"]), Places(), odds or {}
@@ -324,9 +336,19 @@ def ensemble_snow(run, begin, end):
         return None
 
 
-def analyse(run, f_first, f_last, spc_day, ens=None):
-    """Score one stretch of a run, using SPC's outlook and the snow ensemble when there are any."""
+def analyse(run, f_first, f_last, spc_day, ens=None, fill=None):
+    """Score one stretch of a run, using SPC's outlook and the snow ensemble when there are any.
+
+    fill: (run, first hour, last hour) of a longer run that covers the time after this one ends.
+    """
     g = scores(run, f_first, f_last)
+    filled = None
+    if fill:
+        try:
+            g = join(g, scores(fill[0], fill[1] - 1, fill[2]))
+            filled = dict(run=fill[0].isoformat(), start=(run + dt.timedelta(hours=f_last)).isoformat())
+        except Exception as e:
+            print("Could not add the later hours:", e)
     cat, layers = None, {}
     if spc_day:
         cat = spc_layer(spc_day, "cat")
@@ -335,7 +357,7 @@ def analyse(run, f_first, f_last, spc_day, ens=None):
     snow = ensemble_snow(ens, g["valid"][0] - dt.timedelta(hours=1), g["valid"][-1]) if ens else None
     modes = targets_from(g, odds, snow)
     add_spc(modes, cat, layers)
-    return dict(run=run.isoformat(), ens_run=ens and ens.isoformat(), ensemble=snow is not None,
+    return dict(run=run.isoformat(), fill=filled, ens_run=ens and ens.isoformat(), ensemble=snow is not None,
                 start=g["valid"][0].isoformat(), end=g["valid"][-1].isoformat(),
                 spc_top={m: float(p.max()) for m, p in odds.items() if p is not None}, modes=modes)
 
@@ -453,7 +475,10 @@ def live(outdir):
         if (date, run.isoformat(), ens_run) in done:
             days.append(done[date, run.isoformat(), ens_run])
         elif b >= a:
-            d = analyse(run, a, b, spc_day(date), ens)
+            # Hourly runs stop at 18 hours. Use the newest 48-hour run for the rest of the period.
+            c = span(r2, run + dt.timedelta(hours=b)) + 1
+            fill = (r2, c, span(r2, end1)) if start < end1 and c <= span(r2, end1) else None
+            d = analyse(run, a, b, spc_day(date), ens, fill)
             d["date"] = date
             add_confidence(d["modes"], date, d["run"], history)
             add_since(d["modes"], date, d["run"], history)

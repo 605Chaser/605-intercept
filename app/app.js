@@ -155,7 +155,7 @@ function render() {
   state.plans = [...near];
   if (own) { state.plans.push(own); $("list").insertAdjacentHTML("afterbegin", mineCard(own, near, near.length)); }
   const gen = new Date(state.data.generated), run = new Date(day.run);
-  $("src").textContent = `Scored ${when(gen)} from the ${String(run.getUTCHours()).padStart(2, "0")}Z HRRR run${state.mode === "winter" ? (day.ensemble ? ` and the ${day.ens_run.slice(11, 13)}Z snow ensemble` :  new Date(day.end) - new Date(day.start) < 6 * 36e5 ? " alone, since under 6 hours are left in this period" : " alone. The snow ensemble was not available") : ""}. Covers ${when(new Date(day.start))} to ${when(new Date(day.end))}. Drive times are a range and Leave by uses the slow end, plus 45 minutes to spare. Your maps app gives the real ETA.`;
+  $("src").textContent = `Scored ${when(gen)} from the ${String(run.getUTCHours()).padStart(2, "0")}Z HRRR run${day.fill ? `, with the ${day.fill.run.slice(11, 13)}Z run for after ${when(new Date(day.fill.start))}` : ""}${state.mode === "winter" ? (day.ensemble ? ` and the ${day.ens_run.slice(11, 13)}Z snow ensemble` :  new Date(day.end) - new Date(day.start) < 6 * 36e5 ? " alone, since under 6 hours are left in this period" : " alone. The snow ensemble was not available") : ""}. Covers ${when(new Date(day.start))} to ${when(new Date(day.end))}. Drive times are a range and Leave by uses the slow end, plus 45 minutes to spare. Your maps app gives the real ETA.`;
   freshness();
   state.shown = state.plans.map(p => p.t);
   document.querySelectorAll("#list .card").forEach(el => { checkWarnings(el); checkDrive(el); });
