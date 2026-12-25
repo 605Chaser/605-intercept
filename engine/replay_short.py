@@ -118,3 +118,4 @@ if __name__ == "__main__":
             traceback.print_exc()
     json.dump(rows, open(f"{folder}/short-{sys.argv[1]}.json", "w"))
     print(len(rows), "rows")
+# full run
