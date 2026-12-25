@@ -1,0 +1,20 @@
+name: Probe
+on: { push: { branches: [probe] } }
+permissions: { contents: write }
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          mkdir out; cd out
+          t(){ echo "== $1"; curl -sL -m 40 -o f -w "%{http_code} %{size_download} %{content_type}\n" "$1"; head -c 500 f | tr -d '\000' | cat -v; echo; }
+          {
+          A=https://www.spc.noaa.gov/products/outlook/archive
+          for y in 2022/day1otlk_20220405 2025/day1otlk_20250403 2023/day1otlk_20230404; do for s in 1300_torn.nolyr.geojson 1300-geojson.zip 1300_torn.lyr.geojson 1300-shp.zip; do case $s in _*|1300*) t "$A/${y}_$s";; esac; done; done
+          curl -sL -o z.zip "$A/2023/day1otlk_20230404_1300-geojson.zip" && unzip -l z.zip
+          t "https://mesonet.agron.iastate.edu/api/1/nws/spc_outlook.geojson?day=1&valid=2023-04-04&cycle=13&outlook_type=C"
+          t "https://mesonet.agron.iastate.edu/cgi-bin/request/gis/spc_outlooks.py?d=1&type=C&sts=2023-04-04T12:00Z&ets=2023-04-04T14:00Z&geom=geom_nonoverlapping"
+          curl -sL https://mesonet.agron.iastate.edu/api/1/openapi.json | python3 -c "import json,sys;[print(k) for k in json.load(sys.stdin)['paths'] if 'spc' in k or 'outlook' in k]"
+          } > log.txt 2>&1 || true
+          rm -f f z.zip; git init -q -b probe-out; git config user.name bot; git config user.email actions@users.noreply.github.com; git add -A; git commit -qm x
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" probe-out
