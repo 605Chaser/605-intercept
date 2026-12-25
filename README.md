@@ -21,6 +21,12 @@ The scoring rules are in `engine/science.py`.
 watches and winter products every five minutes, and new model scoring every ten. It makes and keeps its own keys,
 and it never receives a phone's location. Test: `node worker/tests/alerts.test.mjs`.
 
+## Keeping targets fresh
+
+GitHub's own timer has been unreliable, so the Cloudflare Worker checks every 15 minutes and starts `score.yml`
+when targets are over 50 minutes old. It needs a secret named `GITHUB_KEY` in Cloudflare: a fine-grained GitHub token
+for this repo only, with Actions set to read and write. Never put it in this repo. Status: `/api/health`.
+
 ## Replay results
 
 Past days scored from the 12Z HRRR run and SPC's 13Z outlook, checked against local storm reports.

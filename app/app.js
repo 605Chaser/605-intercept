@@ -92,17 +92,18 @@ function card(p, i) {
   const spc = t.spc ? `<dt>SPC</dt><dd>${SPC[t.spc.cat] || esc(t.spc.cat)}${t.spc.prob ? `, ${t.spc.prob}% ${state.mode}` : ""}</dd>`
     : state.mode === "winter" ? "" : `<dt>SPC</dt><dd class="late">Not available. Ranked by the model alone</dd>`;
   const link = `https://radar.weather.gov/?settings=v1_${btoa(JSON.stringify({ agenda: { id: "weather", center: [t.lon, t.lat], zoom: 7 } }))}`;
-  return `<article class="card${weak ? " weak" : ""}" data-lat="${t.lat}" data-lon="${t.lon}">
+  return `<article class="card${weak ? " weak" : ""}" data-i="${i}" data-lat="${t.lat}" data-lon="${t.lon}">
   <div class="top"><div><h2><span>${i + 1}</span> Near ${esc(t.near)}</h2>
   <p class="sub">${when(p.start)} to ${when(p.end)}, best near ${clock(new Date(t.peak))}${t.dark ? ". After dark" : ""}</p></div>
   <div class="score"><b>${t.score}</b><small>${label}</small></div></div>
   <dl>${drive}<dt>Stage in</dt><dd>${esc(s.name)}</dd><dt>Track record</dt><dd>${record(state.mode, t.score)}</dd>${spc}
   ${t.motion ? `<dt>Storms move</dt><dd>${t.motion.toward} at ${t.motion.mph} mph</dd>` : ""}</dl>
   <div class="nws quiet">Checking NWS warnings</div>
+  <div class="nws drive" hidden></div>
   ${t.dark && state.mode !== "winter" ? `<p class="late" style="margin-bottom:12px">Peaks after dark. Storms and tornadoes are hard to see at night.</p>` : ""}
   ${state.mode === "tornado" && t.score < 60 ? `<p class="late" style="margin-bottom:12px">Not worth a drive for tornadoes. Targets under 60 hit only 16 of 106 days.</p>` : ""}
-  <a class="go" href="${navUrl(s)}" target="_blank" rel="noopener">Navigate to ${esc(s.name)}</a>
-  <button type="button" class="btn watch" data-i="${i}">Watch this target</button>
+  <div class="acts"><a class="go" href="${navUrl(s)}" target="_blank" rel="noopener">Navigate to ${esc(s.name)}</a>
+  <button type="button" class="btn watch" data-i="${i}">Watch this target</button></div>
   <details><summary>Why this spot</summary><ul>${t.why.map(w => `<li>${esc(w)}</li>`).join("")}</ul>
   <a href="${esc(link)}" target="_blank" rel="noopener">Radar here</a>
   ${state.mode === "winter" ? `<a href="https://www.google.com/search?q=511+road+conditions+${esc(s.name.slice(-2))}" target="_blank" rel="noopener">Road conditions</a>` : `<a href="https://www.spc.noaa.gov/products/outlook/" target="_blank" rel="noopener">SPC outlooks</a>`}</details></article>`;
@@ -138,7 +139,7 @@ function render() {
   $("src").textContent = `Scored ${when(gen)} from the ${String(run.getUTCHours()).padStart(2, "0")}Z HRRR run. Covers ${when(new Date(day.start))} to ${when(new Date(day.end))}. Drive times are a range and Leave by uses the slow end, plus 45 minutes to spare. Your maps app gives the real ETA.`;
   freshness();
   state.shown = near.map(p => p.t);
-  document.querySelectorAll("#list .card").forEach(checkWarnings);
+  document.querySelectorAll("#list .card").forEach(el => { checkWarnings(el); checkDrive(el); });
   if (window.paintAlerts) paintAlerts();
 }
 
@@ -148,8 +149,17 @@ function drawMap(all, near) {
   const m = state.me && xy(state.me.lat, state.me.lon);
   if (m && near[0]) { const q = xy(near[0].t.lat, near[0].t.lon); g += `<path class="path" d="M${m}L${q}"/>`; }
   all.filter(p => !near.includes(p)).forEach(p => { const q = xy(p.t.lat, p.t.lon); g += `<circle class="pin far" cx="${q[0]}" cy="${q[1]}" r="9"/>`; });
+  const spots = near.map(p => { const [x, y] = xy(p.t.lat, p.t.lon); return { x, y, x0: x, y0: y }; });
+  for (let n = 0; n < 60; n++) for (let i = 0; i < spots.length; i++) for (let j = 0; j < i; j++) {
+    const a = spots[i], b = spots[j], dx = a.x - b.x || 0.1, dy = a.y - b.y || 0.1, d = Math.hypot(dx, dy), need = 50 - d;
+    if (need > 0) { const k = need / d / 2; a.x += dx * k; a.y += dy * k; b.x -= dx * k; b.y -= dy * k; }
+  }
+  spots.forEach(p => {
+    p.x = Math.max(26, Math.min(949, p.x)); p.y = Math.max(26, Math.min(584, p.y));
+    if (Math.hypot(p.x - p.x0, p.y - p.y0) > 6) g += `<path class="lead" d="M${p.x0},${p.y0}L${p.x},${p.y}"/><circle class="dot" cx="${p.x0}" cy="${p.y0}" r="6"/>`;
+  });
   [...near].reverse().forEach(p => {
-    const q = xy(p.t.lat, p.t.lon);
+    const s = spots[near.indexOf(p)], q = [s.x, s.y];
     g += `<circle class="pin" cx="${q[0]}" cy="${q[1]}" r="23"/><text class="num" x="${q[0]}" y="${q[1] + 11}">${near.indexOf(p) + 1}</text>`;
   });
   if (m) g += `<circle class="me" cx="${m[0]}" cy="${m[1]}" r="12"/>`;
@@ -176,7 +186,7 @@ async function nws(lat, lon) {
   return list;
 }
 async function checkWarnings(el) {
-  const box = el.querySelector(".nws");
+  const box = el.querySelector(".nws:not(.drive)");
   try {
     const l = await nws(+el.dataset.lat, +el.dataset.lon);
     box.classList.toggle("quiet", !l.length);
@@ -184,6 +194,53 @@ async function checkWarnings(el) {
   } catch {
     box.classList.remove("quiet");
     box.textContent = "Could not check NWS alerts for this spot";
+  }
+}
+// Storm warnings drawn as polygons, nationwide, in one request shared by all cards.
+const STORM = ["Tornado Warning", "Severe Thunderstorm Warning", "Snow Squall Warning", "Flash Flood Warning"];
+let storms = { at: 0, list: null };
+async function stormWarnings() {
+  if (Date.now() - storms.at < 6e4) return storms.list;
+  const list = fetch(`https://api.weather.gov/alerts/active?status=actual&event=${encodeURIComponent(STORM.join(","))}`,
+    { headers: { Accept: "application/geo+json" }, signal: AbortSignal.timeout(20000) })
+    .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(j => j.features.filter(f => f.geometry && f.properties.messageType !== "Cancel").map(f => ({
+      event: f.properties.event, rings: f.geometry.type === "Polygon" ? [f.geometry.coordinates[0]] : f.geometry.coordinates.map(c => c[0]) })));
+  storms = { at: Date.now(), list };
+  list.catch(() => { storms.at = 0; });
+  return list;
+}
+function ringMiles(lat, lon, ring) {
+  const kx = 69.17 * Math.cos(lat * Math.PI / 180), p = ring.map(([x, y]) => [(x - lon) * kx, (y - lat) * 69.05]);
+  let inside = false, best = Infinity;
+  for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
+    const [x1, y1] = p[j], [x2, y2] = p[i], dx = x2 - x1, dy = y2 - y1;
+    if ((y1 > 0) !== (y2 > 0) && 0 < dx * -y1 / dy + x1) inside = !inside;
+    const t = Math.max(0, Math.min(1, -(x1 * dx + y1 * dy) / (dx * dx + dy * dy || 1)));
+    best = Math.min(best, Math.hypot(x1 + t * dx, y1 + t * dy));
+  }
+  return inside ? 0 : best;
+}
+const tally = l => STORM.map(e => [e, l.filter(w => w.event === e).length]).filter(x => x[1]).map(([e, n]) => n > 1 ? `${n} ${e}s` : e).join(", ");
+async function checkDrive(el) {
+  const box = el.querySelector(".drive"), t = state.shown[el.dataset.i];
+  if (!t) return;
+  try {
+    const all = await stormWarnings(), s = t.staging;
+    const dist = (la, lo, w) => Math.min(...w.rings.map(r => ringMiles(la, lo, r)));
+    const town = all.filter(w => dist(s.lat, s.lon, w) <= 10);
+    let way = [];
+    if (state.me) {
+      const n = Math.max(1, Math.ceil(miles(state.me.lat, state.me.lon, s.lat, s.lon) / 10));
+      way = all.filter(w => !town.includes(w) && Array.from({ length: n + 1 }, (_, i) => i / n)
+        .some(f => dist(state.me.lat + f * (s.lat - state.me.lat), state.me.lon + f * (s.lon - state.me.lon), w) <= 15));
+    }
+    box.hidden = !town.length && !way.length;
+    box.innerHTML = (town.length ? `<b>Do not head into ${esc(s.name)} right now.</b> ${tally(town)} at or near town. ` : "")
+      + (way.length ? `<b>Storms on the way.</b> ${tally(way)} near the straight line there. Check radar before you go.` : "");
+  } catch {
+    box.hidden = false;
+    box.textContent = "Could not check storm warnings on the way. Check radar before you go.";
   }
 }
 async function checkHere() {
