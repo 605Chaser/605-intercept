@@ -48,6 +48,7 @@ async function load(f, id) {
 }
 
 /* ---- map ---- */
+if (!document.createElement("canvas").getContext("webgl2")) { $("time").textContent = "No radar"; $("banner").hidden = false; $("banner").textContent = "This browser can't draw the radar. Update the phone or try Safari or Chrome."; throw new Error("no WebGL2"); }
 const map = new maplibregl.Map({ container: "map", style: { version: 8, sources: {}, layers: [{ id: "bg", type: "background", paint: { "background-color": "#0b0d10" } }] }, center: past?.at || [-96.73, 43.59], zoom: past?.zoom || 6.6, minZoom: 3, maxZoom: 15,
   dragRotate: false, pitchWithRotate: false, touchPitch: false, attributionControl: { compact: true, customAttribution: "Radar: NOAA NEXRAD data, drawn by 605 Chaser" } });
 map.touchZoomRotate.disableRotation(); map.keyboard.disableRotation?.();
