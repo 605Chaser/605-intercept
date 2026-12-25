@@ -85,9 +85,9 @@ function recheck(day) {
   return "";
 }
 const band = s => s >= 60 ? "high" : s >= 35 ? "mid" : "low";
+const recordOf = (mode, score) => RECORD[mode === "winter" && !state.data.days[state.day].ensemble ? "winterAlone" : mode]?.[band(score)];
 function record(mode, score) {
-  const day = state.data.days[state.day], set = RECORD[mode === "winter" && !day.ensemble ? "winterAlone" : mode];
-  const r = set && set[band(score)];
+  const r = recordOf(mode, score);
   return r ? `${mode === "winter" ? "6+ in of snow" : "Hit"} ${r[0]} of ${r[1]} days${mode === "winter" ? "" : ""}` : "Not tested enough yet";
 }
 const SPC = { NONE: "no thunder outlook", TSTM: "general thunder", MRGL: "Marginal", SLGT: "Slight", ENH: "Enhanced", MDT: "Moderate", HIGH: "High" };
@@ -155,7 +155,7 @@ function render() {
   state.plans = [...near];
   if (own) { state.plans.push(own); $("list").insertAdjacentHTML("afterbegin", mineCard(own, near, near.length)); }
   const gen = new Date(state.data.generated), run = new Date(day.run);
-  $("src").textContent = `Scored ${when(gen)} from the ${String(run.getUTCHours()).padStart(2, "0")}Z HRRR run${state.mode === "winter" ? (day.ensemble ? ` and the ${day.ens_run.slice(11, 13)}Z snow ensemble` : " alone. The snow ensemble was not available") : ""}. Covers ${when(new Date(day.start))} to ${when(new Date(day.end))}. Drive times are a range and Leave by uses the slow end, plus 45 minutes to spare. Your maps app gives the real ETA.`;
+  $("src").textContent = `Scored ${when(gen)} from the ${String(run.getUTCHours()).padStart(2, "0")}Z HRRR run${state.mode === "winter" ? (day.ensemble ? ` and the ${day.ens_run.slice(11, 13)}Z snow ensemble` :  day.ens_run ? " alone, since under 6 hours are left in this period" : " alone. The snow ensemble was not available") : ""}. Covers ${when(new Date(day.start))} to ${when(new Date(day.end))}. Drive times are a range and Leave by uses the slow end, plus 45 minutes to spare. Your maps app gives the real ETA.`;
   freshness();
   state.shown = state.plans.map(p => p.t);
   document.querySelectorAll("#list .card").forEach(el => { checkWarnings(el); checkDrive(el); });

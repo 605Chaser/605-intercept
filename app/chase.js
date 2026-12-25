@@ -10,7 +10,7 @@ function heading(a, b, c, d) {
 // A suggestion from the score, the timing and how far away you are. here = NWS alerts at the target.
 function doNow(p, here = []) {
   const t = p.t, m = state.mode, b = band(t.score), now = Date.now(), town = t.staging.name;
-  const good = /Good|Strong/.test(LABEL[m][b]), [hit, n] = RECORD[m][b];
+  const good = /Good|Strong/.test(LABEL[m][b]), [hit, n] = recordOf(m, t.score);
   const lifted = !good && m === "tornado" && t.score >= 35 && here.includes("Tornado Watch");
   const say = (act, word, text) => ({ act, word, text });
   if (now - new Date(state.data.generated) > 3 * HR) return say("hold", "Hold", "This data is old. Wait for an update before you decide.");
