@@ -64,6 +64,17 @@ tornado 9 to 8, hail 8 to 10, wind 11 to 21. Tornado hits did not improve, but i
   top tornado target within 50 miles on 35 of 86 days against 26, and 17 of 22 against 11 of 21 at a score of 60 or more.
   Hail 68 against 60 of 109, wind 80 against 79 of 116. These counts do not check the target's time window.
 
+### Current conditions check (RAP and stations)
+
+RAP analyses at 19Z and 21Z were nudged toward about 2,400 station readings, like SPC's mesoanalysis, on 123 past days
+(code in the `replay` branch, `engine/reality.py`). Judged on reports after that hour:
+
+- Dewpoint or CAPE falling short of the 12Z forecast did not sort busts from hits.
+- Using current conditions to move the afternoon tornado target did worse on the check days: 12 hits against 18 in 41 days at 19Z.
+- A weak signal: afternoon targets scoring 35 to 59 hit 13 of 55 with a current tornado parameter of 0.5 or less, and 7 of 16 above 1.5.
+
+Not used for targets or alerts.
+
 ### Winter
 
 65 days (every 9th day, December to March, five winters) checked against NOAA's national snowfall analysis.

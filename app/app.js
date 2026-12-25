@@ -114,7 +114,7 @@ function card(p, i) {
   <button type="button" class="btn watch" data-i="${i}">Watch this target</button></div>
   <details><summary>Why this spot</summary><ul>${t.why.map(w => `<li>${esc(w)}</li>`).join("")}</ul>
   <a href="${esc(link)}" target="_blank" rel="noopener">Radar here</a>
-  ${state.mode === "winter" ? `<a href="https://www.google.com/search?q=511+road+conditions+${esc(s.name.slice(-2))}" target="_blank" rel="noopener">Road conditions</a>` : `<a href="https://www.spc.noaa.gov/products/outlook/" target="_blank" rel="noopener">SPC outlooks</a>`}</details></article>`;
+  ${state.mode === "winter" ? `<a href="https://www.google.com/search?q=511+road+conditions+${esc(s.name.slice(-2))}" target="_blank" rel="noopener">Road conditions</a>` : `<a href="https://www.spc.noaa.gov/products/outlook/" target="_blank" rel="noopener">SPC outlooks</a><a href="https://www.spc.noaa.gov/exper/mesoanalysis/" target="_blank" rel="noopener">SPC mesoanalysis</a>`}</details></article>`;
 }
 
 function dayName(d) {
