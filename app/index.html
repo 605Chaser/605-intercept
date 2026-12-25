@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0d10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="605 Intercept">
+<title>605 Intercept</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body data-mode="tornado">
+<header>
+  <div class="brand"><b>605</b> Intercept</div>
+  <button id="age" class="age" type="button" aria-live="polite">Loading</button>
+</header>
+<div id="stale" class="banner" hidden></div>
+<nav class="modes" aria-label="What are you chasing?">
+  <button data-m="tornado">Tornado</button><button data-m="hail">Hail</button>
+  <button data-m="wind">Wind</button><button data-m="winter">Winter</button>
+</nav>
+<main>
+  <div id="here" class="alert" hidden></div>
+  <div class="row"><div class="seg" id="days"></div>
+    <label class="range">Within <select id="range"><option value="300">300 mi</option><option value="600">600 mi</option><option value="1000">1,000 mi</option><option value="9999">Any distance</option></select></label></div>
+  <figure class="map"><svg id="map" viewBox="0 0 975 610" role="img" aria-label="Map of ranked targets"></svg></figure>
+  <div class="loc"><span id="loctext">Finding your location</span><button id="locbtn" type="button">Change</button></div>
+  <form id="locform" hidden><input id="town" list="towns" placeholder="Town, ST" autocomplete="off" aria-label="Starting town"><datalist id="towns"></datalist><button>Set</button><button type="button" id="gps">Use GPS</button></form>
+  <section id="list" aria-live="polite"></section>
+  <section class="foot">
+    <label id="navpick" hidden>Open directions in <select id="navapp"><option value="google">Google Maps</option><option value="apple">Apple Maps</option></select></label>
+    <p><b>Use this to pick a target, not to work a storm.</b> Scores come from an hourly forecast model and will bust sometimes. Near storms, go by live radar and National Weather Service warnings. Keep emergency alerts on.</p>
+    <p id="src"></p>
+    <p>Model data: NOAA HRRR. Outlooks: Storm Prediction Center. Warnings: National Weather Service. Towns: GeoNames.</p>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

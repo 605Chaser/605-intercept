@@ -6,9 +6,6 @@ on:
       days:
         description: 'Dates as a JSON list, for example ["2024-04-26"]'
         default: '["2024-04-26","2024-05-06","2024-05-21","2023-03-31","2022-07-05","2024-10-15","2022-12-13","2024-01-12"]'
-  push:
-    branches: [main]
-    paths: ["engine/**", ".github/workflows/replay.yml"]
 
 permissions:
   contents: write

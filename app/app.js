@@ -1,0 +1,227 @@
+"use strict";
+const DATA = "https://raw.githubusercontent.com/605Chaser/605-intercept/data/targets.json";
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const store = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode */ } }
+};
+const state = {
+  mode: store.get("mode", "tornado"), day: 0, range: store.get("range", 600),
+  me: store.get("me", null), data: null, map: null, nav: store.get("nav", "google")
+};
+const isApple = /iPhone|iPad|Macintosh/.test(navigator.userAgent);
+const NAMES = { tornado: "tornado", hail: "hail", wind: "wind", winter: "winter storm" };
+
+function miles(a, b, c, d) {
+  const r = Math.PI / 180, h = Math.sin((c - a) * r / 2) ** 2 +
+    Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2;
+  return 7917.6 * Math.asin(Math.sqrt(h));
+}
+// Same Albers projection the map outline was drawn with.
+function xy(lat, lon) {
+  const r = Math.PI / 180, s0 = Math.sin(29.5 * r), n = (s0 + Math.sin(45.5 * r)) / 2,
+    c = 1 + s0 * (2 * n - s0), rho = p => Math.sqrt(c - 2 * n * Math.sin(p * r)) / n,
+    f = (la, lo) => { const t = n * (lo + 96) * r; return [rho(la) * Math.sin(t), -rho(la) * Math.cos(t)]; };
+  const o = f(38.7, -96.6), p = f(lat, lon);
+  return [487.5 + 1300 * (p[0] - o[0]), 305 - 1300 * (p[1] - o[1])];
+}
+const clock = d => d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+function when(d) {
+  const same = d.toDateString() === new Date().toDateString();
+  return (same ? "" : d.toLocaleDateString([], { weekday: "short" }) + " ") + clock(d);
+}
+function duration(h) {
+  const m = Math.round(h * 12) * 5;
+  return m < 60 ? `${m} min` : `${Math.floor(m / 60)} hr${m % 60 ? ` ${m % 60} min` : ""}`;
+}
+
+function plan(t) {
+  const start = new Date(t.start), end = new Date(t.end), now = new Date();
+  const p = { t, start, end, over: end < now, dist: null, fit: t.score };
+  if (state.me) {
+    p.dist = miles(state.me.lat, state.me.lon, t.staging.lat, t.staging.lon) * 1.2; // roads run longer than a straight line
+    p.hours = p.dist / 60;
+    p.arrive = new Date(+now + p.hours * 36e5);
+    p.leave = new Date(+start - 45 * 6e4 - p.hours * 36e5);
+    const late = (p.arrive - start) / Math.max(end - start, 36e5);
+    p.late = p.arrive > end ? "missed" : p.arrive > start ? "tight" : "";
+    p.fit = t.score * (late <= 0 ? 1 : late < 1 ? 1 - 0.6 * late : 0.1) * (1 - 0.25 * Math.min(p.dist / 1000, 1));
+  }
+  return p;
+}
+function navUrl(s) {
+  return isApple && state.nav === "apple"
+    ? `https://maps.apple.com/?daddr=${s.lat},${s.lon}&dirflg=d`
+    : `https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lon}&travelmode=driving&dir_action=navigate`;
+}
+const tier = s => s >= 60 ? "Strong" : s >= 35 ? "Fair" : "Weak";
+const SPC = { NONE: "no thunder outlook", TSTM: "general thunder", MRGL: "Marginal", SLGT: "Slight", ENH: "Enhanced", MDT: "Moderate", HIGH: "High" };
+
+function card(p, i) {
+  const t = p.t, s = t.staging, weak = t.score < 35;
+  let drive = "";
+  if (p.dist != null) {
+    drive = `<dt>Drive</dt><dd>About ${Math.round(p.dist)} mi, ${duration(p.hours)}</dd>`;
+    drive += p.late === "missed" ? `<dt>Timing</dt><dd class="late">You would arrive after it ends</dd>`
+      : p.late === "tight" ? `<dt>Timing</dt><dd class="late">Already late. Arrive about ${when(p.arrive)}</dd>`
+      : `<dt>Leave by</dt><dd>${p.leave < new Date() ? "Now" : when(p.leave)}</dd>`;
+  }
+  const conf = t.runs[1] ? `${t.confidence[0].toUpperCase() + t.confidence.slice(1)} (in ${t.runs[0]} of last ${t.runs[1]} runs)` : "Low (first run for this day)";
+  const spc = t.spc ? `<dt>SPC</dt><dd>${SPC[t.spc.cat] || esc(t.spc.cat)}${t.spc.prob ? `, ${t.spc.prob}% ${state.mode}` : ""}</dd>` : "";
+  const link = `https://radar.weather.gov/?settings=v1_${btoa(JSON.stringify({ agenda: { id: "weather", center: [t.lon, t.lat], zoom: 7 } }))}`;
+  return `<article class="card${weak ? " weak" : ""}" data-lat="${t.lat}" data-lon="${t.lon}">
+  <div class="top"><div><h2><span>${i + 1}</span> Near ${esc(t.near)}</h2>
+  <p class="sub">${when(p.start)} to ${when(p.end)}, best near ${clock(new Date(t.peak))}${t.dark ? ". After dark" : ""}</p></div>
+  <div class="score"><b>${t.score}</b><small>${tier(t.score)}</small></div></div>
+  <dl>${drive}<dt>Stage in</dt><dd>${esc(s.name)}</dd><dt>Confidence</dt><dd>${conf}</dd>${spc}
+  ${t.motion ? `<dt>Storms move</dt><dd>${t.motion.toward} at ${t.motion.mph} mph</dd>` : ""}</dl>
+  <div class="nws" hidden></div>
+  ${t.dark && state.mode !== "winter" ? `<p class="late" style="margin-bottom:12px">Peaks after dark. Storms and tornadoes are hard to see at night.</p>` : ""}
+  <a class="go" href="${navUrl(s)}" target="_blank" rel="noopener">Navigate to ${esc(s.name)}</a>
+  <details><summary>Why this spot</summary><ul>${t.why.map(w => `<li>${esc(w)}</li>`).join("")}</ul>
+  <a href="${esc(link)}" target="_blank" rel="noopener">Radar here</a>
+  ${state.mode === "winter" ? `<a href="https://www.google.com/search?q=511+road+conditions+${esc(s.name.slice(-2))}" target="_blank" rel="noopener">Road conditions</a>` : `<a href="https://www.spc.noaa.gov/products/outlook/" target="_blank" rel="noopener">SPC outlooks</a>`}</details></article>`;
+}
+
+function dayName(d) {
+  const today = new Date(), k = x => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`;
+  if (d.date === k(today)) return today.getHours() >= 18 ? "Tonight" : "Today";
+  if (d.date < k(today)) return "Overnight";
+  return new Date(d.date + "T12:00").toLocaleDateString([], { weekday: "long" });
+}
+
+function render() {
+  document.body.dataset.mode = state.mode;
+  document.querySelectorAll(".modes button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === state.mode));
+  $("range").value = state.range;
+  $("loctext").textContent = state.me ? `From ${state.me.name || "your location"}` : "No location set";
+  if (!state.data) return;
+  const days = state.data.days;
+  state.day = Math.min(state.day, days.length - 1);
+  $("days").innerHTML = days.map((d, i) => `<button type="button" data-d="${i}" aria-pressed="${i === state.day}">${dayName(d)}</button>`).join("");
+  const day = days[state.day], all = day.modes[state.mode].map(plan).filter(p => !p.over);
+  const near = all.filter(p => p.dist == null || p.dist <= state.range).sort((a, b) => b.fit - a.fit).slice(0, 3);
+  drawMap(all, near);
+  const what = NAMES[state.mode];
+  if (near.length) $("list").innerHTML = near.map(card).join("");
+  else if (all.length) {
+    const b = all[0];
+    $("list").innerHTML = `<div class="empty"><h2>No ${what} target within ${Number(state.range).toLocaleString()} miles</h2><p>The best in the country is near ${esc(b.t.near)}${b.dist ? `, about ${Math.round(b.dist).toLocaleString()} miles away` : ""}. It scores ${b.t.score} of 100.</p><button type="button" id="any">Show any distance</button></div>`;
+    $("any").onclick = () => setRange(9999);
+  } else $("list").innerHTML = `<div class="empty"><h2>No ${what} target</h2><p>Nothing in the country scores high enough to be worth a drive for this period. This updates every hour.</p></div>`;
+  const gen = new Date(state.data.generated), run = new Date(day.run);
+  $("src").textContent = `Scored ${when(gen)} from the ${String(run.getUTCHours()).padStart(2, "0")}Z HRRR run. Covers ${when(new Date(day.start))} to ${when(new Date(day.end))}. Drive times are rough. Your maps app gives the real ETA.`;
+  freshness();
+  document.querySelectorAll(".card").forEach(checkWarnings);
+}
+
+function drawMap(all, near) {
+  if (!state.map) return;
+  let g = `<path class="land" d="${state.map.land}"/><path class="lines" d="${state.map.lines}"/>`;
+  const m = state.me && xy(state.me.lat, state.me.lon);
+  if (m && near[0]) { const q = xy(near[0].t.lat, near[0].t.lon); g += `<path class="path" d="M${m}L${q}"/>`; }
+  all.filter(p => !near.includes(p)).forEach(p => { const q = xy(p.t.lat, p.t.lon); g += `<circle class="pin far" cx="${q[0]}" cy="${q[1]}" r="9"/>`; });
+  [...near].reverse().forEach(p => {
+    const q = xy(p.t.lat, p.t.lon);
+    g += `<circle class="pin" cx="${q[0]}" cy="${q[1]}" r="23"/><text class="num" x="${q[0]}" y="${q[1] + 11}">${near.indexOf(p) + 1}</text>`;
+  });
+  if (m) g += `<circle class="me" cx="${m[0]}" cy="${m[1]}" r="12"/>`;
+  $("map").innerHTML = g;
+}
+
+function freshness() {
+  if (!state.data) return;
+  const h = (Date.now() - new Date(state.data.generated)) / 36e5;
+  $("age").textContent = h < 1 / 60 ? "Updated now" : h < 1 ? `Updated ${Math.round(h * 60)} min ago` : `Updated ${Math.floor(h)} hr ago`;
+  const old = h > 3;
+  $("stale").hidden = !old;
+  if (old) $("stale").textContent = `This data is ${Math.floor(h)} hours old. Do not pick a target from it.`;
+}
+
+const seen = new Map();
+async function nws(lat, lon) {
+  const k = `${lat.toFixed(2)},${lon.toFixed(2)}`, c = seen.get(k);
+  if (c && Date.now() - c.at < 6e4) return c.list;
+  const r = await fetch(`https://api.weather.gov/alerts/active?point=${k}`, { headers: { Accept: "application/geo+json" } });
+  if (!r.ok) throw new Error(r.status);
+  const list = [...new Set((await r.json()).features.map(f => f.properties.event))];
+  seen.set(k, { at: Date.now(), list });
+  return list;
+}
+async function checkWarnings(el) {
+  const box = el.querySelector(".nws");
+  try {
+    const l = await nws(+el.dataset.lat, +el.dataset.lon);
+    box.hidden = !l.length;
+    box.textContent = `Active there now: ${l.join(", ")}`;
+  } catch {
+    box.hidden = false;
+    box.textContent = "Could not check warnings for this spot.";
+  }
+}
+async function checkHere() {
+  if (!state.me || !state.me.gps) { $("here").hidden = true; return; }
+  try {
+    const l = (await nws(state.me.lat, state.me.lon)).filter(e => /Warning|Tornado Watch/.test(e));
+    $("here").hidden = !l.length;
+    $("here").textContent = `Where you are now: ${l.join(", ")}`;
+  } catch { $("here").hidden = false; $("here").textContent = "Could not check warnings where you are."; }
+}
+
+async function load() {
+  try {
+    const r = await fetch(DATA, { cache: "no-cache" });
+    if (!r.ok) throw new Error(r.status);
+    state.data = await r.json();
+    store.set("data", state.data);
+  } catch {
+    state.data = state.data || store.get("data", null);
+    if (!state.data) { $("age").textContent = "Offline"; $("list").innerHTML = `<div class="empty"><h2>Could not load targets</h2><p>Check your signal, then tap the button.</p><button type="button" id="again">Try again</button></div>`; $("again").onclick = load; return; }
+  }
+  render();
+}
+function setRange(v) { state.range = +v; store.set("range", state.range); render(); }
+function setMe(me) { state.me = me; store.set("me", me); $("locform").hidden = true; render(); checkHere(); }
+function locate() {
+  if (!navigator.geolocation) { $("locform").hidden = false; return; }
+  $("loctext").textContent = "Finding your location";
+  navigator.geolocation.getCurrentPosition(
+    p => setMe({ lat: p.coords.latitude, lon: p.coords.longitude, gps: true }),
+    () => { if (!state.me) openForm(); render(); }, { timeout: 12000, maximumAge: 3e5 });
+}
+let towns;
+async function openForm() {
+  $("locform").hidden = false;
+  try { towns = towns || await (await fetch("places.json")).json(); } catch { /* offline: GPS still works */ }
+}
+$("town").oninput = e => {
+  const q = e.target.value.toLowerCase();
+  if (!towns || q.length < 2) return;
+  $("towns").innerHTML = towns.filter(t => `${t[0]}, ${t[1]}`.toLowerCase().startsWith(q)).slice(0, 8).map(t => `<option value="${esc(t[0])}, ${t[1]}">`).join("");
+};
+$("locform").onsubmit = e => {
+  e.preventDefault();
+  const q = $("town").value.trim().toLowerCase();
+  const t = q && (towns || []).find(t => `${t[0]}, ${t[1]}`.toLowerCase().startsWith(q));
+  if (t) setMe({ lat: t[2], lon: t[3], name: `${t[0]}, ${t[1]}` });
+  else $("loctext").textContent = "Town not found. Try Town, ST";
+};
+$("gps").onclick = locate;
+$("locbtn").onclick = () => $("locform").hidden ? openForm() : ($("locform").hidden = true);
+document.querySelector(".modes").onclick = e => { const m = e.target.dataset.m; if (m) { state.mode = m; store.set("mode", m); render(); } };
+$("days").onclick = e => { if (e.target.dataset.d) { state.day = +e.target.dataset.d; render(); } };
+$("range").onchange = e => setRange(e.target.value);
+$("age").onclick = load;
+$("navpick").hidden = !isApple;
+$("navapp").value = state.nav;
+$("navapp").onchange = e => { state.nav = e.target.value; store.set("nav", state.nav); render(); };
+
+render();
+fetch("map.json").then(r => r.json()).then(m => { state.map = m; render(); }).catch(() => {});
+load();
+locate();
+setInterval(freshness, 3e4);
+setInterval(() => { load(); checkHere(); }, 3e5);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { load(); checkHere(); } });
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
