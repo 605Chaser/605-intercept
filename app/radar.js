@@ -4,12 +4,14 @@ import { SITES } from "./radar-sites.js";
 import { read, stormMotion } from "./radar-decode.js?r=10";
 import { radarLayer } from "./radar-gl.js?r=10";
 import { fc, mapStyle, fillMap, setBase, USGS } from "./radar-map.js?r=13";
+import { advise, catchUp, getPast, getRoads, LAYERS, liveStorms, OLD_FIX, OLD_WARN, realTornado, replay, boxes, replayAt, shapes, words } from "./radar-place.js?r=15";
+import { stormAt } from "./radar-spot.js?r=14";
 
 const $ = id => document.getElementById(id), BUCKET = "https://unidata-nexrad-level3.s3.amazonaws.com/", FRAMES = 10, CHECK = 15000, KT = 1.943844;
 const PAST = [
   { id: "greenfield", name: "Greenfield, IA, May 21, 2024", site: "DMX", end: "2024-05-21T20:42:00Z", at: [-94.46, 41.3], zoom: 9.2 },
   { id: "rolling", name: "Rolling Fork, MS, Mar 24, 2023", site: "DGX", end: "2023-03-25T01:10:00Z", at: [-90.88, 32.9], zoom: 9.2 },
-  { id: "derecho", name: "SD derecho, May 12, 2022", site: "FSD", end: "2022-05-12T22:32:00Z", at: [-96.9, 43.7], zoom: 7.6 }
+  { id: "derecho", name: "SD derecho, May 12, 2022", site: "FSD", end: "2022-05-12T22:32:00Z", at: [-96.9, 43.7], zoom: 7.6, from: [-96.75, 44.5] }
 ];
 // Colour stops: value, red, green, blue, strength.
 const VIEW = {
@@ -29,6 +31,8 @@ const q = new URLSearchParams(location.search);
 let past = PAST.find(x => x.id === q.get("storm")) || null, auto = store.get("site", "auto") === "auto", site = auto ? "FSD" : store.get("site");
 if (!SITES.some(s => s[0] === site)) site = "FSD";
 let base = store.get("map", "dark"), at = 0, playing = null, me = null, warnFail = false, warnings = [], motion = null, active = 0, badDate = false;
+let spotOn = false, roads = null, storms = null, plan = null, steps = null, you = null, placing = false, warnAt = 0, meAt = 0, spotBad = "", moved = false, spotData = fc([]);
+const practicing = () => spotOn && past && storms?.[past.id];
 
 /* ---- decoding, off the main thread ---- */
 const worker = new Worker("radar-decode.js?r=10", { type: "module" }), waiting = new Map(); let nextId = 0;
@@ -45,7 +49,7 @@ async function list(file, after, end) {
   return [...(await r.text()).matchAll(/<Key>([^<]+)<\/Key>\s*<LastModified>([^<]+)</g)].map(m => ({ key: m[1], t: keyTime(m[1]), posted: Date.parse(m[2]) })).filter(f => f.t && (!end || f.t <= end));
 }
 const file = async key => { const r = await fetch(BUCKET + key, { signal: AbortSignal.timeout(20000) }); if (!r.ok) throw new Error("scan " + r.status); return r.arrayBuffer(); };
-const window0 = () => { const end = past && Date.parse(past.end); return [past ? end - 50 * 60e3 : Date.now() - 75 * 60e3, end]; };
+const window0 = () => { const P = practicing(); if (P) return [P.from, P.to]; const end = past && Date.parse(past.end); return [past ? end - 50 * 60e3 : Date.now() - 75 * 60e3, end]; };
 
 /* ---- color tables ---- */
 const lut = p => { const { stops, mul } = VIEW[p]; return d => { const o = new Uint8Array(1024);
@@ -83,6 +87,8 @@ class Pane {
     const under = m.getStyle().layers.find(l => l.id === "county" || l.type === "symbol")?.id;
     if (!m.getLayer("radar")) m.addLayer(this.layer, under);
     if (!m.getLayer("warn-edge")) { const names = m.getStyle().layers.find(l => l.type === "symbol")?.id; m.addLayer({ id: "warn-edge", type: "line", source: "warn", paint: { "line-color": "#000", "line-width": 5 } }, names); m.addLayer({ id: "warn", type: "line", source: "warn", paint: { "line-color": ["match", ["get", "event"], ...Object.entries(WARN).flat(), "#fff"], "line-width": 3 } }, names); }
+    if (!m.getSource("spot")) m.addSource("spot", { type: "geojson", data: spotData });
+    for (const l of LAYERS) if (!m.getLayer(l.id)) m.addLayer({ ...l, source: "spot" });
     this.draw();
   }
   draw() {
@@ -103,10 +109,11 @@ class Pane {
       const found = await list(this.view.file, last || `${site}_${this.view.file}_${stamp(from)}`, end); if (id !== this.run) return;
       this.failed = null;
       if (!found.length) { if (!this.frames.length) this.failed = past ? "No scans from this radar at that time." : "No recent scans from this radar."; return draw(); }
-      const add = found.slice(-FRAMES), newest = add.at(-1), back = add.slice(0, -1);
+      const thin = practicing() ? found.filter((f, i) => !i || i === found.length - 1 || Math.floor(f.t / 150e3) !== Math.floor(found[i - 1].t / 150e3)) : found, keep = practicing() ? 32 : FRAMES;
+      const add = thin.slice(-keep), newest = add.at(-1), back = add.slice(0, -1);
       const load = async f => { const b = await file(f.key); f.kb = Math.round(b.byteLength / 1024); const d = await decodeAway(b); if (id === this.run) f.d = d; };
-      const show = l => { const lead = this === panes[0], cur = this.frames[at], live = lead && at >= this.frames.length - 1; this.frames = l.filter(f => f.d).sort((a, b) => a.t - b.t).slice(-FRAMES);
-        if (lead) at = live && !playing ? this.frames.length - 1 : Math.max(0, this.frames.indexOf(cur)); this.layer.keep(this.frames.map(f => f.key)); draw(); };
+      const show = l => { const lead = this === panes[0], cur = this.frames[at], live = lead && at >= this.frames.length - 1; this.frames = l.filter(f => f.d).sort((a, b) => a.t - b.t).slice(-keep);
+        if (lead) at = practicing() && !moved ? 0 : live && !playing ? this.frames.length - 1 : Math.max(0, this.frames.indexOf(cur)); this.layer.keep(this.frames.map(f => f.key)); draw(); };
       await load(newest); if (id !== this.run) return; show([...this.frames, newest]);
       for (let i = back.length; i > 0; i -= 3) {          // older scans, newest first, three at a time
         await Promise.allSettled(back.slice(Math.max(0, i - 3), i).map(load)); if (id !== this.run) return;
@@ -131,6 +138,7 @@ async function getMotion(first) {
 const srvOn = () => panes.some(p => p.view.srv);
 
 function tap(p, e) {
+  if (placing) { you = { lat: e.lngLat.lat, lon: e.lngLat.lng }; placing = false; run(); return; }
   const f = p.frame, v = f?.d && read(f.d, e.lngLat.lat, e.lngLat.lng), w = warnings.filter(x => inside(e.lngLat, x));
   if (!v && !w.length) return;
   const file = p.view.file; let val = v?.value;
@@ -148,7 +156,7 @@ const inside = (p, f) => (f.geometry.type === "Polygon" ? [f.geometry.coordinate
 /* ---- what is on screen ---- */
 const clock = ms => new Date(ms).toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" });
 const ago = s => s < 60 ? `${s} s ago` : s < 3600 ? `${Math.floor(s / 60)} min ${s % 60} s ago` : `over ${Math.floor(s / 3600)} h ago`;
-function draw() { for (const p of panes) p.draw(); status(); }
+function draw() { for (const p of panes) p.draw(); status(); spot(); }
 function status() {
   const p0 = panes[0], f = p0.frames[at], newest = p0.frames.at(-1), behind = newest ? (Date.now() - newest.t) / 1000 : 0, old = !past && newest && behind > 900, failed = panes.find(p => p.failed)?.failed;
   $("time").textContent = f ? clock(f.t) : failed ? "No radar" : "Loading";
@@ -160,7 +168,7 @@ function status() {
   $("banner").hidden = !say; $("banner").textContent = say;
   $("note").textContent = !f ? `${failed ? "Nothing to show for" : "Getting"} ${name} radar.` : `${name} radar, ${f.d.tilt}° tilt. ` + (past ? "Past storm. " : `NOAA posted this scan ${Math.max(0, Math.round((f.posted - f.t) / 1000))} s after it started. `) + (srvOn() && motion?.kt ? `SRV uses NOAA's average storm motion: ${Math.round(motion.kt)} kt from ${Math.round(motion.from)}°.` : "");
 }
-const start = () => { stop(); motionFor = ""; motion = null; getWarnings(); return Promise.all(panes.map(p => p.start())); };
+const start = () => { stop(); moved = false; motionFor = ""; motion = null; getWarnings(); return Promise.all(panes.map(p => p.start())); };
 function stop() { clearTimeout(playing); playing = null; $("play").textContent = "Play"; }
 function step() { const n = panes[0].frames.length; at = (at + 1) % Math.max(1, n); draw(); playing = setTimeout(step, at === n - 1 ? 1200 : 280); }
 // Buttons and color bar follow the picture you last touched.
@@ -175,16 +183,64 @@ function controls() {
 
 const NWS = { TO: "Tornado Warning", SV: "Severe Thunderstorm Warning", FF: "Flash Flood Warning", SQ: "Snow Squall Warning" };
 async function getWarnings() {
-  const was = past?.end;
+  const was = past?.end; if (practicing()) { warnFail = false; return; }   // practice draws its own, as they were issued
   try {
     const u = past ? `https://mesonet.agron.iastate.edu/geojson/sbw.geojson?ts=${new Date(past.end).toISOString().slice(0, 16)}Z` : `https://api.weather.gov/alerts/active?status=actual&event=${encodeURIComponent(Object.keys(WARN).join(","))}`;
     const r = await fetch(u, { headers: past ? {} : { Accept: "application/geo+json" }, signal: AbortSignal.timeout(15000) }); if (!r.ok) throw 0;
-    let l = (await r.json()).features.filter(f => f.geometry); if (past?.end !== was) return;
+    let l = (await r.json()).features.filter(f => f.geometry); if (past?.end !== was || practicing()) return;
     if (past) l = l.filter(f => f.properties.significance === "W" && NWS[f.properties.phenomena]).map(f => ({ type: "Feature", geometry: f.geometry, properties: { event: NWS[f.properties.phenomena] } }));
-    warnings = l; warnFail = false;
-  } catch { if (past?.end !== was) return; warnFail = true; warnings = []; }
-  for (const p of panes) p.map.getSource("warn")?.setData(fc(warnings)); status();
+    warnings = l; warnFail = false; warnAt = Date.now();
+  } catch { if (past?.end !== was || practicing()) return; warnFail = true; warnings = []; }
+  for (const p of panes) p.map.getSource("warn")?.setData(fc(warnings)); status(); if (!past) think();
 }
+
+/* ---- View spot (test only; rules in radar-spot.js) ---- */
+const card = (kind, head, sub, foot = "") => { $("spot").dataset.k = kind; $("spothead").textContent = head; $("spotsub").textContent = sub; $("spotreal").textContent = foot; $("spotreal").hidden = !foot; };
+const paint = d => { spotData = d; for (const p of panes) p.map.getSource("spot")?.setData(d); };
+// Once, when advice first appears: show you, the spot and the nearest storm together.
+let fitted = true;
+function fit(p, a, t) {
+  if (fitted || !a) return; fitted = true; const b = new maplibregl.LngLatBounds([p.lon, p.lat], [p.lon, p.lat]), s = a.storms?.[0];
+  if (a.route) b.extend([a.route.end.lon, a.route.end.lat]); if (s) { const c = stormAt(s, t); b.extend([c.lon, c.lat]); }
+  panes[0].map.fitBounds(b, { padding: { top: 70, bottom: 45, left: 45, right: 45 }, maxZoom: 9.5, animate: false });
+}
+const here = () => ({ lat: me[1], lon: me[0] });
+// Live: a new look each time the warnings or the phone's place are refreshed.
+function think() {
+  if (!spotOn || past || !roads) return;
+  const now = Date.now(); spotBad = !me ? "Turn on location to use this." : now - meAt > OLD_FIX ? "Your location is out of date." : warnFail || now - warnAt > OLD_WARN ? "The warnings are out of date." : "";
+  if (!spotBad) { const s = liveStorms(warnings, now); if (s.unknown.some(u => Math.hypot(u.lat - me[1], (u.lon - me[0]) * .78) * 69 < 130)) spotBad = "A nearby tornado warning doesn't say where its storm is headed."; else plan = advise(roads, s.storms, here(), now, catchUp(plan, here(), now)); }
+  if (spotBad) plan = null; else if (plan.act !== "clear") fit(here(), plan, now); spot();
+}
+function run() { const P = practicing(); if (!P || !roads || !you) return; steps = replay(roads, P, you); plan = null; fit(you, steps[0].plan, P.from); spot(); }
+function spot() {
+  if (!spotOn) return;
+  const P = practicing(); $("place").hidden = !P; $("place").textContent = placing ? "Cancel" : "Change start";
+  if (placing) return card("wait", "Tap the map", "That's where you'll start in this past storm.");
+  if (past) {
+    if (storms && !P) { paint(fc([])); return card("wait", "No practice for this date", "Pick Greenfield, Rolling Fork or the SD derecho in Options."); }
+    const f = panes[0].frames[at]; if (!steps || !f) return card("wait", "Getting ready", "Loading the past storm.");
+    const s = replayAt(steps, f.t), d = realTornado(P.tor, s.p, f.t), min = Math.min(...steps.filter(x => x.t <= f.t).map(x => realTornado(P.tor, x.p, x.t) ?? 1e9), d ?? 1e9), mi = x => x < 1 ? "under 1 mile" : x < 1.5 ? "1 mile" : `${Math.round(x)} miles`;
+    warnings = boxes(P, f.t); for (const p of panes) p.map.getSource("warn")?.setData(fc(warnings));
+    paint(shapes(s.plan, s.p, f.t, { you: true, tor: P.tor }));
+    return card(...words(s.plan, s.p, f.t), `What really happened: ${d == null ? "no tornado on the ground now" : `nearest tornado ${mi(d)} away`}${min < 1e9 ? `, closest so far ${mi(min)}` : ""}.`);
+  }
+  if (!roads) return card("wait", "Getting ready", "Loading the highway map.");
+  if (spotBad || !plan) { paint(fc([])); return card("wait", "No advice right now", spotBad || "Checking the warnings."); }
+  paint(shapes(plan, here(), Date.now())); card(...words(plan, here(), Date.now()));
+}
+function newSpot() { plan = steps = null; fitted = false; placing = false; const P = practicing(); if (P) { const c = past.from || [past.at[0] + .55, past.at[1] - .12]; you = { lat: c[1], lon: c[0] }; run(); } }
+async function toggleSpot() {
+  spotOn = !spotOn; $("spotgo").setAttribute("aria-pressed", spotOn); $("spot").hidden = !spotOn; placing = false; paint(fc([]));
+  if (!spotOn) { plan = steps = null; if (past) start(); return; }
+  spot();
+  try { [roads, storms] = await Promise.all([getRoads(), getPast()]); } catch { if (spotOn) { roads = null; card("wait", "This didn't load", "Check your signal, then turn View spot off and on."); } return; }
+  if (!spotOn) return;
+  if (practicing()) { newSpot(); start(); } else { fitted = false; askPlace(); think(); getWarnings(); }
+}
+const gotPlace = p => { me = [p.coords.longitude, p.coords.latitude]; meAt = Date.now(); $("me").hidden = false; for (const x of panes) x.placeMe(); think(); };
+const askPlace = () => navigator.geolocation?.getCurrentPosition(gotPlace, () => think(), { enableHighAccuracy: true, maximumAge: 10000, timeout: 15000 });
+setInterval(() => { if (spotOn && !past && !document.hidden) { askPlace(); getWarnings(); } }, 20000);
 
 /* ---- controls ---- */
 const nearest = (la, lo) => SITES.reduce((b, s) => { const d = Math.hypot(s[2] - la, (s[3] - lo) * Math.cos(la * Math.PI / 180)); return d < b[0] ? [d, s[0]] : b; }, [1e9])[1];
@@ -206,6 +262,8 @@ siteList(); controls();
 new ResizeObserver(() => { for (const p of panes) p.map.resize(); }).observe($("panes"));
 setTimeout(() => document.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show"), 6000);  // folds into the (i) button
 
+$("spotgo").onclick = toggleSpot;
+$("place").onclick = () => { placing = !placing; stop(); spot(); };
 $("two").onclick = () => split(panes.length < 2);
 $("site").onchange = () => { const v = $("site").value; if (past) { site = v; } else { auto = v === "auto"; store.set("site", v); site = auto ? me ? nearest(me[1], me[0]) : "FSD" : v; } home(); start(); };
 const live = () => { const s = store.get("site", "auto"); auto = s === "auto"; site = auto ? me ? nearest(me[1], me[0]) : "FSD" : s; };
@@ -215,7 +273,7 @@ $("when").onchange = () => {
   if (v === "own") { if (!$("own").value) { $("own").value = "2024-05-21T15:41"; site = "DMX"; } past = { id: "own", end: new Date(ownTime() || Date.now()).toISOString() }; }
   else { past = PAST.find(p => p.id === v) || null; if (past) site = past.site; else live(); }
   if (past?.at) fly(past.at, past.zoom); else home();
-  siteList(); start();
+  siteList(); newSpot(); start();
 };
 $("own").onchange = () => { const t = ownTime(); badDate = !t; if (!t) { stop(); return status(); } past = { id: "own", end: new Date(t).toISOString() }; start(); };
 const baseName = () => { $("base").textContent = base === "sat" ? "Black map" : "Satellite"; };
@@ -223,12 +281,12 @@ baseName();
 $("base").onclick = () => { base = base === "sat" ? "dark" : "sat"; store.set("map", base); baseName(); for (const p of panes) setBase(p.map, base); };
 for (const b of document.querySelectorAll("[data-p]")) b.onclick = () => { const p = panes[active]; if (p.prod === b.dataset.p) return; stop(); const same = VIEW[p.prod].file === VIEW[b.dataset.p].file; p.prod = b.dataset.p; controls(); if (same) { draw(); if (p.view.srv) getMotion(true).then(draw); } else p.start(); };
 $("smooth").onchange = () => { store.set("smooth-" + panes[active].prod, $("smooth").checked ? "1" : "0"); for (const p of panes) p.smooth(); };
-$("play").onclick = () => { if (playing) return stop(); if (panes[0].frames.length < 2) return; $("play").textContent = "Stop"; step(); };
-$("slide").oninput = () => { stop(); at = +$("slide").value; draw(); };
+$("play").onclick = () => { if (playing) return stop(); if (panes[0].frames.length < 2) return; moved = true; $("play").textContent = "Stop"; step(); };
+$("slide").oninput = () => { stop(); moved = true; at = +$("slide").value; draw(); };
 $("opt").onclick = () => { const o = $("more").classList.toggle("open"); $("opt").setAttribute("aria-expanded", o); };
 $("me").onclick = () => me && panes[0].map.easeTo({ center: me, zoom: Math.max(panes[0].map.getZoom(), 8) });
 if (navigator.geolocation) navigator.geolocation.watchPosition(p => {
-  const first = !me; me = [p.coords.longitude, p.coords.latitude]; $("me").hidden = false; for (const x of panes) x.placeMe();
+  const first = !me; me = [p.coords.longitude, p.coords.latitude]; meAt = p.timestamp || Date.now(); $("me").hidden = false; for (const x of panes) x.placeMe();
   if (auto && !past) { const n = nearest(me[1], me[0]); if (first) fly(me, 7); if (n !== site) { site = n; start(); } }
 }, () => {}, { enableHighAccuracy: true, maximumAge: 15000 });
 
@@ -236,6 +294,6 @@ setInterval(status, 1000);
 const refresh = () => { if (!document.hidden && !past) for (const p of panes) p.more(); };
 setInterval(refresh, CHECK);
 setInterval(() => { if (!document.hidden && !past) getWarnings(); }, 60000);
-document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); else if (!past) { refresh(); getWarnings(); } });
-start(); if (q.get("two")) split(true);
-window.radarTest = { panes, read, get map() { return panes[0].map; }, get frames() { return panes[0].frames; }, get motion() { return motion; }, get warnings() { return warnings; } };
+document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); else if (!past) { plan = null; refresh(); if (spotOn) { spotBad = "Checking again."; spot(); askPlace(); } getWarnings(); } });
+start(); if (q.get("two")) split(true); if (q.get("spot")) toggleSpot();
+window.radarTest = { panes, read, get map() { return panes[0].map; }, get frames() { return panes[0].frames; }, get motion() { return motion; }, get warnings() { return warnings; }, get plan() { return plan; }, get steps() { return steps; } };

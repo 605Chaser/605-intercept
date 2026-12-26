@@ -33,3 +33,7 @@ header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:cen
 @media (orientation:landscape){#panes.two{flex-direction:row}}
 .key{font-size:14px;color:var(--mut)}.key b{color:#e0b070}
 @media (orientation:portrait) and (max-width:899px){#more.open{position:absolute;left:0;right:0;bottom:100%;background:var(--bg);padding:10px 12px;border-top:1px solid var(--line);max-height:60dvh;overflow-y:auto}.panel{overflow:visible}}
+#spot{border-left:6px solid var(--mut);background:var(--s1);border-radius:8px;padding:8px 12px;display:grid;gap:3px}#spot b{font-size:19px;line-height:1.2}#spot p{font-size:15px}#spotreal{color:#ff9be8}
+#spot[data-k=view]{border-color:var(--gold)}#spot[data-k=move]{border-color:#ff3b3b;background:#4a1010}#spot[data-k=none]{border-color:#ff7a1a}
+.spotfoot{display:flex;gap:10px;align-items:center;justify-content:space-between;font-size:13px;color:var(--mut)}#spot[data-k=move] .spotfoot{color:#f0d0d0}.spotfoot button{flex:none;font-size:15px;color:var(--tx)}
+.tools [aria-pressed=true]{background:var(--gold);color:#141414;font-weight:700}

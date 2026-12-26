@@ -209,3 +209,9 @@ No license is granted. All rights reserved by 605 Chaser.
 ## Radar test (not part of the app yet)
 
 `app/radar.html` is a separate test page. It downloads NOAA's public NEXRAD Level III super-resolution scans straight to the phone and draws them there with WebGL, on an OpenFreeMap / OpenStreetMap base map (USGS as the backup). No map key and no paid service. MapLibre GL JS is included under its BSD license (`app/vendor/maplibre-LICENSE.txt`). Radar pictures are drawn by this app from NOAA data and are not official NOAA products. Highway number positions come from Natural Earth and county lines from the U.S. Census Bureau (via us-atlas), both public data.
+
+### View spot (test only)
+
+`app/radar-spot.js` holds the rules and `app/radar-place.js` the card and map shapes. For tornado-warned storms with a stated track, it looks for a highway spot ahead and to the right of the storm, no more than 60 minutes out, and checks every warned storm along the whole drive. It answers View spot, Move now or No good spot, and never says a place is safe. With old warnings, an old location or a nearby warning that has no storm track, it gives no advice.
+
+The rules were set on half of 154 tornado days (2019 to 2025) and graded once on the other half, driving real highways at usual speeds with advice every two minutes (5,397 chases): a tornado within 1.5 to 10 miles for three minutes or more on 13.6% of chases against 11.6% for staying put; within 1 mile, 0.6% against 0.7%; within 2 miles, 1.5% for both. So it finds more views and is not shown to be safer. It does not know about closed or flooded roads, traffic, hail, wind, darkness, trees or tornadoes with no warning. Past-storm practice uses National Weather Service warnings and NOAA Storm Events tornado tracks (`app/practice-storms.json`).
