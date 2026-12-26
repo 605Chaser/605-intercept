@@ -31,3 +31,4 @@ header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:cen
 #two{border-left:1px solid var(--line)!important}
 .panel{z-index:3;background:var(--bg)}
 @media (orientation:landscape){#panes.two{flex-direction:row}}
+.key{font-size:14px;color:var(--mut)}.key b{color:#e0b070}
