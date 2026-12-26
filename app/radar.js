@@ -1,24 +1,24 @@
 // 605 radar test. NOAA's public radar files, drawn on the phone. Not part of the
 // live app yet: it has to hold up next to other radar apps first.
 import { SITES } from "./radar-sites.js";
-import { read, stormMotion } from "./radar-decode.js?r=6";
-import { radarLayer } from "./radar-gl.js?r=6";
-import { fc, mapStyle, fillMap } from "./radar-map.js?r=6";
+import { read, stormMotion } from "./radar-decode.js?r=10";
+import { radarLayer } from "./radar-gl.js?r=10";
+import { fc, mapStyle, fillMap, setBase } from "./radar-map.js?r=10";
 
 const $ = id => document.getElementById(id), BUCKET = "https://unidata-nexrad-level3.s3.amazonaws.com/", FRAMES = 10, CHECK = 15000, KT = 1.943844;
 const PAST = [
-  { id: "greenfield", name: "Greenfield, IA tornado, May 21, 2024", site: "DMX", end: "2024-05-21T20:42:00Z", at: [-94.46, 41.3], zoom: 9.2 },
-  { id: "rolling", name: "Rolling Fork, MS tornado, Mar 24, 2023", site: "DGX", end: "2023-03-25T01:10:00Z", at: [-90.88, 32.9], zoom: 9.2 },
-  { id: "derecho", name: "South Dakota derecho, May 12, 2022", site: "FSD", end: "2022-05-12T22:32:00Z", at: [-96.9, 43.7], zoom: 7.6 }
+  { id: "greenfield", name: "Greenfield, IA, May 21, 2024", site: "DMX", end: "2024-05-21T20:42:00Z", at: [-94.46, 41.3], zoom: 9.2 },
+  { id: "rolling", name: "Rolling Fork, MS, Mar 24, 2023", site: "DGX", end: "2023-03-25T01:10:00Z", at: [-90.88, 32.9], zoom: 9.2 },
+  { id: "derecho", name: "SD derecho, May 12, 2022", site: "FSD", end: "2022-05-12T22:32:00Z", at: [-96.9, 43.7], zoom: 7.6 }
 ];
 // Colour stops: value, red, green, blue, strength.
 const VIEW = {
   N0B: { name: "Reflectivity", file: "N0B", mul: 1, unit: "dBZ", ticks: [[5, "5"], [20, "20"], [35, "35"], [50, "50"], [65, "65"], [75, "75"]], lo: 5, hi: 75, smooth: true,
 stops: [[5, 80, 100, 125, 0], [10, 85, 115, 150, .55], [18, 60, 140, 215, .9], [20, 50, 170, 225, 1], [25, 40, 200, 110, 1], [30, 22, 160, 50, 1], [34.5, 12, 115, 32, 1], [35, 255, 240, 50, 1], [42, 245, 185, 25, 1], [49.5, 240, 120, 15, 1], [50, 245, 45, 30, 1], [59.5, 150, 8, 18, 1], [60, 175, 20, 80, 1], [65, 240, 70, 225, 1], [70, 160, 80, 230, 1], [75, 255, 255, 255, 1]] },
   N0G: { name: "Velocity", file: "N0G", mul: KT, unit: "kt", ticks: [[-120, "Toward 120"], [-60, "60"], [0, "0"], [60, "60"], [120, "120 kt away"]], lo: -120, hi: 120, smooth: false,
-    stops: [[-120, 240, 170, 255, 1], [-90, 120, 90, 255, 1], [-64, 60, 225, 255, 1], [-50, 60, 255, 140, 1], [-20, 14, 150, 50, 1], [-3, 70, 96, 76, .85], [0, 105, 105, 105, .8], [3, 100, 74, 72, .85], [20, 160, 22, 22, 1], [50, 255, 60, 50, 1], [64, 255, 170, 40, 1], [90, 255, 245, 110, 1], [120, 255, 255, 255, 1]] },
+    stops: [[-120, 240, 170, 255, 1], [-90, 120, 90, 255, 1], [-64, 60, 225, 255, 1], [-50, 60, 255, 140, 1], [-20, 14, 150, 50, 1], [-3, 66, 92, 72, 1], [0, 98, 98, 98, 1], [3, 96, 70, 68, 1], [20, 160, 22, 22, 1], [50, 255, 60, 50, 1], [64, 255, 170, 40, 1], [90, 255, 245, 110, 1], [120, 255, 255, 255, 1]] },
   SRV: { name: "Storm-relative velocity", file: "N0G", srv: true, mul: KT, unit: "kt", ticks: [[-120, "Toward 120"], [-60, "60"], [0, "0"], [60, "60"], [120, "120 kt away"]], lo: -120, hi: 120, smooth: false,
-    stops: [[-120, 240, 170, 255, 1], [-90, 120, 90, 255, 1], [-64, 60, 225, 255, 1], [-50, 60, 255, 140, 1], [-20, 14, 150, 50, 1], [-3, 70, 96, 76, .85], [0, 105, 105, 105, .8], [3, 100, 74, 72, .85], [20, 160, 22, 22, 1], [50, 255, 60, 50, 1], [64, 255, 170, 40, 1], [90, 255, 245, 110, 1], [120, 255, 255, 255, 1]] },
+    stops: [[-120, 240, 170, 255, 1], [-90, 120, 90, 255, 1], [-64, 60, 225, 255, 1], [-50, 60, 255, 140, 1], [-20, 14, 150, 50, 1], [-3, 66, 92, 72, 1], [0, 98, 98, 98, 1], [3, 96, 70, 68, 1], [20, 160, 22, 22, 1], [50, 255, 60, 50, 1], [64, 255, 170, 40, 1], [90, 255, 245, 110, 1], [120, 255, 255, 255, 1]] },
   N0C: { name: "Correlation coefficient (debris)", file: "N0C", mul: 1, unit: "", ticks: [[.2, "0.2"], [.5, "0.5"], [.8, "0.8"], [.95, "0.95"], [1.05, "1.05"]], lo: .2, hi: 1.05, smooth: false,
     stops: [[.2, 20, 20, 90, .8], [.5, 40, 90, 220, 1], [.7, 60, 200, 230, 1], [.8, 70, 210, 90, 1], [.88, 245, 225, 60, 1], [.94, 240, 130, 30, 1], [.97, 180, 30, 40, 1], [1, 110, 20, 60, 1], [1.05, 220, 200, 215, 1]] }
 };
@@ -31,7 +31,7 @@ if (!SITES.some(s => s[0] === site)) site = "FSD";
 let base = store.get("map", "dark"), at = 0, playing = null, me = null, warnFail = false, warnings = [], motion = null, active = 0, badDate = false;
 
 /* ---- decoding, off the main thread ---- */
-const worker = new Worker("radar-decode.js?r=6", { type: "module" }), waiting = new Map(); let nextId = 0;
+const worker = new Worker("radar-decode.js?r=10", { type: "module" }), waiting = new Map(); let nextId = 0;
 worker.onmessage = e => { const w = waiting.get(e.data.id); waiting.delete(e.data.id); e.data.error ? w?.no(new Error(e.data.error)) : w?.ok(e.data.d); };
 worker.onerror = () => { for (const w of waiting.values()) w.no(new Error("radar reader stopped")); waiting.clear(); };
 const decodeAway = buf => new Promise((ok, no) => { waiting.set(++nextId, { ok, no }); worker.postMessage({ id: nextId, buf }, [buf]); });
@@ -82,7 +82,7 @@ class Pane {
     if (!m.getSource("warn")) m.addSource("warn", { type: "geojson", data: fc(warnings) });
     const under = m.getStyle().layers.find(l => l.id === "county" || l.type === "symbol")?.id;
     if (!m.getLayer("radar")) m.addLayer(this.layer, under);
-    if (!m.getLayer("warn-edge")) { m.addLayer({ id: "warn-edge", type: "line", source: "warn", paint: { "line-color": "#000", "line-width": 5 } }); m.addLayer({ id: "warn", type: "line", source: "warn", paint: { "line-color": ["match", ["get", "event"], ...Object.entries(WARN).flat(), "#fff"], "line-width": 3 } }); }
+    if (!m.getLayer("warn-edge")) { const names = m.getStyle().layers.find(l => l.type === "symbol")?.id; m.addLayer({ id: "warn-edge", type: "line", source: "warn", paint: { "line-color": "#000", "line-width": 5 } }, names); m.addLayer({ id: "warn", type: "line", source: "warn", paint: { "line-color": ["match", ["get", "event"], ...Object.entries(WARN).flat(), "#fff"], "line-width": 3 } }, names); }
     this.draw();
   }
   draw() {
@@ -218,8 +218,9 @@ $("when").onchange = () => {
   siteList(); start();
 };
 $("own").onchange = () => { const t = ownTime(); badDate = !t; if (!t) { stop(); return status(); } past = { id: "own", end: new Date(t).toISOString() }; start(); };
-$("base").value = base;
-$("base").onchange = () => { base = $("base").value; store.set("map", base); for (const p of panes) if (p.map.getLayer("sat")) p.map.setLayoutProperty("sat", "visibility", base === "sat" ? "visible" : "none"); };
+const baseName = () => { $("base").textContent = base === "sat" ? "Black map" : "Satellite"; };
+baseName();
+$("base").onclick = () => { base = base === "sat" ? "dark" : "sat"; store.set("map", base); baseName(); for (const p of panes) setBase(p.map, base); };
 for (const b of document.querySelectorAll("[data-p]")) b.onclick = () => { const p = panes[active]; if (p.prod === b.dataset.p) return; stop(); const same = VIEW[p.prod].file === VIEW[b.dataset.p].file; p.prod = b.dataset.p; controls(); if (same) { draw(); if (p.view.srv) getMotion(true).then(draw); } else p.start(); };
 $("smooth").onchange = () => { store.set("smooth-" + panes[active].prod, $("smooth").checked ? "1" : "0"); for (const p of panes) p.smooth(); };
 $("play").onclick = () => { if (playing) return stop(); if (panes[0].frames.length < 2) return; $("play").textContent = "Stop"; step(); };
