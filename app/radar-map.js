@@ -20,6 +20,7 @@ export function mapStyle(base) {
   const cls = (...c) => ["match", ["get", "class"], c, true, false], T = "transportation", M = "openmaptiles";
   s.sources.sat = { type: "raster", tiles: ["https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}"], tileSize: 256, maxzoom: 16, attribution: "Satellite: USGS" };
   const COUNTY = { "line-color": "#6d7986", "line-width": ["interpolate", ["linear"], ["zoom"], 5.5, .5, 8, 1, 12, 1.8], "line-dasharray": [5, 2.5], "line-opacity": .9 };
+  s.sources.us = { type: "geojson", data: fc([]) };
   s.sources.counties = { type: "geojson", data: fc([]) };
   s.sources.far = { type: "geojson", data: fc([]) }; s.sources.towns = { type: "geojson", data: fc([]) };
   s.layers.splice(at < 0 ? s.layers.length : at, 0,
@@ -40,6 +41,8 @@ export function mapStyle(base) {
       layout: { "symbol-placement": "line", "symbol-spacing": 230, "text-rotation-alignment": "viewport", "icon-rotation-alignment": "viewport", "symbol-sort-key": ["match", net, "us-interstate", 0, "us-highway", 1, 2],
         "icon-image": ["concat", net, ["case", [">", ["length", ref], 2], "-wide", ""]], "text-field": ref, "text-size": ["match", net, "us-interstate", 12, 12.5], "text-font": font, "text-offset": ["match", net, "us-interstate", ["literal", [0, .18]], ["literal", [0, 0]]], "icon-padding": 3, "text-padding": 0 },
       paint: { "text-color": ["match", net, "us-interstate", "#fff", "#111"] } },
+    // US highway numbers for wider views, where the street map leaves them out.
+    { id: "us-far", type: "symbol", source: "us", minzoom: 7, maxzoom: 12, layout: { "icon-image": ["concat", "us-highway", ["case", [">", ["length", ["get", "ref"]], 2], "-wide", ""]], "text-field": ["get", "ref"], "text-size": 12.5, "text-font": font, "icon-padding": ["interpolate", ["linear"], ["zoom"], 7, ["literal", [16]], 10, ["literal", [5]]], "text-padding": 0 }, paint: { "text-color": "#111" } },
     { id: "places", type: "symbol", source: M, "source-layer": "place", minzoom: 10, filter: cls("city", "town", "village", "hamlet"),
       layout: { "text-field": ["coalesce", ["get", "name_en"], ["get", "name"]], "text-font": font, "symbol-sort-key": ["get", "rank"], "text-size": ["match", ["get", "class"], "city", 20, "town", 17, 13], "text-padding": 3 }, paint: halo },
     { id: "towns", type: "symbol", source: "towns", maxzoom: 10, filter: [">=", ["get", "pop"], ["step", ["zoom"], 50000, 5, 15000, 6, 4000, 7, 900, 8, 250, 9, 0]],
@@ -70,6 +73,7 @@ export function fillMap(map) {
       for (const e of g.e) { const l = [xy[e[0]]]; let [px, py] = l[0]; for (let i = 4; i < e.length; i += 2) { py += e[i] / 100; px += e[i + 1] / 100; l.push([px, py]); } l.push(xy[e[1]]); by[Math.min(e[3], 2)].push(l); }
       return fc(by.map((c, k) => ({ type: "Feature", properties: { k }, geometry: { type: "MultiLineString", coordinates: c } })));
     }),
-    get("counties.json").then(l => fc([{ type: "Feature", properties: {}, geometry: { type: "MultiLineString", coordinates: l.map(a => { const o = []; for (let i = 0, x = 0, y = 0; i < a.length; i += 2) o.push([(x += a[i]) / 500, (y += a[i + 1]) / 500]); return o; }) } }])).catch(() => fc([]))]);
-  data.then(([t, r, c]) => { map.getSource("towns")?.setData(t); map.getSource("far")?.setData(r); map.getSource("counties")?.setData(c); }).catch(e => { data = null; console.warn(e.message); });
+    get("counties.json").then(l => fc([{ type: "Feature", properties: {}, geometry: { type: "MultiLineString", coordinates: l.map(a => { const o = []; for (let i = 0, x = 0, y = 0; i < a.length; i += 2) o.push([(x += a[i]) / 500, (y += a[i + 1]) / 500]); return o; }) } }])).catch(() => fc([])),
+    get("us-signs.json").then(o => fc(Object.entries(o).flatMap(([ref, a]) => a.flatMap((v, i) => i % 2 ? [] : [{ type: "Feature", properties: { ref }, geometry: { type: "Point", coordinates: [v, a[i + 1]] } }])))).catch(() => fc([]))]);
+  data.then(([t, r, c, u]) => { map.getSource("us")?.setData(u); map.getSource("towns")?.setData(t); map.getSource("far")?.setData(r); map.getSource("counties")?.setData(c); }).catch(e => { data = null; console.warn(e.message); });
 }
