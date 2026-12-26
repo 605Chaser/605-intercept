@@ -1,41 +1,19 @@
-import os,re,json,gzip,io,csv,time,datetime as D,urllib.request as U,concurrent.futures as C
-src=open('shots_old.py').read();i=src.index("    def go(n,z,ce")
-exec(src[:i]+'''    for z in (12.6,13.3,14.2):
-        g.evaluate("(z)=>radarTest.map.jumpTo({zoom:z,center:[-96.69,43.435]})",z);g.wait_for_timeout(5000);g.screenshot(path=f'out/h{z}.png')
-    g.click('#opt');g.wait_for_timeout(600);g.screenshot(path='out/hopt.png')
-''')
-def get(u,t=120):
-    for k in range(4):
-        try: return U.urlopen(U.Request(u,headers={'User-Agent':'605chaser safety test (605Chaser on GitHub)'}),timeout=t).read()
-        except Exception as e: err=e;time.sleep(4*(k+1))
-    say('FAILED',u,err);return b''
-# official tornado tracks with begin and end times
-base='https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/';idx=get(base).decode()
-rows=[]
-for y in range(2019,2026):
-    m=re.findall(rf'StormEvents_details-ftp_v1.0_d{y}_c\d+\.csv\.gz',idx)
-    if not m: say('no file',y);continue
-    for r in csv.DictReader(io.TextIOWrapper(gzip.open(io.BytesIO(get(base+sorted(set(m))[-1]))),encoding='utf-8',errors='replace')):
-        if r['EVENT_TYPE']=='Tornado' or (r['EVENT_TYPE']=='Hail' and float(r['MAGNITUDE'] or 0)>=1.75):
-            rows.append([r['EVENT_TYPE'][0],r['BEGIN_DATE_TIME'],r['END_DATE_TIME'],r['CZ_TIMEZONE'],r['BEGIN_LAT'],r['BEGIN_LON'],r['END_LAT'],r['END_LON'],r['TOR_F_SCALE'] or r['MAGNITUDE'],r['TOR_LENGTH'],r['TOR_WIDTH'],r['STATE'],r['WFO']])
-json.dump(rows,gzip.open('out/events.json.gz','wt'));say('events',len(rows),rows[:2])
-# tornado days: the days with the most EF1+ tornadoes each year, spread out
-def utc(s,tz):
-    t=D.datetime.strptime(s,'%d-%b-%y %H:%M:%S');return t-D.timedelta(hours=int(re.search(r'-?\d+$',tz)[0]))
-days={}
-for r in rows:
-    if r[0]=='T' and r[8] in('EF1','EF2','EF3','EF4','EF5'):
-        d=(utc(r[1],r[3])-D.timedelta(hours=12)).date();days[d]=days.get(d,0)+1
-pick=[]
-for y in range(2019,2026): pick+=sorted([d for d in days if d.year==y],key=lambda d:-days[d])[:22]
-say('days',len(pick))
-def one(d):
-    a=D.datetime(d.year,d.month,d.day,12);b=a+D.timedelta(days=1);o=[]
-    for p in('TOR','SVS'):
-        t=get(f'https://mesonet.agron.iastate.edu/cgi-bin/afos/retrieve.py?pil={p}&sdate={a:%Y-%m-%dT%H:%MZ}&edate={b:%Y-%m-%dT%H:%MZ}&fmt=text&limit=9999').decode('latin1');o.append(t)
-    return str(d),o
-res={}
-with C.ThreadPoolExecutor(3) as ex:
-    for d,o in ex.map(one,pick): res[d]=o
-say('sample',res[str(pick[0])][0][:1500]);say({d:[len(x) for x in o] for d,o in list(res.items())[:8]})
-json.dump(res,gzip.open('out/warn.json.gz','wt'))
+src=open('shots_old.py').read().split('\n');exec('\n'.join(src[:6]))
+with sync_playwright() as p:
+    b=p.chromium.launch(args=['--use-angle=swiftshader','--enable-webgl','--ignore-gpu-blocklist','--enable-unsafe-swiftshader'])
+    def new(q,wh=(402,690)):
+        c=b.new_context(viewport=dict(width=wh[0],height=wh[1]),device_scale_factor=2,geolocation=dict(latitude=43.43,longitude=-96.7),permissions=['geolocation'],timezone_id='America/Chicago',service_workers='block')
+        g=c.new_page();g.on('pageerror',lambda e:say('ERR',e));g.on('console',lambda m:say(m.type,m.text[:300]) if m.type in('error','warning') and 'GPU stall' not in m.text else None);g.goto(B+q);return g
+    for s in('greenfield','rolling','derecho'):
+        g=new(f'?storm={s}&spot=1');last=-1
+        for i in range(30):
+            g.wait_for_timeout(3000);n=g.evaluate('radarTest.frames.length')
+            if n==last and n>5: break
+            last=n
+        say(s,'scans',n,'gaps',g.evaluate('radarTest.frames.map((f,i,a)=>i?Math.round((f.t-a[i-1].t)/1000):0)'),'kb',g.evaluate('radarTest.frames.reduce((a,f)=>a+(f.kb||0),0)'))
+        for k,fr in enumerate((0,.35,.7,1)):
+            g.evaluate("i=>{const s=document.querySelector('#slide');s.value=i;s.dispatchEvent(new Event('input'))}",round(fr*(n-1)));g.wait_for_timeout(2500)
+            say(g.inner_text('#time'),g.inner_text('#spot').replace('\n',' ')[:330]);g.screenshot(path=f'out/{s}{k}.png')
+        g.close()
+    g=new('');g.wait_for_timeout(8000);g.click('#spotgo');g.wait_for_timeout(9000);say('LIVE',g.inner_text('#spot'));g.screenshot(path='out/live.png')
+    t=g.evaluate("(async()=>{const m=await import('./radar-spot.js?r=14');const j=await(await fetch('roads.json')).json();const a=performance.now();m.buildRoads(j);return performance.now()-a})()");say('road map build ms',round(t))
