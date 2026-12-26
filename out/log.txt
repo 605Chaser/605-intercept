@@ -1,0 +1,64 @@
+lenox [200.9787623343032, 293.780353987195]
+2:45:46 PM view View spot: 9 mi west  About 15 min on the blue line. Look northwest about 3:03 PM. Nearest tornado-warned storm: 31 mi west.  What really happened: nearest tornado 31 miles away, closest so far 31 miles.  
+2:47:38 PM view View spot: 9 mi west  About 13 min on the blue line. Look northwest about 3:03 PM. Nearest tornado-warned storm: 30 mi west.  What really happened: nearest tornado 30 miles away, closest so far 30 miles.  
+2:51:14 PM view View spot: 8 mi west  About 9 min on the blue line. Look northwest about 3:03 PM. Nearest tornado-warned storm: 28 mi west.  What really happened: nearest tornado 26 miles away, closest so far 26 miles.  
+2:52:53 PM view View spot: 6 mi west  About 9 min on the blue line. Look northwest about 3:03 PM. Nearest tornado-warned storm: 25 mi west.  What really happened: nearest tornado 23 miles away, closest so far 23 miles.  
+2:56:43 PM view View spot: 3 mi west  About 5 min on the blue line. Look northwest about 3:03 PM. Nearest tornado-warned storm: 18 mi west.  What really happened: nearest tornado 16 miles away, closest so far 16 miles.  
+2:58:09 PM view View spot: 2 mi west  About 3 min on the blue line. Look northwest about 3:03 PM. Nearest tornado-warned storm: 15 mi west.  What really happened: nearest tornado 13 miles away, closest so far 13 miles.  
+3:01:41 PM view You're at the view spot  Look northwest about 3:03 PM. Nearest tornado-warned storm: 10 mi west.  What really happened: nearest tornado 9 miles away, closest so far 9 miles.  
+3:03:38 PM none Let this storm go  Nearest tornado-warned storm: 9 mi west. Don't follow it. New storms can form right beside it.  What really happened: nearest tornado 8 miles away, closest so far 8 miles.  
+3:05:04 PM none Let this storm go  Nearest tornado-warned storm: 9 mi northwest. Don't follow it. New storms can form right beside it.  What really happened: nearest tornado 7 miles away, closest so far 7 miles.  
+3:08:36 PM none Let this storm go  Nearest tornado-warned storm: 8 mi northwest. Don't follow it. New storms can form right beside it.  What really happened: nearest tornado 4 miles away, closest so far 4 miles.  
+3:10:32 PM move Move now: 3 mi west  You could end up too close where you are. Nearest tornado-warned storm: 1 mi west.  What really happened: nearest tornado 2 miles away, closest so far 2 miles.  
+3:13:37 PM move Move now  No highway found that keeps enough distance. If the storm is close, get into a sturdy building. Nearest tornado-warned storm: 2 mi northeast.  What really happened: nearest tornado 3 miles away, closest so far 2 miles.  
+3:15:31 PM move Too close to this storm  No good spot here. Get farther away, or into a sturdy building. Nearest tornado-warned storm: 4 mi northeast.  What really happened: nearest tornado 5 miles away, closest so far 2 miles.  
+3:18:53 PM none Let this storm go  Nearest tornado-warned storm: 7 mi northeast. Don't follow it. New storms can form right beside it.  What really happened: nearest tornado 6 miles away, closest so far 2 miles.  
+3:20:32 PM none Let this storm go  Nearest tornado-warned storm: 9 mi northeast. Don't follow it. New storms can form right beside it.  What really happened: nearest tornado 7 miles away, closest so far 2 miles.  
+3:24:22 PM none No good spot  Nearest tornado-warned storm: 13 mi northeast. Keep your distance.  What really happened: nearest tornado 9 miles away, closest so far 2 miles.  
+3:25:43 PM none No good spot  Nearest tornado-warned storm: 14 mi northeast. Keep your distance.  What really happened: nearest tornado 10 miles away, closest so far 2 miles.  
+3:27:31 PM none Let this storm go  Nearest tornado-warned storm: 10 mi east. Don't follow it. New storms can form right beside it.  What really happened: nearest tornado 11 miles away, closest so far 2 miles.  
+3:31:03 PM none No good spot  Nearest tornado-warned storm: 13 mi east. Keep your distance.  What really happened: nearest tornado 13 miles away, closest so far 2 miles.  
+3:34:07 PM none No good spot  Nearest tornado-warned storm: 15 mi east. Keep your distance.  What really happened: nearest tornado 16 miles away, closest so far 2 miles.  
+3:36:00 PM none No good spot  Nearest tornado-warned storm: 16 mi northeast. Keep your distance.  What really happened: nearest tornado 16 miles away, closest so far 2 miles.  
+3:37:57 PM none No good spot  Nearest tornado-warned storm: 17 mi northeast. Keep your distance.  What really happened: nearest tornado 25 miles away, closest so far 2 miles.  
+3:41:06 PM none No good spot  Nearest tornado-warned storm: 19 mi east. Keep your distance.  What really happened: nearest tornado 27 miles away, closest so far 2 miles.  
+3:42:44 PM none No good spot  Nearest tornado-warned storm: 20 mi east. Keep your distance.  What really happened: nearest tornado 29 miles away, closest so far 2 miles.  
+3:46:04 PM none No good spot  Nearest tornado-warned storm: 22 mi east. Keep your distance.  What really happened: nearest tornado 34 miles away, closest so far 2 miles.  
+3:47:43 PM none No good spot  Nearest tornado-warned storm: 23 mi east. Keep your distance.  What really happened: nearest tornado 35 miles away, closest so far 2 miles.  
+3:51:33 PM view View spot: 45 mi east  About 56 min on the blue line. Look north about 4:49 PM. Nearest tornado-warned storm: 24 mi southeast.  What really happened: nearest tornado 30 miles away, closest so far 2 miles.  
+3:52:59 PM view View spot: 44 mi east  About 56 min on the blue line. Look north about 4:49 PM. Nearest tornado-warned storm: 24 mi southeast.  What really happened: nearest tornado 31 miles away, closest so far 2 miles.  
+3:56:30 PM view View spot: 41 mi east  About 52 min on the blue line. Look north about 4:49 PM. Nearest tornado-warned storm: 21 mi southeast.  What really happened: nearest tornado 39 miles away, closest so far 2 miles.  
+3:58:27 PM view View spot: 40 mi east  About 50 min on the blue line. Look north about 4:49 PM. Nearest tornado-warned storm: 20 mi southeast.  What really happened: no tornado on the ground now, closest so far 2 miles.  
+3:59:48 PM view View spot: 38 mi east  About 48 min on the blue line. Look north about 4:49 PM. Nearest tornado-warned storm: 19 mi southeast.  What really happened: no tornado on the ground now, closest so far 2 miles.  
+creston [248.9852970006727, 252.43743438950818]
+2:45:46 PM view View spot: 15 mi west  About 20 min on the blue line. Look northwest about 3:10 PM. Nearest tornado-warned storm: 43 mi west.  What really happened: nearest tornado 43 miles away, closest so far 43 miles.  
+2:47:38 PM view View spot: 14 mi west  About 18 min on the blue line. Look northwest about 3:10 PM. Nearest tornado-warned storm: 40 mi west.  What really happened: nearest tornado 41 miles away, closest so far 41 miles.  
+2:51:14 PM view View spot: 11 mi west  About 14 min on the blue line. Look northwest about 3:10 PM. Nearest tornado-warned storm: 37 mi west.  What really happened: nearest tornado 35 miles away, closest so far 35 miles.  
+2:52:53 PM view View spot: 10 mi west  About 14 min on the blue line. Look northwest about 3:10 PM. Nearest tornado-warned storm: 34 mi west.  What really happened: nearest tornado 33 miles away, closest so far 33 miles.  
+2:56:43 PM view View spot: 7 mi west  About 10 min on the blue line. Look northwest about 3:10 PM. Nearest tornado-warned storm: 28 mi west.  What really happened: nearest tornado 25 miles away, closest so far 25 miles.  
+2:58:09 PM view View spot: 6 mi west  About 8 min on the blue line. Look northwest about 3:10 PM. Nearest tornado-warned storm: 25 mi west.  What really happened: nearest tornado 22 miles away, closest so far 22 miles.  
+3:01:41 PM view View spot: 3 mi west  About 4 min on the blue line. Look northwest about 3:10 PM. Nearest tornado-warned storm: 19 mi west.  What really happened: nearest tornado 17 miles away, closest so far 17 miles.  
+3:03:38 PM view You're at the view spot  Look northwest about 3:10 PM. Nearest tornado-warned storm: 16 mi west.  What really happened: nearest tornado 14 miles away, closest so far 14 miles.  
+3:05:04 PM view You're at the view spot  Look northwest about 3:10 PM. Nearest tornado-warned storm: 14 mi west.  What really happened: nearest tornado 12 miles away, closest so far 12 miles.  
+3:08:36 PM view You're at the view spot  Look northwest about 3:10 PM. Nearest tornado-warned storm: 12 mi northwest.  What really happened: nearest tornado 10 miles away, closest so far 10 miles.  
+3:10:32 PM move Move now: 5 mi southeast  You could end up too close where you are. Nearest tornado-warned storm: 10 mi west.  What really happened: nearest tornado 10 miles away, closest so far 10 miles.  
+3:13:37 PM move Move now: 5 mi south  You could end up too close where you are. Nearest tornado-warned storm: 9 mi west.  What really happened: nearest tornado 10 miles away, closest so far 10 miles.  
+3:15:31 PM move Move now: 5 mi south  You could end up too close where you are. Nearest tornado-warned storm: 9 mi northwest.  What really happened: nearest tornado 11 miles away, closest so far 10 miles.  
+3:18:53 PM none Let this storm go  Nearest tornado-warned storm: 8 mi northwest. Don't follow it. New storms can form right beside it.  What really happened: nearest tornado 5 miles away, closest so far 5 miles.  
+3:20:32 PM none Let this storm go  Nearest tornado-warned storm: 8 mi northwest. Don't follow it. New storms can form right beside it.  What really happened: nearest tornado 4 miles away, closest so far 4 miles.  
+3:24:22 PM none Let this storm go  Nearest tornado-warned storm: 10 mi north. Don't follow it. New storms can form right beside it.  What really happened: nearest tornado 3 miles away, closest so far 3 miles.  
+3:25:43 PM none Let this storm go  Nearest tornado-warned storm: 10 mi north. Don't follow it. New storms can form right beside it.  What really happened: nearest tornado 3 miles away, closest so far 3 miles.  
+3:27:31 PM move Too close to this storm  No good spot here. Get farther away, or into a sturdy building. Nearest tornado-warned storm: 5 mi north.  What really happened: nearest tornado 4 miles away, closest so far 3 miles.  
+3:31:03 PM none Let this storm go  Nearest tornado-warned storm: 7 mi north. Don't follow it. New storms can form right beside it.  What really happened: nearest tornado 6 miles away, closest so far 3 miles.  
+3:34:07 PM none Let this storm go  Nearest tornado-warned storm: 9 mi north. Don't follow it. New storms can form right beside it.  What really happened: nearest tornado 8 miles away, closest so far 3 miles.  
+3:36:00 PM none Let this storm go  Nearest tornado-warned storm: 10 mi northeast. Don't follow it. New storms can form right beside it.  What really happened: nearest tornado 9 miles away, closest so far 3 miles.  
+3:37:57 PM none Let this storm go  Nearest tornado-warned storm: 11 mi northeast. Don't follow it. New storms can form right beside it.  What really happened: nearest tornado 22 miles away, closest so far 3 miles.  
+3:41:06 PM none Let this storm go  Nearest tornado-warned storm: 9 mi east. Don't follow it. New storms can form right beside it.  What really happened: nearest tornado 25 miles away, closest so far 3 miles.  
+3:42:44 PM none Let this storm go  Nearest tornado-warned storm: 10 mi east. Don't follow it. New storms can form right beside it.  What really happened: nearest tornado 26 miles away, closest so far 3 miles.  
+3:46:04 PM none No good spot  Nearest tornado-warned storm: 13 mi northeast. Keep your distance.  What really happened: nearest tornado 31 miles away, closest so far 3 miles.  
+3:47:43 PM none No good spot  Nearest tornado-warned storm: 15 mi northeast. Keep your distance.  What really happened: nearest tornado 32 miles away, closest so far 3 miles.  
+3:51:33 PM none No good spot  Nearest tornado-warned storm: 15 mi southeast. Keep your distance.  What really happened: nearest tornado 24 miles away, closest so far 3 miles.  
+3:52:59 PM none No good spot  Nearest tornado-warned storm: 15 mi southeast. Keep your distance.  What really happened: nearest tornado 26 miles away, closest so far 3 miles.  
+3:56:30 PM none No good spot  Nearest tornado-warned storm: 15 mi southeast. Keep your distance.  What really happened: nearest tornado 39 miles away, closest so far 3 miles.  
+3:58:27 PM none No good spot  Nearest tornado-warned storm: 15 mi southeast. Keep your distance.  What really happened: no tornado on the ground now, closest so far 3 miles.  
+3:59:48 PM view View spot: 31 mi east  About 42 min on the blue line. Look north about 4:44 PM. Nearest tornado-warned storm: 16 mi southeast.  What really happened: no tornado on the ground now, closest so far 3 miles.  
