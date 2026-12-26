@@ -13,7 +13,7 @@ const PAST = [
 ];
 // Colour stops: value, red, green, blue, strength.
 const VIEW = {
-  N0B: { name: "Reflectivity", file: "N0B", mul: 1, unit: "dBZ", ticks: [[5, "5"], [20, "20"], [35, "35"], [50, "50"], [65, "65"], [75, "75 dBZ"]], lo: 5, hi: 75, smooth: true,
+  N0B: { name: "Reflectivity", file: "N0B", mul: 1, unit: "dBZ", ticks: [[5, "5"], [20, "20"], [35, "35"], [50, "50"], [65, "65"], [75, "75"]], lo: 5, hi: 75, smooth: true,
 stops: [[5, 80, 100, 125, 0], [10, 85, 115, 150, .55], [18, 60, 140, 215, .9], [20, 50, 170, 225, 1], [25, 40, 200, 110, 1], [30, 22, 160, 50, 1], [34.5, 12, 115, 32, 1], [35, 255, 240, 50, 1], [42, 245, 185, 25, 1], [49.5, 240, 120, 15, 1], [50, 245, 45, 30, 1], [59.5, 150, 8, 18, 1], [60, 175, 20, 80, 1], [65, 240, 70, 225, 1], [70, 160, 80, 230, 1], [75, 255, 255, 255, 1]] },
   N0G: { name: "Velocity", file: "N0G", mul: KT, unit: "kt", ticks: [[-120, "Toward 120"], [-60, "60"], [0, "0"], [60, "60"], [120, "120 kt away"]], lo: -120, hi: 120, smooth: false,
     stops: [[-120, 240, 170, 255, 1], [-90, 120, 90, 255, 1], [-64, 60, 225, 255, 1], [-50, 60, 255, 140, 1], [-20, 14, 150, 50, 1], [-3, 70, 96, 76, .85], [0, 105, 105, 105, .8], [3, 100, 74, 72, .85], [20, 160, 22, 22, 1], [50, 255, 60, 50, 1], [64, 255, 170, 40, 1], [90, 255, 245, 110, 1], [120, 255, 255, 255, 1]] },
@@ -89,7 +89,7 @@ class Pane {
     const f = this.frame; this.layer.show(f?.key, f?.d); this.layer.motion(this.view.srv && motion ? motion : null);
     if (f?.d) { const k = this.prod + f.d.lo + f.d.step; if (k !== this.colored) { this.colored = k; this.layer.colors(lut(this.prod)(f.d)); } }
     const lead = panes[0]?.frames[at];
-    this.tag.textContent = this.view.name + (f ? lead && Math.abs(f.t - lead.t) > 5e3 ? `, ${clock(f.t)}` : "" : this.failed ? ": not loaded" : this.frames.length ? ": no scan for this time" : ": loading");
+    this.tag.textContent = this.view.name + (f && this.view.srv && !motion?.kt ? " (no storms to track, same as VEL)" : "") + (f ? lead && Math.abs(f.t - lead.t) > 5e3 ? `, ${clock(f.t)}` : "" : this.failed ? ": not loaded" : this.frames.length ? ": no scan for this time" : ": loading");
   }
   smooth() { const on = store.get("smooth-" + this.prod, this.view.smooth ? "1" : "0") === "1"; this.layer.smooth(on); return on; }
   placeMe() { if (!me) return; if (!this.dot) { const e = document.createElement("div"); e.className = "dot"; this.dot = new maplibregl.Marker({ element: e }).setLngLat(me).addTo(this.map); } else this.dot.setLngLat(me); }
@@ -154,7 +154,7 @@ function status() {
   document.querySelector(".scan").classList.toggle("old", !!old);
   $("slide").max = Math.max(0, p0.frames.length - 1); $("slide").value = at; $("nth").textContent = p0.frames.length ? `${at + 1} of ${p0.frames.length}` : "";
   const name = SITES.find(s => s[0] === site)[1];
-  const say = failed ? failed + (past ? "" : " Trying again.") : old ? `This radar is ${Math.round(behind / 60)} minutes old. It may be down. Try another radar.` : srvOn() && motionFor && !motion?.kt ? "NOAA has no storm motion for this radar, so SRV is the same as VEL." : warnFail ? "Warnings didn't load, so they are not on this map." : "";
+  const say = failed ? failed + (past ? "" : " Trying again.") : old ? `This radar is ${Math.round(behind / 60)} minutes old. It may be down. Try another radar.` : warnFail ? "Warnings didn't load, so they are not on this map." : "";
   $("banner").hidden = !say; $("banner").textContent = say;
   $("note").textContent = !f ? `${failed ? "Nothing to show for" : "Getting"} ${name} radar.` : `${name} radar, ${f.d.tilt}° tilt. ` + (past ? "Past storm. " : `NOAA posted this scan ${Math.max(0, Math.round((f.posted - f.t) / 1000))} s after it started. `) + (srvOn() && motion?.kt ? `SRV uses NOAA's average storm motion: ${Math.round(motion.kt)} kt from ${Math.round(motion.from)}°.` : "");
 }
