@@ -4,7 +4,7 @@ permissions: { contents: write }
 jobs:
   shots:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - run: pip install -q playwright pillow && playwright install --with-deps chromium

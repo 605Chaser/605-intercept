@@ -1,22 +1,41 @@
-import os,time,json,threading,http.server,functools
-from playwright.sync_api import sync_playwright
-os.makedirs('out',exist_ok=True);log=open('out/log.txt','w')
-def say(*a): print(*a);print(*a,file=log,flush=True)
-H=functools.partial(http.server.SimpleHTTPRequestHandler,directory='app');threading.Thread(target=http.server.ThreadingHTTPServer(('127.0.0.1',8123),H).serve_forever,daemon=True).start()
-B='http://127.0.0.1:8123/radar.html'
-with sync_playwright() as p:
-    b=p.chromium.launch(args=['--use-angle=swiftshader','--enable-webgl','--ignore-gpu-blocklist','--enable-unsafe-swiftshader'])
-    c=b.new_context(viewport=dict(width=402,height=720),device_scale_factor=2,geolocation=dict(latitude=43.43,longitude=-96.7),permissions=['geolocation'],timezone_id='America/Chicago',service_workers='block')
-    g=c.new_page();g.on('pageerror',lambda e:say('ERR',e));g.on('console',lambda m:say(m.type,m.text[:300]) if m.type in('error','warning') and 'GPU stall' not in m.text else None);g.goto(B+'')
-    g.wait_for_function("window.radarTest&&radarTest.frames.length>=10",timeout=60000)
-    def go(n,z=None,ce=None,w=5000):
-        if z: g.evaluate("([z,c])=>radarTest.map.jumpTo({zoom:z,center:c})",[z,ce])
-        g.wait_for_timeout(w);g.screenshot(path=f'out/{n}.png')
-    def info(): return g.evaluate("({m:radarTest.motion,w:radarTest.warnings.length,b:document.getElementById('banner').innerText,note:document.getElementById('note').textContent,p:radarTest.panes.map(p=>[p.prod,p.frames.length,p.frame&&p.frame.key,p.tag.textContent])})")
-    def ready(n=1,k=8):
-        try: g.wait_for_function("([n,k])=>radarTest.panes.length==n&&radarTest.panes.every(p=>p.frames.length>=k)",arg=[n,k],timeout=60000)
-        except Exception as e: say('not ready',info())
-    for nm,z,ce in (('sd',6.2,[-98.3,43.9]),('sd',7.1,[-98.3,43.9]),('sd',8.2,[-98.3,43.9]),('sd',9.6,[-98.3,43.75]),('sd',11.2,[-98.43,43.6])):
-        g.evaluate("([z,c])=>radarTest.map.jumpTo({zoom:z,center:c})",[z,ce]);g.wait_for_timeout(5000);g.screenshot(path=f'out/{nm}{z}.png')
-        say(nm,z,'signs and names shown',g.evaluate("(()=>{const c={};for(const f of radarTest.map.queryRenderedFeatures()){if(['shield','us-far','exit','road-name','county','county-far'].includes(f.layer.id))c[f.layer.id]=(c[f.layer.id]||0)+1}return c})()"))
-    g.goto(B+'?storm=greenfield');g.wait_for_function('window.radarTest&&radarTest.frames.length>=9',timeout=60000);g.evaluate('radarTest.map.jumpTo({zoom:8.4,center:[-94.3,41.4]})');g.wait_for_timeout(6000);g.screenshot(path='out/storm.png')
+import os,re,json,gzip,io,csv,time,datetime as D,urllib.request as U,concurrent.futures as C
+src=open('shots_old.py').read();i=src.index("    def go(n,z,ce")
+exec(src[:i]+'''    for z in (12.6,13.3,14.2):
+        g.evaluate("(z)=>radarTest.map.jumpTo({zoom:z,center:[-96.69,43.435]})",z);g.wait_for_timeout(5000);g.screenshot(path=f'out/h{z}.png')
+    g.click('#opt');g.wait_for_timeout(600);g.screenshot(path='out/hopt.png')
+''')
+def get(u,t=120):
+    for k in range(4):
+        try: return U.urlopen(U.Request(u,headers={'User-Agent':'605chaser safety test (605Chaser on GitHub)'}),timeout=t).read()
+        except Exception as e: err=e;time.sleep(4*(k+1))
+    say('FAILED',u,err);return b''
+# official tornado tracks with begin and end times
+base='https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/';idx=get(base).decode()
+rows=[]
+for y in range(2019,2026):
+    m=re.findall(rf'StormEvents_details-ftp_v1.0_d{y}_c\d+\.csv\.gz',idx)
+    if not m: say('no file',y);continue
+    for r in csv.DictReader(io.TextIOWrapper(gzip.open(io.BytesIO(get(base+sorted(set(m))[-1]))),encoding='utf-8',errors='replace')):
+        if r['EVENT_TYPE']=='Tornado' or (r['EVENT_TYPE']=='Hail' and float(r['MAGNITUDE'] or 0)>=1.75):
+            rows.append([r['EVENT_TYPE'][0],r['BEGIN_DATE_TIME'],r['END_DATE_TIME'],r['CZ_TIMEZONE'],r['BEGIN_LAT'],r['BEGIN_LON'],r['END_LAT'],r['END_LON'],r['TOR_F_SCALE'] or r['MAGNITUDE'],r['TOR_LENGTH'],r['TOR_WIDTH'],r['STATE'],r['WFO']])
+json.dump(rows,gzip.open('out/events.json.gz','wt'));say('events',len(rows),rows[:2])
+# tornado days: the days with the most EF1+ tornadoes each year, spread out
+def utc(s,tz):
+    t=D.datetime.strptime(s,'%d-%b-%y %H:%M:%S');return t-D.timedelta(hours=int(re.search(r'-?\d+$',tz)[0]))
+days={}
+for r in rows:
+    if r[0]=='T' and r[8] in('EF1','EF2','EF3','EF4','EF5'):
+        d=(utc(r[1],r[3])-D.timedelta(hours=12)).date();days[d]=days.get(d,0)+1
+pick=[]
+for y in range(2019,2026): pick+=sorted([d for d in days if d.year==y],key=lambda d:-days[d])[:22]
+say('days',len(pick))
+def one(d):
+    a=D.datetime(d.year,d.month,d.day,12);b=a+D.timedelta(days=1);o=[]
+    for p in('TOR','SVS'):
+        t=get(f'https://mesonet.agron.iastate.edu/cgi-bin/afos/retrieve.py?pil={p}&sdate={a:%Y-%m-%dT%H:%MZ}&edate={b:%Y-%m-%dT%H:%MZ}&fmt=text&limit=9999').decode('latin1');o.append(t)
+    return str(d),o
+res={}
+with C.ThreadPoolExecutor(3) as ex:
+    for d,o in ex.map(one,pick): res[d]=o
+say('sample',res[str(pick[0])][0][:1500]);say({d:[len(x) for x in o] for d,o in list(res.items())[:8]})
+json.dump(res,gzip.open('out/warn.json.gz','wt'))
