@@ -8,7 +8,7 @@
 <title>605 radar test</title>
 <link rel="icon" href="gold-icon-192.png">
 <link rel="stylesheet" href="vendor/maplibre-gl.css">
-<link rel="stylesheet" href="radar.css?r=5">
+<link rel="stylesheet" href="radar.css?r=6">
 </head>
 <body>
 <header>
@@ -16,19 +16,20 @@
   <div class="scan"><strong id="time">Loading</strong><span id="age"></span></div>
 </header>
 <div id="banner" role="alert" hidden></div>
-<div class="stage"><div id="map" aria-label="Radar map"></div><label class="chk"><input type="checkbox" id="smooth"> Smooth</label><button id="me" type="button" hidden>My location</button></div>
+<div class="stage"><div id="panes" aria-label="Radar map"></div><label class="chk"><input type="checkbox" id="smooth"> Smooth</label><button id="me" type="button" hidden>My location</button></div>
 <section class="panel">
   <div class="legend"><canvas id="bar" width="256" height="1" aria-hidden="true"></canvas><div id="ticks"></div></div>
-  <div class="seg" role="group" aria-label="Radar view"><button data-p="N0B">Reflectivity</button><button data-p="N0G">Velocity</button><button data-p="N0C">Debris (CC)</button></div>
+  <div class="seg" role="group" aria-label="Radar view"><button data-p="N0B" aria-label="Reflectivity">REF</button><button data-p="N0G" aria-label="Velocity">VEL</button><button data-p="SRV" aria-label="Storm-relative velocity">SRV</button><button data-p="N0C" aria-label="Correlation coefficient, debris">CC</button><button id="two" type="button" aria-pressed="false" aria-label="Show two radar views">2 views</button></div>
   <div class="loop"><button id="play" type="button">Play</button><input id="slide" type="range" min="0" max="0" value="0" step="1" aria-label="Scan"><span id="nth" class="sr"></span><button id="opt" type="button" aria-expanded="false" aria-controls="more">Options</button></div>
   <div id="more">
     <label>Show <select id="when"></select></label>
+    <label id="ownrow" hidden>Ending <input id="own" type="datetime-local" min="2022-05-01T00:00"></label>
     <label>Radar <select id="site"></select></label>
     <label>Map <select id="base"><option value="dark">Dark</option><option value="sat">Satellite</option></select></label>
     <p id="note"></p>
   </div>
 </section>
 <script src="vendor/maplibre-gl.js"></script>
-<script type="module" src="radar.js?r=5"></script>
+<script type="module" src="radar.js?r=6"></script>
 </body>
 </html>

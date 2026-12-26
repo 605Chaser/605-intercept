@@ -1,8 +1,9 @@
 // 605 radar test. NOAA's public radar files, drawn on the phone. Not part of the
 // live app yet: it has to hold up next to other radar apps first.
 import { SITES } from "./radar-sites.js";
-import { read } from "./radar-decode.js";
-import { radarLayer } from "./radar-gl.js?r=5";
+import { read, stormMotion } from "./radar-decode.js?r=6";
+import { radarLayer } from "./radar-gl.js?r=6";
+import { fc, mapStyle, fillMap } from "./radar-map.js?r=6";
 
 const $ = id => document.getElementById(id), BUCKET = "https://unidata-nexrad-level3.s3.amazonaws.com/", FRAMES = 10, CHECK = 15000, KT = 1.943844;
 const PAST = [
@@ -12,23 +13,25 @@ const PAST = [
 ];
 // Colour stops: value, red, green, blue, strength.
 const VIEW = {
-  N0B: { mul: 1, unit: "dBZ", ticks: [[5, "5"], [20, "20"], [35, "35"], [50, "50"], [65, "65"], [75, "75 dBZ"]], lo: 5, hi: 75, smooth: true,
+  N0B: { name: "Reflectivity", file: "N0B", mul: 1, unit: "dBZ", ticks: [[5, "5"], [20, "20"], [35, "35"], [50, "50"], [65, "65"], [75, "75 dBZ"]], lo: 5, hi: 75, smooth: true,
 stops: [[5, 80, 100, 125, 0], [10, 85, 115, 150, .55], [18, 60, 140, 215, .9], [20, 50, 170, 225, 1], [25, 40, 200, 110, 1], [30, 22, 160, 50, 1], [34.5, 12, 115, 32, 1], [35, 255, 240, 50, 1], [42, 245, 185, 25, 1], [49.5, 240, 120, 15, 1], [50, 245, 45, 30, 1], [59.5, 150, 8, 18, 1], [60, 175, 20, 80, 1], [65, 240, 70, 225, 1], [70, 160, 80, 230, 1], [75, 255, 255, 255, 1]] },
-  N0G: { mul: KT, unit: "kt", ticks: [[-120, "Toward 120"], [-60, "60"], [0, "0"], [60, "60"], [120, "120 kt away"]], lo: -120, hi: 120, smooth: false,
+  N0G: { name: "Velocity", file: "N0G", mul: KT, unit: "kt", ticks: [[-120, "Toward 120"], [-60, "60"], [0, "0"], [60, "60"], [120, "120 kt away"]], lo: -120, hi: 120, smooth: false,
     stops: [[-120, 240, 170, 255, 1], [-90, 120, 90, 255, 1], [-64, 60, 225, 255, 1], [-50, 60, 255, 140, 1], [-20, 14, 150, 50, 1], [-3, 70, 96, 76, .85], [0, 105, 105, 105, .8], [3, 100, 74, 72, .85], [20, 160, 22, 22, 1], [50, 255, 60, 50, 1], [64, 255, 170, 40, 1], [90, 255, 245, 110, 1], [120, 255, 255, 255, 1]] },
-  N0C: { mul: 1, unit: "", ticks: [[.2, "0.2"], [.5, "0.5"], [.8, "0.8"], [.95, "0.95"], [1.05, "1.05"]], lo: .2, hi: 1.05, smooth: false,
+  SRV: { name: "Storm-relative velocity", file: "N0G", srv: true, mul: KT, unit: "kt", ticks: [[-120, "Toward 120"], [-60, "60"], [0, "0"], [60, "60"], [120, "120 kt away"]], lo: -120, hi: 120, smooth: false,
+    stops: [[-120, 240, 170, 255, 1], [-90, 120, 90, 255, 1], [-64, 60, 225, 255, 1], [-50, 60, 255, 140, 1], [-20, 14, 150, 50, 1], [-3, 70, 96, 76, .85], [0, 105, 105, 105, .8], [3, 100, 74, 72, .85], [20, 160, 22, 22, 1], [50, 255, 60, 50, 1], [64, 255, 170, 40, 1], [90, 255, 245, 110, 1], [120, 255, 255, 255, 1]] },
+  N0C: { name: "Correlation coefficient (debris)", file: "N0C", mul: 1, unit: "", ticks: [[.2, "0.2"], [.5, "0.5"], [.8, "0.8"], [.95, "0.95"], [1.05, "1.05"]], lo: .2, hi: 1.05, smooth: false,
     stops: [[.2, 20, 20, 90, .8], [.5, 40, 90, 220, 1], [.7, 60, 200, 230, 1], [.8, 70, 210, 90, 1], [.88, 245, 225, 60, 1], [.94, 240, 130, 30, 1], [.97, 180, 30, 40, 1], [1, 110, 20, 60, 1], [1.05, 220, 200, 215, 1]] }
 };
 const WARN = { "Tornado Warning": "#ff2a2a", "Severe Thunderstorm Warning": "#ffd21f", "Flash Flood Warning": "#23d160", "Snow Squall Warning": "#5fb8ff" };
 
 const store = { get(k, d) { try { return localStorage.getItem("radar-" + k) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem("radar-" + k, v); } catch { /* private mode */ } } };
 const q = new URLSearchParams(location.search);
-let prod = VIEW[q.get("p")] ? q.get("p") : "N0B", past = PAST.find(x => x.id === q.get("storm")) || null, auto = store.get("site", "auto") === "auto", site = auto ? "FSD" : store.get("site");
+let past = PAST.find(x => x.id === q.get("storm")) || null, auto = store.get("site", "auto") === "auto", site = auto ? "FSD" : store.get("site");
 if (!SITES.some(s => s[0] === site)) site = "FSD";
-let base = store.get("map", "dark"), frames = [], at = 0, playing = null, run = 0, me = null, failed = null, warnFail = false, warnings = [];
+let base = store.get("map", "dark"), at = 0, playing = null, me = null, warnFail = false, warnings = [], motion = null, active = 0;
 
 /* ---- decoding, off the main thread ---- */
-const worker = new Worker("radar-decode.js", { type: "module" }), waiting = new Map(); let nextId = 0;
+const worker = new Worker("radar-decode.js?r=6", { type: "module" }), waiting = new Map(); let nextId = 0;
 worker.onmessage = e => { const w = waiting.get(e.data.id); waiting.delete(e.data.id); e.data.error ? w?.no(new Error(e.data.error)) : w?.ok(e.data.d); };
 worker.onerror = () => { for (const w of waiting.values()) w.no(new Error("radar reader stopped")); waiting.clear(); };
 const decodeAway = buf => new Promise((ok, no) => { waiting.set(++nextId, { ok, no }); worker.postMessage({ id: nextId, buf }, [buf]); });
@@ -36,185 +39,200 @@ const decodeAway = buf => new Promise((ok, no) => { waiting.set(++nextId, { ok, 
 /* ---- NOAA files ---- */
 const stamp = ms => new Date(ms).toISOString().slice(0, 19).replace(/[-T:]/g, "_");
 const keyTime = k => { const m = k.match(/_(\d{4})_(\d\d)_(\d\d)_(\d\d)_(\d\d)_(\d\d)$/); return m ? Date.UTC(m[1], m[2] - 1, m[3], m[4], m[5], m[6]) : NaN; };
-async function list(after, end) {
-  const r = await fetch(`${BUCKET}?list-type=2&max-keys=100&prefix=${site}_${prod}_&start-after=${after}`, { cache: "no-store", signal: AbortSignal.timeout(12000) });
+async function list(file, after, end) {
+  const r = await fetch(`${BUCKET}?list-type=2&max-keys=100&prefix=${site}_${file}_&start-after=${after}`, { cache: "no-store", signal: AbortSignal.timeout(12000) });
   if (!r.ok) throw new Error("list " + r.status);
   return [...(await r.text()).matchAll(/<Key>([^<]+)<\/Key>\s*<LastModified>([^<]+)</g)].map(m => ({ key: m[1], t: keyTime(m[1]), posted: Date.parse(m[2]) })).filter(f => f.t && (!end || f.t <= end));
 }
-async function load(f, id) {
-  const r = await fetch(BUCKET + f.key, { signal: AbortSignal.timeout(20000) }); if (!r.ok) throw new Error("scan " + r.status);
-  const buf = await r.arrayBuffer(); f.kb = Math.round(buf.byteLength / 1024); const d = await decodeAway(buf);
-  if (id === run) f.d = d;
-}
+const file = async key => { const r = await fetch(BUCKET + key, { signal: AbortSignal.timeout(20000) }); if (!r.ok) throw new Error("scan " + r.status); return r.arrayBuffer(); };
+const window0 = () => { const end = past && Date.parse(past.end); return [past ? end - 50 * 60e3 : Date.now() - 75 * 60e3, end]; };
 
-/* ---- map ---- */
-if (!document.createElement("canvas").getContext("webgl2")) { $("time").textContent = "No radar"; $("banner").hidden = false; $("banner").textContent = "This browser can't draw the radar. Update the phone or try Safari or Chrome."; throw new Error("no WebGL2"); }
-const map = new maplibregl.Map({ container: "map", style: { version: 8, sources: {}, layers: [{ id: "bg", type: "background", paint: { "background-color": "#0b0d10" } }] }, center: past?.at || [-96.73, 43.59], zoom: past?.zoom || 6.6, minZoom: 3, maxZoom: 15,
-  dragRotate: false, pitchWithRotate: false, touchPitch: false, attributionControl: { compact: true, customAttribution: "Radar: NOAA NEXRAD data, drawn by 605 Chaser" } });
-map.touchZoomRotate.disableRotation(); map.keyboard.disableRotation?.();
-const layer = radarLayer();
+/* ---- color tables ---- */
 const lut = p => { const { stops, mul } = VIEW[p]; return d => { const o = new Uint8Array(1024);
-  for (let i = 2; i < 256; i++) { const v = (d.lo + i * d.step) * mul; if (v < stops[0][0] && p !== "N0G") continue; let k = 1; while (k < stops.length - 1 && v > stops[k][0]) k++;
+  for (let i = 2; i < 256; i++) { const v = (d.lo + i * d.step) * mul; if (v < stops[0][0] && VIEW[p].file !== "N0G") continue; let k = 1; while (k < stops.length - 1 && v > stops[k][0]) k++;
     const a = stops[k - 1], b = stops[k], f = Math.min(1, Math.max(0, (v - a[0]) / (b[0] - a[0]))); for (let c = 0; c < 4; c++) o[i * 4 + c] = Math.round((a[c + 1] + (b[c + 1] - a[c + 1]) * f) * (c === 3 ? 255 : 1)); }
-  if (p === "N0G") o.set([88, 40, 120, 150], 4);          // range folded: the radar couldn't tell
+  if (VIEW[p].file === "N0G") o.set([88, 40, 120, 150], 4);          // range folded: the radar couldn't tell
   return o; }; };
 
-const fc = l => ({ type: "FeatureCollection", features: l });
-const drawWarnings = () => map.getSource("warn")?.setData(fc(past ? [] : warnings));
-function addLayers() {
-  if (!map.getSource("warn")) map.addSource("warn", { type: "geojson", data: fc([]) });
-  const under = map.getStyle().layers.find(l => l.id === "county" || l.type === "symbol")?.id;
-  if (!map.getLayer("radar")) map.addLayer(layer, under);
-  const col = ["match", ["get", "event"], ...Object.entries(WARN).flat(), "#fff"];
-  if (!map.getLayer("warn-edge")) { map.addLayer({ id: "warn-edge", type: "line", source: "warn", paint: { "line-color": "#000", "line-width": 5 } }); map.addLayer({ id: "warn", type: "line", source: "warn", paint: { "line-color": col, "line-width": 3 } }); }
-  drawWarnings(); draw();
-}
-map.on("style.load", () => { addLayers(); fillMap(); });
-setTimeout(() => document.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show"), 6000);  // folds into the (i) button
-// Towns and far-out highways come from the app's own files.
-let mapData;
-function fillMap() {
-  if (!map.getSource("towns")) return;
-  const get = u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); });
-  mapData = mapData || Promise.all([
-    get("places.json").then(l => fc(l.filter(p => !/[(]/.test(p[0])).map((p, i) => ({ type: "Feature", properties: { n: p[0], pop: p[4], i }, geometry: { type: "Point", coordinates: [p[3], p[2]] } })))),
-    get("roads.json").then(g => {
-      const xy = []; let y = 0, x = 0; for (let i = 0; i < g.n.length; i += 2) { y += g.n[i]; x += g.n[i + 1]; xy.push([x / 100, y / 100]); }
-      const by = [[], [], []];
-      for (const e of g.e) { const l = [xy[e[0]]]; let [px, py] = l[0]; for (let i = 4; i < e.length; i += 2) { py += e[i] / 100; px += e[i + 1] / 100; l.push([px, py]); } l.push(xy[e[1]]); by[Math.min(e[3], 2)].push(l); }
-      return fc(by.map((c, k) => ({ type: "Feature", properties: { k }, geometry: { type: "MultiLineString", coordinates: c } })));
-    })]);
-  mapData.then(([t, r]) => { map.getSource("towns")?.setData(t); map.getSource("far")?.setData(r); }).catch(e => { mapData = null; console.warn(e.message); });
-}
-const USGS = { version: 8, sources: { b: { type: "raster", tiles: ["https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}"], tileSize: 256, maxzoom: 16, attribution: "USGS The National Map" } }, layers: [{ id: "b", type: "raster", source: "b", paint: { "raster-brightness-max": .55, "raster-saturation": -.6 } }] };
-fetch("https://tiles.openfreemap.org/styles/dark", { signal: AbortSignal.timeout(8000) }).then(r => { if (!r.ok) throw 0; return r.json(); }).then(s => {
-  s.layers = s.layers.filter(l => !(l["source-layer"] === "transportation" && l.type === "line") && !/^(place_(other|suburb|village|town|city|city_large)|highway_name)/.test(l.id) && !/^aeroway/.test(l.id));
-  const at = s.layers.findIndex(l => l.type === "symbol"), edge = s.layers.find(l => l.id === "boundary_state");
-  if (edge) edge.paint = { ...edge.paint, "line-color": "#8b97a5", "line-opacity": .8 };
-  const road = (id, src, layer, filter, color, width, min, max) => ({ id, type: "line", source: src, ...(layer && { "source-layer": layer }), filter, minzoom: min, maxzoom: max, layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": color, "line-width": ["interpolate", ["linear"], ["zoom"], ...width] } });
-  const cls = (...c) => ["match", ["get", "class"], c, true, false], T = "transportation", M = "openmaptiles";
-  s.sources.sat = { type: "raster", tiles: ["https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}"], tileSize: 256, maxzoom: 16, attribution: "Satellite: USGS" };
-  s.sources.far = { type: "geojson", data: fc([]) }; s.sources.towns = { type: "geojson", data: fc([]) };
-  s.layers.splice(at < 0 ? s.layers.length : at, 0,
-    // Zoomed out, the street map only has freeways, so the app's own highway map fills in.
-    { id: "sat", type: "raster", source: "sat", layout: { visibility: base === "sat" ? "visible" : "none" }, paint: { "raster-brightness-max": .62, "raster-saturation": -.15 } },
-    { id: "county", type: "line", source: M, "source-layer": "boundary", minzoom: 6.5, filter: ["==", ["get", "admin_level"], 6], paint: { "line-color": "#5d6875", "line-width": ["interpolate", ["linear"], ["zoom"], 7, .6, 11, 1.4], "line-opacity": .8 } },
-    road("far-minor", "far", null, [">=", ["get", "k"], 2], "#55606c", [5, .3, 7, 1], 5.5, 7), road("far-us", "far", null, ["==", ["get", "k"], 1], "#8793a0", [4, .4, 7, 1.3], 4, 7), road("far-fwy", "far", null, ["==", ["get", "k"], 0], "#d3dae2", [3, .8, 7, 2.2], 3, 7),
-    road("near-local", M, T, cls("minor", "service", "track"), "#3d4650", [11, .5, 14, 2], 11, 24), road("near-minor", M, T, cls("secondary", "tertiary"), "#66717d", [8, .8, 11, 1.6, 14, 3], 8, 24),
-    road("near-us", M, T, cls("primary", "trunk"), "#98a4b1", [7, 1.3, 11, 2.4, 14, 4], 7, 24), road("near-fwy", M, T, cls("motorway"), "#d3dae2", [7, 2.2, 11, 3.4, 14, 5], 7, 24));
-  const halo = { "text-color": "#fff", "text-halo-color": "#0b0d10", "text-halo-width": 1.8 }, font = ["Noto Sans Bold"], ref = ["to-string", ["get", "ref"]], net = ["to-string", ["get", "network"]];
-  s.layers = s.layers.filter(l => l.type !== "symbol" || /state|water/.test(l.id));
-  s.layers.push({ id: "road-number", type: "symbol", source: M, "source-layer": "transportation_name", minzoom: 7, filter: cls("motorway", "trunk", "primary"),
-    layout: { "symbol-placement": "line", "symbol-spacing": 260, "text-rotation-alignment": "viewport", "text-size": 12, "text-font": font, "text-padding": 6,
-      "text-field": ["case", ["==", ref, ""], "", ["in", ";", ref], ["slice", ref, 0, ["index-of", ";", ref]], ["in", " ", ref], ref, ["==", net, "us-interstate"], ["concat", "I-", ref], ["==", net, "us-highway"], ["concat", "US ", ref], ref] }, paint: { ...halo, "text-color": "#ffe08a" } },
-    { id: "places", type: "symbol", source: M, "source-layer": "place", minzoom: 10, filter: cls("city", "town", "village", "hamlet"),
-      layout: { "text-field": ["coalesce", ["get", "name_en"], ["get", "name"]], "text-font": font, "symbol-sort-key": ["get", "rank"], "text-size": ["match", ["get", "class"], "city", 20, "town", 17, 13], "text-padding": 3 }, paint: halo },
-    { id: "towns", type: "symbol", source: "towns", maxzoom: 10, filter: [">=", ["get", "pop"], ["step", ["zoom"], 50000, 5, 15000, 6, 4000, 7, 900, 8, 250, 9, 0]],
-      layout: { "text-field": ["get", "n"], "text-font": font, "symbol-sort-key": ["get", "i"], "text-size": ["interpolate", ["linear"], ["zoom"], 5, ["case", [">", ["get", "pop"], 100000], 15, 12], 10, ["case", [">", ["get", "pop"], 20000], 20, 15]], "text-padding": ["interpolate", ["linear"], ["zoom"], 5, 12, 9, 3] }, paint: halo });
-  map.setStyle(s, { diff: false }); }).catch(() => map.setStyle(USGS, { diff: false }));
 
-map.on("click", e => {
-  const f = frames[at], v = f?.d && read(f.d, e.lngLat.lat, e.lngLat.lng), w = map.getLayer("warn") ? warnings.filter(x => !past && inside(e.lngLat, x)) : [];
+/* ---- one radar picture ---- */
+if (!document.createElement("canvas").getContext("webgl2")) { $("time").textContent = "No radar"; $("banner").hidden = false; $("banner").textContent = "This browser can't draw the radar. Update the phone or try Safari or Chrome."; throw new Error("no WebGL2"); }
+const panes = [];
+class Pane {
+  constructor(n, prod, view) {
+    Object.assign(this, { n, prod, frames: [], run: 0, busy: 0, failed: null, colored: "" });
+    this.box = document.createElement("div"); this.box.className = "pane";
+    const el = document.createElement("div"); el.className = "map"; this.tag = document.createElement("div"); this.tag.className = "tag"; this.box.append(el, this.tag); $("panes").append(this.box);
+    this.box.addEventListener("pointerdown", () => { if (active !== n && panes.length > 1) { active = n; controls(); } }, true);
+    this.layer = radarLayer();
+    this.map = new maplibregl.Map({ container: el, style: { version: 8, sources: {}, layers: [{ id: "bg", type: "background", paint: { "background-color": "#0b0d10" } }] }, ...view, minZoom: 3, maxZoom: 15,
+      dragRotate: false, pitchWithRotate: false, touchPitch: false, attributionControl: n ? false : { compact: true, customAttribution: "Radar: NOAA NEXRAD data, drawn by 605 Chaser" } });
+    this.map.touchZoomRotate.disableRotation(); this.map.keyboard.disableRotation?.();
+    this.map.on("style.load", () => { this.addLayers(); fillMap(this.map); });
+    this.map.on("click", e => tap(this, e));
+    this.map.on("move", () => { if (syncing) return; syncing = true; for (const p of panes) if (p !== this) p.map.jumpTo({ center: this.map.getCenter(), zoom: this.map.getZoom() }); syncing = false; });
+    mapStyle(base).then(s => { if (!this.gone) this.map.setStyle(s, { diff: false }); });
+    this.placeMe();
+  }
+  get view() { return VIEW[this.prod]; }
+  // The first picture sets the clock; the other shows its scan nearest that time.
+  get frame() { const lead = panes[0]?.frames[at]; if (this === panes[0]) return lead; let b; if (lead) for (const f of this.frames) if (f.t <= lead.t + 45e3 && lead.t - f.t < 12 * 60e3) b = f; return b; }
+  addLayers() {
+    const m = this.map;
+    if (!m.getSource("warn")) m.addSource("warn", { type: "geojson", data: fc(warnings) });
+    const under = m.getStyle().layers.find(l => l.id === "county" || l.type === "symbol")?.id;
+    if (!m.getLayer("radar")) m.addLayer(this.layer, under);
+    if (!m.getLayer("warn-edge")) { m.addLayer({ id: "warn-edge", type: "line", source: "warn", paint: { "line-color": "#000", "line-width": 5 } }); m.addLayer({ id: "warn", type: "line", source: "warn", paint: { "line-color": ["match", ["get", "event"], ...Object.entries(WARN).flat(), "#fff"], "line-width": 3 } }); }
+    this.draw();
+  }
+  draw() {
+    const f = this.frame; this.layer.show(f?.key, f?.d); this.layer.motion(this.view.srv && motion ? motion : null);
+    if (f?.d) { const k = this.prod + f.d.lo + f.d.step; if (k !== this.colored) { this.colored = k; this.layer.colors(lut(this.prod)(f.d)); } }
+    const lead = panes[0]?.frames[at];
+    this.tag.textContent = this.view.name + (f ? lead && Math.abs(f.t - lead.t) > 5e3 ? `, ${clock(f.t)}` : "" : this.failed ? ": not loaded" : this.frames.length ? ": no scan for this time" : ": loading");
+  }
+  smooth() { const on = store.get("smooth-" + this.prod, this.view.smooth ? "1" : "0") === "1"; this.layer.smooth(on); return on; }
+  placeMe() { if (!me) return; if (!this.dot) { const e = document.createElement("div"); e.className = "dot"; this.dot = new maplibregl.Marker({ element: e }).setLngLat(me).addTo(this.map); } else this.dot.setLngLat(me); }
+  async start() { const id = ++this.run; this.frames = []; this.failed = null; this.layer.show(null); this.layer.keep([]); this.smooth(); if (this === panes[0]) at = 0; draw(); await this.more(id, true); }
+  async more(id = this.run, first = !this.frames.length) {
+    if (this.busy === id) return; this.busy = id;
+    try {
+      const [from, end] = window0(), last = !first && this.frames.at(-1)?.key;
+      if (this.view.srv) await getMotion(first);
+      const found = await list(this.view.file, last || `${site}_${this.view.file}_${stamp(from)}`, end); if (id !== this.run) return;
+      this.failed = null;
+      if (!found.length) { if (!this.frames.length) this.failed = past ? "No scans from this radar at that time." : "No recent scans from this radar."; return draw(); }
+      const add = found.slice(-FRAMES), newest = add.at(-1), back = add.slice(0, -1);
+      const load = async f => { const b = await file(f.key); f.kb = Math.round(b.byteLength / 1024); const d = await decodeAway(b); if (id === this.run) f.d = d; };
+      const show = l => { const lead = this === panes[0], cur = this.frames[at], live = lead && at >= this.frames.length - 1; this.frames = l.filter(f => f.d).sort((a, b) => a.t - b.t).slice(-FRAMES);
+        if (lead) at = live && !playing ? this.frames.length - 1 : Math.max(0, this.frames.indexOf(cur)); this.layer.keep(this.frames.map(f => f.key)); draw(); };
+      await load(newest); if (id !== this.run) return; show([...this.frames, newest]);
+      for (let i = back.length; i > 0; i -= 3) {          // older scans, newest first, three at a time
+        await Promise.allSettled(back.slice(Math.max(0, i - 3), i).map(load)); if (id !== this.run) return;
+        show([...this.frames, ...back.filter(f => !this.frames.includes(f))]);
+      }
+    } catch (e) { if (id === this.run) { this.failed = navigator.onLine ? past ? "That radar didn't load." : "The newest radar didn't load." : "No signal, so radar isn't updating."; console.warn(e.message); draw(); } }
+    finally { if (this.busy === id) this.busy = 0; }
+  }
+  remove() { this.gone = true; this.run++; this.map.remove(); this.box.remove(); }
+}
+let syncing = false;
+
+// NOAA's own storm motion, from its storm-relative product. One motion for the whole loop.
+let motionFor = "", motionAsk = 0;
+async function getMotion(first) {
+  const [from, end] = window0(), tag = site + (past?.end || "");
+  if (!first && motionFor === tag && Date.now() - motionAsk < 60e3) return;
+  motionAsk = Date.now();
+  try { const l = await list("N0S", `${site}_N0S_${stamp(from)}`, end); const m = l.length ? stormMotion(await file(l.at(-1).key)) : null; if (tag === site + (past?.end || "")) { motion = m; motionFor = tag; } }
+  catch (e) { if (motionFor !== tag) motion = null; console.warn("storm motion", e.message); }
+}
+const srvOn = () => panes.some(p => p.view.srv);
+
+function tap(p, e) {
+  const f = p.frame, v = f?.d && read(f.d, e.lngLat.lat, e.lngLat.lng), w = warnings.filter(x => inside(e.lngLat, x));
   if (!v && !w.length) return;
-  let s = !v ? "" : v.raw === 1 ? "Range folded" : v.value == null ? "No echo" : prod === "N0G" ? `${Math.abs(v.value * KT).toFixed(0)} kt ${v.value < 0 ? "toward" : "away from"} radar` : prod === "N0C" ? `CC ${v.value.toFixed(2)}` : `${v.value.toFixed(1)} dBZ`;
-  const box = document.createElement("div"), b = document.createElement("b"); b.textContent = s; box.append(b);
-  if (v) { const h = v.km * 1000 * Math.sin((f.d.tilt * Math.PI) / 180) + (v.km * 1000) ** 2 / (2 * 1.21 * 6371000); const p = document.createElement("div"); p.textContent = `${Math.round(v.km * .6214)} mi from radar, beam about ${(Math.round(h * 3.2808 / 100) * 100).toLocaleString()} ft up`; box.append(p); }
-  for (const x of w) { const p = document.createElement("div"); p.textContent = x.properties.event; box.append(p); }
-  new maplibregl.Popup({ closeButton: false, offset: 8 }).setLngLat(e.lngLat).setDOMContent(box).addTo(map);
-});
+  const file = p.view.file; let val = v?.value;
+  if (val != null && file === "N0G") { val *= KT; if (p.view.srv && motion) val -= motion.kt * Math.cos((v.az - motion.from - 180) * Math.PI / 180); }
+  const s = !v ? "" : v.raw === 1 ? "Range folded" : val == null ? "No echo" : file === "N0G" ? `${Math.abs(val).toFixed(0)} kt ${val < 0 ? "toward" : "away from"} radar` : file === "N0C" ? `CC ${val.toFixed(2)}` : `${val.toFixed(1)} dBZ`;
+  const box = document.createElement("div"), line = (t, tag = "div") => { const n = document.createElement(tag); n.textContent = t; box.append(n); };
+  line(s, "b");
+  if (v) { const h = v.km * 1000 * Math.sin((f.d.tilt * Math.PI) / 180) + (v.km * 1000) ** 2 / (2 * 1.21 * 6371000); line(`${Math.round(v.km * .6214)} mi from radar, beam about ${(Math.round(h * 3.2808 / 100) * 100).toLocaleString()} ft up`); }
+  for (const x of w) line(x.properties.event);
+  new maplibregl.Popup({ closeButton: false, offset: 8 }).setLngLat(e.lngLat).setDOMContent(box).addTo(p.map);
+}
 const inside = (p, f) => (f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates).some(([r]) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if (r[i][1] > p.lat !== r[j][1] > p.lat && p.lng < ((r[j][0] - r[i][0]) * (p.lat - r[i][1])) / (r[j][1] - r[i][1]) + r[i][0]) c = !c; return c; });
 
 /* ---- what is on screen ---- */
 const clock = ms => new Date(ms).toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" });
 const ago = s => s < 60 ? `${s} s ago` : s < 3600 ? `${Math.floor(s / 60)} min ${s % 60} s ago` : `over ${Math.floor(s / 3600)} h ago`;
-let colored = "";
-function draw() {
-  const f = frames[at]; layer.show(f?.key, f?.d);
-  if (f?.d) { const k = prod + f.d.lo + f.d.step; if (k !== colored) { colored = k; layer.colors(lut(prod)(f.d)); } }
-  status();
-}
+function draw() { for (const p of panes) p.draw(); status(); }
 function status() {
-  const f = frames[at], newest = frames.at(-1), behind = newest ? (Date.now() - newest.t) / 1000 : 0, old = !past && newest && behind > 900;
+  const p0 = panes[0], f = p0.frames[at], newest = p0.frames.at(-1), behind = newest ? (Date.now() - newest.t) / 1000 : 0, old = !past && newest && behind > 900, failed = panes.find(p => p.failed)?.failed;
   $("time").textContent = f ? clock(f.t) : failed ? "No radar" : "Loading";
   $("age").textContent = f ? past ? new Date(f.t).toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" }) : ago(Math.max(0, Math.round((Date.now() - f.t) / 1000))) : "";
   document.querySelector(".scan").classList.toggle("old", !!old);
-  $("slide").max = Math.max(0, frames.length - 1); $("slide").value = at; $("nth").textContent = frames.length ? `${at + 1} of ${frames.length}` : "";
+  $("slide").max = Math.max(0, p0.frames.length - 1); $("slide").value = at; $("nth").textContent = p0.frames.length ? `${at + 1} of ${p0.frames.length}` : "";
   const name = SITES.find(s => s[0] === site)[1];
-  const say = failed ? `${failed} Trying again.` : old ? `This radar is ${Math.round(behind / 60)} minutes old. It may be down. Try another radar.` : warnFail && !past ? "Warnings didn't load, so they are not on this map." : "";
+  const say = failed ? failed + (past ? "" : " Trying again.") : old ? `This radar is ${Math.round(behind / 60)} minutes old. It may be down. Try another radar.` : srvOn() && motionFor && !motion?.kt ? "NOAA has no storm motion for this radar, so SRV is the same as VEL." : warnFail ? "Warnings didn't load, so they are not on this map." : "";
   $("banner").hidden = !say; $("banner").textContent = say;
-  $("note").textContent = !f ? `Getting ${name} radar.` : `${name} radar, ${f.d ? f.d.tilt + "° tilt. " : "loading. "}` + (past ? "Past storm, warnings not shown." : `NOAA posted this scan ${Math.max(0, Math.round((f.posted - f.t) / 1000))} s after it started.`);
+  $("note").textContent = !f ? `${failed ? "Nothing to show for" : "Getting"} ${name} radar.` : `${name} radar, ${f.d.tilt}° tilt. ` + (past ? "Past storm. " : `NOAA posted this scan ${Math.max(0, Math.round((f.posted - f.t) / 1000))} s after it started. `) + (srvOn() && motion?.kt ? `SRV uses NOAA's average storm motion: ${Math.round(motion.kt)} kt from ${Math.round(motion.from)}°.` : "");
 }
-async function start() {
-  const id = ++run; stop(); frames = []; at = 0; failed = null; layer.show(null); layer.keep([]); legend(); status();
-  await more(id, true);
-}
-let busy = 0;                                             // the run that is loading now
-async function more(id, first) {
-  if (busy === id) return;
-  busy = id;
-  try {
-    const end = past && Date.parse(past.end), from = past ? end - 45 * 60e3 : Date.now() - 75 * 60e3;
-    const last = !first && frames.at(-1)?.key, found = await list(last || `${site}_${prod}_${stamp(from)}`, end);
-    if (id !== run) return;
-    failed = null;
-    if (!found.length) { if (!frames.length) failed = "No recent scans from this radar."; return status(); }
-    const add = found.slice(-FRAMES), newest = add.at(-1); await load(newest, id); if (id !== run) return;
-    const live = at >= frames.length - 1;
-    const back = add.slice(0, -1), ready = l => l.filter(f => f.d).slice(-FRAMES), show = l => { const cur = frames[at]; frames = l; at = live && !playing ? l.length - 1 : Math.max(0, l.indexOf(cur)); layer.keep(l.map(f => f.key)); draw(); };
-    show(ready([...frames, newest]));
-    for (let i = back.length; i > 0; i -= 3) {            // older scans, newest first, three at a time
-      await Promise.allSettled(back.slice(Math.max(0, i - 3), i).map(f => load(f, id))); if (id !== run) return;
-      show(ready([...frames, ...back.filter(f => !frames.includes(f))].sort((a, b) => a.t - b.t)));
-    }
-  } catch (e) { if (id === run) { failed = navigator.onLine ? "The newest radar didn't load." : "No signal, so radar isn't updating."; console.warn(e.message); status(); } }
-  finally { if (busy === id) busy = 0; }
-}
+const start = () => { stop(); motionFor = ""; motion = null; getWarnings(); return Promise.all(panes.map(p => p.start())); };
 function stop() { clearTimeout(playing); playing = null; $("play").textContent = "Play"; }
-function step() { at = (at + 1) % Math.max(1, frames.length); draw(); playing = setTimeout(step, at === frames.length - 1 ? 1200 : 280); }
-function legend() {
-  const v = VIEW[prod], c = $("bar").getContext("2d"), s = lut(prod)({ lo: (v.lo - 2 * (v.hi - v.lo) / 253) / v.mul, step: (v.hi - v.lo) / 253 / v.mul }), im = c.createImageData(256, 1);
+function step() { const n = panes[0].frames.length; at = (at + 1) % Math.max(1, n); draw(); playing = setTimeout(step, at === n - 1 ? 1200 : 280); }
+// Buttons and color bar follow the picture you last touched.
+function controls() {
+  const p = panes[active], v = p.view, c = $("bar").getContext("2d"), s = lut(p.prod)({ lo: (v.lo - 2 * (v.hi - v.lo) / 253) / v.mul, step: (v.hi - v.lo) / 253 / v.mul }), im = c.createImageData(256, 1);
   for (let i = 2; i < 256; i++) im.data.set(s.subarray(i * 4, i * 4 + 4), (i - 2) * 4); im.data.set(im.data.subarray(253 * 4, 254 * 4), 254 * 4); im.data.set(im.data.subarray(253 * 4, 254 * 4), 255 * 4); c.putImageData(im, 0, 0);
   $("ticks").replaceChildren(...v.ticks.map(t => { const e = document.createElement("span"); e.textContent = t[1]; const at = (t[0] - v.lo) / (v.hi - v.lo); e.style.left = at * 100 + "%"; e.style.transform = `translateX(${at < .01 ? 0 : at > .99 ? -100 : -50}%)`; return e; }));
-  for (const b of document.querySelectorAll("[data-p]")) b.setAttribute("aria-pressed", b.dataset.p === prod);
-  const sm = store.get("smooth-" + prod, v.smooth ? "1" : "0") === "1"; $("smooth").checked = sm; layer.smooth(sm);
+  for (const b of document.querySelectorAll("[data-p]")) b.setAttribute("aria-pressed", b.dataset.p === p.prod);
+  for (const x of panes) x.box.classList.toggle("on", panes.length > 1 && x === p);
+  $("smooth").checked = p.smooth();
 }
 
+const NWS = { TO: "Tornado Warning", SV: "Severe Thunderstorm Warning", FF: "Flash Flood Warning", SQ: "Snow Squall Warning" };
 async function getWarnings() {
-  if (past) return;
+  const was = past?.end;
   try {
-    const r = await fetch(`https://api.weather.gov/alerts/active?status=actual&event=${encodeURIComponent(Object.keys(WARN).join(","))}`, { headers: { Accept: "application/geo+json" }, signal: AbortSignal.timeout(15000) });
-    if (!r.ok) throw 0; warnings = (await r.json()).features.filter(f => f.geometry); warnFail = false;
-  } catch { warnFail = true; warnings = []; }
-  drawWarnings(); status();
+    const u = past ? `https://mesonet.agron.iastate.edu/geojson/sbw.geojson?ts=${new Date(past.end).toISOString().slice(0, 16)}Z` : `https://api.weather.gov/alerts/active?status=actual&event=${encodeURIComponent(Object.keys(WARN).join(","))}`;
+    const r = await fetch(u, { headers: past ? {} : { Accept: "application/geo+json" }, signal: AbortSignal.timeout(15000) }); if (!r.ok) throw 0;
+    let l = (await r.json()).features.filter(f => f.geometry); if (past?.end !== was) return;
+    if (past) l = l.filter(f => f.properties.significance === "W" && NWS[f.properties.phenomena]).map(f => ({ type: "Feature", geometry: f.geometry, properties: { event: NWS[f.properties.phenomena] } }));
+    warnings = l; warnFail = false;
+  } catch { if (past?.end !== was) return; warnFail = true; warnings = []; }
+  for (const p of panes) p.map.getSource("warn")?.setData(fc(warnings)); status();
 }
 
 /* ---- controls ---- */
 const nearest = (la, lo) => SITES.reduce((b, s) => { const d = Math.hypot(s[2] - la, (s[3] - lo) * Math.cos(la * Math.PI / 180)); return d < b[0] ? [d, s[0]] : b; }, [1e9])[1];
-function siteList() { $("site").replaceChildren(new Option("Nearest", "auto"), ...SITES.map(s => new Option(s[1], s[0]))); $("site").value = past ? site : auto ? "auto" : site; $("site").disabled = !!past; }
-$("when").replaceChildren(new Option("Live now", ""), ...PAST.map(p => new Option(p.name, p.id))); $("when").value = past?.id || "";
+function siteList() { const fixed = past && past.id !== "own"; $("site").replaceChildren(...(past ? [] : [new Option("Nearest", "auto")]), ...SITES.map(s => new Option(s[1], s[0]))); $("site").value = !past && auto ? "auto" : site; $("site").disabled = !!fixed; $("ownrow").hidden = past?.id !== "own"; }
+$("when").replaceChildren(new Option("Live now", ""), ...PAST.map(p => new Option(p.name, p.id)), new Option("Pick a date and time", "own")); $("when").value = past?.id || "";
 if (past) site = past.site;
-siteList();
-const fly = (c, z) => map.jumpTo({ center: c, zoom: z });
-const home = () => { const s = SITES.find(x => x[0] === site); fly(auto && me ? me : [s[3], s[2]], 7); };
-$("site").onchange = () => { const v = $("site").value; auto = v === "auto"; store.set("site", v); site = auto ? me ? nearest(me[1], me[0]) : "FSD" : v; home(); start(); };
-$("when").onchange = () => { past = PAST.find(p => p.id === $("when").value) || null; if (past) { site = past.site; fly(past.at, past.zoom); } else { const s = store.get("site", "auto"); auto = s === "auto"; site = auto ? me ? nearest(me[1], me[0]) : "FSD" : s; home(); getWarnings(); } siteList(); drawWarnings(); start(); };
+const fly = (c, z) => panes[0].map.jumpTo({ center: c, zoom: z });
+const home = () => { const s = SITES.find(x => x[0] === site); fly(!past && auto && me ? me : [s[3], s[2]], 7); };
+function split(on) {
+  if (on === panes.length > 1) return;
+  if (on) { const m = panes[0].map; panes.push(new Pane(1, panes[0].prod === "SRV" ? "N0B" : "SRV", { center: m.getCenter(), zoom: m.getZoom() })); active = 1; }
+  else { panes.pop().remove(); active = 0; }
+  $("panes").classList.toggle("two", on); $("two").setAttribute("aria-pressed", on);
+  for (const p of panes) p.map.resize();
+  controls(); if (on) panes[1].start(); else draw();
+}
+panes.push(new Pane(0, VIEW[q.get("p")] ? q.get("p") : "N0B", { center: past?.at || [-96.73, 43.59], zoom: past?.zoom || 6.6 }));
+siteList(); controls();
+new ResizeObserver(() => { for (const p of panes) p.map.resize(); }).observe($("panes"));
+setTimeout(() => document.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show"), 6000);  // folds into the (i) button
+
+$("two").onclick = () => split(panes.length < 2);
+$("site").onchange = () => { const v = $("site").value; if (past) { site = v; } else { auto = v === "auto"; store.set("site", v); site = auto ? me ? nearest(me[1], me[0]) : "FSD" : v; } home(); start(); };
+const live = () => { const s = store.get("site", "auto"); auto = s === "auto"; site = auto ? me ? nearest(me[1], me[0]) : "FSD" : s; };
+const ownTime = () => { const t = new Date($("own").value).getTime(); return Number.isFinite(t) && t <= Date.now() && t >= Date.UTC(2022, 4, 1) ? t : null; };
+$("when").onchange = () => {
+  const v = $("when").value;
+  if (v === "own") { if (!$("own").value) { $("own").value = "2024-05-21T15:41"; site = "DMX"; } past = { id: "own", end: new Date(ownTime() || Date.now()).toISOString() }; }
+  else { past = PAST.find(p => p.id === v) || null; if (past) site = past.site; else live(); }
+  if (past?.at) fly(past.at, past.zoom); else home();
+  siteList(); start();
+};
+$("own").onchange = () => { const t = ownTime(); if (!t) { stop(); $("banner").hidden = false; $("banner").textContent = "Pick a time between May 2022 and now."; return; } past = { id: "own", end: new Date(t).toISOString() }; start(); };
 $("base").value = base;
-$("base").onchange = () => { base = $("base").value; store.set("map", base); if (map.getLayer("sat")) map.setLayoutProperty("sat", "visibility", base === "sat" ? "visible" : "none"); };
-for (const b of document.querySelectorAll("[data-p]")) b.onclick = () => { if (prod !== b.dataset.p) { prod = b.dataset.p; start(); } };
-$("smooth").onchange = () => { store.set("smooth-" + prod, $("smooth").checked ? "1" : "0"); layer.smooth($("smooth").checked); };
-$("play").onclick = () => { if (playing) return stop(); if (frames.length < 2) return; $("play").textContent = "Stop"; step(); };
+$("base").onchange = () => { base = $("base").value; store.set("map", base); for (const p of panes) if (p.map.getLayer("sat")) p.map.setLayoutProperty("sat", "visibility", base === "sat" ? "visible" : "none"); };
+for (const b of document.querySelectorAll("[data-p]")) b.onclick = () => { const p = panes[active]; if (p.prod === b.dataset.p) return; stop(); const same = VIEW[p.prod].file === VIEW[b.dataset.p].file; p.prod = b.dataset.p; controls(); if (same) { draw(); if (p.view.srv) getMotion(true).then(draw); } else p.start(); };
+$("smooth").onchange = () => { store.set("smooth-" + panes[active].prod, $("smooth").checked ? "1" : "0"); for (const p of panes) p.smooth(); };
+$("play").onclick = () => { if (playing) return stop(); if (panes[0].frames.length < 2) return; $("play").textContent = "Stop"; step(); };
 $("slide").oninput = () => { stop(); at = +$("slide").value; draw(); };
 $("opt").onclick = () => { const o = $("more").classList.toggle("open"); $("opt").setAttribute("aria-expanded", o); };
-$("me").onclick = () => me && map.easeTo({ center: me, zoom: Math.max(map.getZoom(), 8) });
-if (navigator.geolocation) { let dot; navigator.geolocation.watchPosition(p => {
-  const first = !me; me = [p.coords.longitude, p.coords.latitude]; $("me").hidden = false;
-  if (!dot) { const e = document.createElement("div"); e.className = "dot"; dot = new maplibregl.Marker({ element: e }).setLngLat(me).addTo(map); } else dot.setLngLat(me);
+$("me").onclick = () => me && panes[0].map.easeTo({ center: me, zoom: Math.max(panes[0].map.getZoom(), 8) });
+if (navigator.geolocation) navigator.geolocation.watchPosition(p => {
+  const first = !me; me = [p.coords.longitude, p.coords.latitude]; $("me").hidden = false; for (const x of panes) x.placeMe();
   if (auto && !past) { const n = nearest(me[1], me[0]); if (first) fly(me, 7); if (n !== site) { site = n; start(); } }
-}, () => {}, { enableHighAccuracy: true, maximumAge: 15000 }); }
+}, () => {}, { enableHighAccuracy: true, maximumAge: 15000 });
 
 setInterval(status, 1000);
-setInterval(() => { if (document.hidden || past) return; more(run, !frames.length); }, CHECK);
-setInterval(() => { if (!document.hidden) getWarnings(); }, 60000);
-document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); else if (!past) { more(run, !frames.length); getWarnings(); } });
-start(); getWarnings();
-window.radarTest = { map, get frames() { return frames; }, read };
+const refresh = () => { if (!document.hidden && !past) for (const p of panes) p.more(); };
+setInterval(refresh, CHECK);
+setInterval(() => { if (!document.hidden && !past) getWarnings(); }, 60000);
+document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); else if (!past) { refresh(); getWarnings(); } });
+start(); if (q.get("two")) split(true);
+window.radarTest = { panes, read, get map() { return panes[0].map; }, get frames() { return panes[0].frames; }, get motion() { return motion; }, get warnings() { return warnings; } };

@@ -89,6 +89,15 @@ export function decode(buf) {
   return { code, lat, lon, tilt, lo, step, first, bins, radials, start, width, data };
 }
 
+/** NOAA's average storm motion, from the header of its storm-relative velocity file. "from" is where storms come from. */
+export function stormMotion(buf) {
+  const u = new Uint8Array(buf), head = find(u, "SDUS", 0), m = find(u, "\r\r\n", find(u, "\r\r\n", head) + 3) + 3, v = new DataView(buf), hw = n => m + (n - 1) * 2;
+  if (head < 0 || v.getInt16(hw(16)) !== 56) throw new Error("not a storm-relative file");
+  const kt = v.getInt16(hw(51)) / 10, from = v.getInt16(hw(52)) / 10;
+  if (!(kt >= 0 && kt < 150 && from >= 0 && from <= 360)) throw new Error("bad storm motion");
+  return { kt, from };
+}
+
 /** Which beam covers each tenth of a degree. -1 where there is none. */
 export function beams(d) {
   const t = new Int16Array(3600).fill(-1);
@@ -105,7 +114,7 @@ export function read(d, lat, lon, table = beams(d)) {
   const bin = Math.floor(km / GATE) - d.first, r = table[Math.floor(az * 10) % 3600];
   if (bin < 0 || bin >= d.bins || r < 0) return null;
   const raw = d.data[r * d.bins + bin];
-  return { raw, value: raw > 1 ? d.lo + raw * d.step : null, km };
+  return { raw, value: raw > 1 ? d.lo + raw * d.step : null, km, az };
 }
 
 if (typeof WorkerGlobalScope !== "undefined" && self instanceof WorkerGlobalScope) {

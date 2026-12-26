@@ -1,6 +1,6 @@
 // Draws a radar scan on the map with the phone's graphics chip. Every screen
 // pixel looks up the radar gate under it, so it stays sharp at any zoom.
-import { beams } from "./radar-decode.js";
+import { beams } from "./radar-decode.js?r=6";
 
 const VERT = `#version 300 es
 in vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }`;
@@ -8,7 +8,7 @@ const FRAG = `#version 300 es
 precision highp float; precision highp int; precision highp usampler2D; precision highp isampler2D; precision highp sampler2D;
 const float PI = 3.14159265358979;
 uniform usampler2D uData; uniform isampler2D uBeam; uniform sampler2D uAng, uLut;
-uniform vec2 uOff, uRes; uniform float uPix, uLat, uY, uAlpha; uniform int uFirst, uBins, uRadials; uniform bool uSmooth;
+uniform vec2 uOff, uRes; uniform float uPix, uLat, uY, uAlpha, uMove, uFrom; uniform int uFirst, uBins, uRadials; uniform bool uSmooth;
 out vec4 color;
 float raw(int b, int r){ if (b < 0 || b >= uBins) return 0.0; return float(texelFetch(uData, ivec2(b, (r + uRadials) % uRadials), 0).r); }
 void main(){
@@ -31,6 +31,8 @@ void main(){
     }
     if (w >= 0.35) v = sum / w; else if (v > 1.5) v = 0.0;
   }
+  if (uMove > 0.0 && v > 1.5) v = clamp(v - uMove * cos((az - uFrom - 180.0) * PI / 180.0), 2.0, 255.0);   // take out storm motion
+  if (!uSmooth) v = floor(v + 0.5);
   int lo = int(floor(v)); vec4 k = texelFetch(uLut, ivec2(lo, 0), 0);
   if (uSmooth && lo > 1 && lo < 255) k = mix(k, texelFetch(uLut, ivec2(lo + 1, 0), 0), v - float(lo));
   if (k.a < 0.02) discard;
@@ -38,7 +40,7 @@ void main(){
 }`;
 
 export function radarLayer() {
-  let gl, map, prog, vao, loc, lut, lutBytes, shown = null, smooth = false;
+  let gl, map, prog, vao, loc, lut, lutBytes, shown = null, smooth = false, move = null;
   const kept = new Map();                                 // scan key -> textures, so a loop doesn't re-upload
   const tex = (fmt, w, h, src, type, px) => {
     const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
@@ -57,13 +59,14 @@ export function radarLayer() {
     show(key, d) { shown = d ? { key, d } : null; map?.triggerRepaint(); },
     colors(bytes) { lutBytes = bytes; if (gl) { gl.deleteTexture(lut); lut = null; } map?.triggerRepaint(); },
     smooth(on) { smooth = on; map?.triggerRepaint(); },
+    motion(m) { move = m; map?.triggerRepaint(); },
     keep(keys) { if (gl) for (const k of [...kept.keys()]) if (!keys.includes(k)) drop(k); },
     onAdd(m, ctx) {
       map = m; gl = ctx; kept.clear(); lut = null;        // textures from before a lost screen are gone
       prog = gl.createProgram();
       for (const [t, s] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]]) { const sh = gl.createShader(t); gl.shaderSource(sh, s); gl.compileShader(sh); if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh)); gl.attachShader(prog, sh); }
       gl.linkProgram(prog); if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
-      loc = n => gl.getUniformLocation(prog, n); const L = {}; for (const n of ["uData", "uBeam", "uAng", "uLut", "uOff", "uRes", "uPix", "uLat", "uY", "uAlpha", "uFirst", "uBins", "uRadials", "uSmooth"]) L[n] = loc(n); loc = L;
+      loc = n => gl.getUniformLocation(prog, n); const L = {}; for (const n of ["uData", "uBeam", "uAng", "uLut", "uOff", "uRes", "uPix", "uLat", "uY", "uAlpha", "uMove", "uFrom", "uFirst", "uBins", "uRadials", "uSmooth"]) L[n] = loc(n); loc = L;
       vao = gl.createVertexArray(); gl.bindVertexArray(vao); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW); const a = gl.getAttribLocation(prog, "p"); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0); gl.bindVertexArray(null);
     },
@@ -77,7 +80,7 @@ export function radarLayer() {
       const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight;
       gl.useProgram(prog); gl.bindVertexArray(vao);
       gl.uniform2f(loc.uOff, c.x - o.x, c.y - o.y); gl.uniform2f(loc.uRes, w, h); gl.uniform1f(loc.uPix, map.getContainer().clientWidth / w / (512 * 2 ** map.getZoom()));
-      gl.uniform1f(loc.uLat, d.lat * Math.PI / 180); gl.uniform1f(loc.uY, o.y); gl.uniform1f(loc.uAlpha, 0.9);
+      gl.uniform1f(loc.uLat, d.lat * Math.PI / 180); gl.uniform1f(loc.uY, o.y); gl.uniform1f(loc.uAlpha, 0.9); gl.uniform1f(loc.uMove, move ? move.kt / 1.943844 / d.step : 0); gl.uniform1f(loc.uFrom, move ? move.from : 0);
       gl.uniform1i(loc.uFirst, d.first); gl.uniform1i(loc.uBins, d.bins); gl.uniform1i(loc.uRadials, d.radials); gl.uniform1i(loc.uSmooth, smooth ? 1 : 0);
       const [a, b, g] = kept.get(key); [[a, "uData"], [b, "uBeam"], [g, "uAng"], [lut, "uLut"]].forEach(([t, n], i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(loc[n], i); });
       gl.disable(gl.DEPTH_TEST); gl.disable(gl.STENCIL_TEST); gl.disable(gl.CULL_FACE); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
