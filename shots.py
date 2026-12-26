@@ -16,5 +16,5 @@ with sync_playwright() as p:
     def ready(n=1,k=8):
         try: g.wait_for_function("([n,k])=>radarTest.panes.length==n&&radarTest.panes.every(p=>p.frames.length>=k)",arg=[n,k],timeout=60000)
         except Exception as e: say('not ready',info())
-    g.click('#two');ready(2);go('two',8.2,[-96.9,43.6],5000);g.mouse.click(200,200);g.wait_for_timeout(500);g.screenshot(path='out/tap.png');say('tap top',g.inner_text('.maplibregl-popup-content'),'| buttons now',g.evaluate("document.querySelector('[data-p][aria-pressed=true]').dataset.p"))
-    g.click('#opt');g.select_option('#when','');g.click('#opt');ready(2,5);go('live',w=3000);say('live',info())
+    g.click('#opt');g.select_option('#when','rolling');g.click('#two');ready(2,6);go('opt',10,[-90.95,32.85]);g.click('#opt');go('black',w=2500);g.click('#base');go('sat',w=7000);say(info())
+    g.reload();g.wait_for_function("window.radarTest&&radarTest.frames.length>=5",timeout=60000);go('reload',9.5,[-96.8,43.6],6000);say('button after reload',g.inner_text('#base'))

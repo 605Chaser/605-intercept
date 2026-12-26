@@ -1,4 +1,11 @@
 // The base map: free OpenFreeMap streets, restyled so roads and towns read over radar colors.
+// Roads are quiet on black and brighter over satellite pictures.
+const ROADS = { "far-minor": ["#55606c", "#a9b4c0"], "far-us": ["#8793a0", "#d5dde6"], "near-local": ["#3d4650", "#97a3af"], "near-minor": ["#66717d", "#c3cdd8"], "near-us": ["#98a4b1", "#e9eff5"], "near-fwy": ["#d3dae2", "#ffffff"], "far-fwy": ["#d3dae2", "#ffffff"] };
+export function setBase(map, base) {
+  if (!map.getLayer("sat")) return;
+  map.setLayoutProperty("sat", "visibility", base === "sat" ? "visible" : "none");
+  for (const [id, c] of Object.entries(ROADS)) map.setPaintProperty(id, "line-color", c[base === "sat" ? 1 : 0]);
+}
 export const fc = l => ({ type: "FeatureCollection", features: l });
 const USGS = { version: 8, sources: { b: { type: "raster", tiles: ["https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}"], tileSize: 256, maxzoom: 16, attribution: "USGS The National Map" } }, layers: [{ id: "b", type: "raster", source: "b", paint: { "raster-brightness-max": .55, "raster-saturation": -.6 } }] };
 
@@ -29,7 +36,7 @@ export function mapStyle(base) {
     { id: "towns", type: "symbol", source: "towns", maxzoom: 10, filter: [">=", ["get", "pop"], ["step", ["zoom"], 50000, 5, 15000, 6, 4000, 7, 900, 8, 250, 9, 0]],
       layout: { "text-field": ["get", "n"], "text-font": font, "symbol-sort-key": ["get", "i"], "text-size": ["interpolate", ["linear"], ["zoom"], 5, ["case", [">", ["get", "pop"], 100000], 15, 12], 10, ["case", [">", ["get", "pop"], 20000], 20, 15]], "text-padding": ["interpolate", ["linear"], ["zoom"], 5, 12, 9, 3] }, paint: halo });
   return s; });
-  return style.then(s => { const c = structuredClone(s); c.layers.find(l => l.id === "sat").layout.visibility = base === "sat" ? "visible" : "none"; return c; }).catch(() => { style = null; return USGS; });
+  return style.then(s => { const c = structuredClone(s); for (const l of c.layers) { if (l.id === "sat") l.layout.visibility = base === "sat" ? "visible" : "none"; if (ROADS[l.id]) l.paint["line-color"] = ROADS[l.id][base === "sat" ? 1 : 0]; } return c; }).catch(() => { style = null; return USGS; });
 }
 // Towns and far-out highways come from the app's own files.
 export function fillMap(map) {

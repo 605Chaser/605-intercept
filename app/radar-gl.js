@@ -1,6 +1,6 @@
 // Draws a radar scan on the map with the phone's graphics chip. Every screen
 // pixel looks up the radar gate under it, so it stays sharp at any zoom.
-import { beams } from "./radar-decode.js?r=6";
+import { beams } from "./radar-decode.js?r=10";
 
 const VERT = `#version 300 es
 in vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }`;
@@ -80,7 +80,7 @@ export function radarLayer() {
       const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight;
       gl.useProgram(prog); gl.bindVertexArray(vao);
       gl.uniform2f(loc.uOff, c.x - o.x, c.y - o.y); gl.uniform2f(loc.uRes, w, h); gl.uniform1f(loc.uPix, map.getContainer().clientWidth / w / (512 * 2 ** map.getZoom()));
-      gl.uniform1f(loc.uLat, d.lat * Math.PI / 180); gl.uniform1f(loc.uY, o.y); gl.uniform1f(loc.uAlpha, 0.9); gl.uniform1f(loc.uMove, move ? move.kt / 1.943844 / d.step : 0); gl.uniform1f(loc.uFrom, move ? move.from : 0);
+      gl.uniform1f(loc.uLat, d.lat * Math.PI / 180); gl.uniform1f(loc.uY, o.y); gl.uniform1f(loc.uAlpha, 1); gl.uniform1f(loc.uMove, move ? move.kt / 1.943844 / d.step : 0); gl.uniform1f(loc.uFrom, move ? move.from : 0);
       gl.uniform1i(loc.uFirst, d.first); gl.uniform1i(loc.uBins, d.bins); gl.uniform1i(loc.uRadials, d.radials); gl.uniform1i(loc.uSmooth, smooth ? 1 : 0);
       const [a, b, g] = kept.get(key); [[a, "uData"], [b, "uBeam"], [g, "uAng"], [lut, "uLut"]].forEach(([t, n], i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(loc[n], i); });
       gl.disable(gl.DEPTH_TEST); gl.disable(gl.STENCIL_TEST); gl.disable(gl.CULL_FACE); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
