@@ -212,6 +212,8 @@ No license is granted. All rights reserved by 605 Chaser.
 
 ### View spot (test only)
 
+Hidden unless the page is opened with `?spot=1`.
+
 `app/radar-spot.js` holds the rules and `app/radar-place.js` the card and map shapes. For tornado-warned storms with a stated track, it looks for a highway spot ahead and to the right of the storm, no more than 60 minutes out, and checks every warned storm along the whole drive. It answers View spot, Move now or No good spot, and never says a place is safe. With old warnings, an old location or a nearby warning that has no storm track, it gives no advice.
 
 The rules were set on half of 154 tornado days (2019 to 2025) and graded on the other half (graded twice, after one rule change), driving real highways at usual speeds with advice every two minutes (5,397 chases): a tornado within 1.5 to 10 miles for three minutes or more on 12.9% of chases against 11.6% for staying put; within 1 mile, 0.65% against 0.69%; within 2 miles, 1.35% against 1.45%; within 3 miles, 2.0% against 2.6%. The close-range differences are small, so it is not shown to be safer. It does not plan a new spot when a warned storm is already within 12 miles, because new storms often form beside it. If reflectivity is on screen, it also warns when the drive crosses 50 dBZ or more; that check was not part of the grading. It does not know about closed or flooded roads, traffic, hail, wind, darkness, trees or tornadoes with no warning. Past-storm practice uses National Weather Service warnings and NOAA Storm Events tornado tracks (`app/practice-storms.json`).

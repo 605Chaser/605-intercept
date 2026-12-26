@@ -16,7 +16,7 @@
   <div class="scan"><strong id="time">Loading</strong><span id="age"></span></div>
 </header>
 <div id="banner" role="alert" hidden></div>
-<div class="stage"><div id="panes" aria-label="Radar map"></div><div class="tools"><button id="spotgo" type="button" aria-pressed="false">View spot</button><button id="base" type="button">Satellite</button><button id="me" type="button" aria-label="My location" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M21 3 3 10.5l7.6 2.9L13.5 21z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button></div></div>
+<div class="stage"><div id="panes" aria-label="Radar map"></div><div class="tools"><button id="spotgo" type="button" aria-pressed="false" hidden>View spot</button><button id="base" type="button">Satellite</button><button id="me" type="button" aria-label="My location" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M21 3 3 10.5l7.6 2.9L13.5 21z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button></div></div>
 <section class="panel">
   <div id="spot" role="status" hidden><b id="spothead"></b><p id="spotsub"></p><p id="spotreal" hidden></p><div class="spotfoot"><span>Test only. Don't drive to these spots. Tornadoes can form with no warning.</span><button id="place" type="button" hidden>Change start</button></div></div>
   <div class="legend"><canvas id="bar" width="256" height="1" aria-hidden="true"></canvas><div id="ticks"></div></div>
@@ -29,10 +29,10 @@
     <label class="chk"><span>Smooth</span><input type="checkbox" id="smooth"></label>
     <p id="note"></p>
     <p class="key">Zoomed in close, <b>tan</b> roads are marked unpaved. Not every gravel or dirt road is marked, and road conditions are not shown.</p>
-    <p class="key"><b>View spot</b> uses highways only, and storms with a tornado warning. The dashed red line marks the area it tries to stay out of. In past storms, pink is where the tornado really was.</p>
+    <p class="key" id="spotkey" hidden><b>View spot</b> uses highways only, and storms with a tornado warning. The dashed red line marks the area it tries to stay out of. In past storms, pink is where the tornado really was.</p>
   </div>
 </section>
 <script src="vendor/maplibre-gl.js"></script>
-<script type="module" src="radar.js?r=18"></script>
+<script type="module" src="radar.js?r=19"></script>
 </body>
 </html>

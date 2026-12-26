@@ -306,5 +306,5 @@ const refresh = () => { if (!document.hidden && !past) for (const p of panes) p.
 setInterval(refresh, CHECK);
 setInterval(() => { if (!document.hidden && !past) getWarnings(); }, 60000);
 document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); else if (!past) { plan = null; refresh(); if (spotOn) { spotBad = "Checking again."; spot(); askPlace(); } getWarnings(); } });
-start(); if (q.get("two")) split(true); if (q.get("spot")) toggleSpot();
+start(); if (q.get("two")) split(true); if (q.get("spot")) { $("spotgo").hidden = $("spotkey").hidden = false; toggleSpot(); }   // not for the team yet: only with ?spot=1
 window.radarTest = { panes, read, get map() { return panes[0].map; }, get frames() { return panes[0].frames; }, get motion() { return motion; }, get warnings() { return warnings; }, get plan() { return plan; }, get steps() { return steps; } };
