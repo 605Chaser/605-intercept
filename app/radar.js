@@ -4,8 +4,8 @@ import { SITES } from "./radar-sites.js";
 import { read, stormMotion } from "./radar-decode.js?r=10";
 import { radarLayer } from "./radar-gl.js?r=10";
 import { fc, mapStyle, fillMap, setBase, USGS } from "./radar-map.js?r=13";
-import { advise, catchUp, getPast, getRoads, LAYERS, liveStorms, OLD_FIX, OLD_WARN, realTornado, replay, boxes, replayAt, shapes, words } from "./radar-place.js?r=15";
-import { stormAt } from "./radar-spot.js?r=14";
+import { advise, catchUp, getPast, getRoads, LAYERS, liveStorms, OLD_FIX, OLD_WARN, realTornado, replay, boxes, replayAt, shapes, words, worstEcho } from "./radar-place.js?r=17";
+import { stormAt } from "./radar-spot.js?r=17";
 
 const $ = id => document.getElementById(id), BUCKET = "https://unidata-nexrad-level3.s3.amazonaws.com/", FRAMES = 10, CHECK = 15000, KT = 1.943844;
 const PAST = [
@@ -138,7 +138,7 @@ async function getMotion(first) {
 const srvOn = () => panes.some(p => p.view.srv);
 
 function tap(p, e) {
-  if (placing) { you = { lat: e.lngLat.lat, lon: e.lngLat.lng }; placing = false; run(); return; }
+  if (placing) { you = { lat: e.lngLat.lat, lon: e.lngLat.lng }; placing = false; fitted = false; run(); return; }
   const f = p.frame, v = f?.d && read(f.d, e.lngLat.lat, e.lngLat.lng), w = warnings.filter(x => inside(e.lngLat, x));
   if (!v && !w.length) return;
   const file = p.view.file; let val = v?.value;
@@ -205,6 +205,15 @@ function fit(p, a, t) {
   panes[0].map.fitBounds(b, { padding: { top: 70, bottom: 45, left: 45, right: 45 }, maxZoom: 9.5, animate: false });
 }
 const here = () => ({ lat: me[1], lon: me[0] });
+// The plan only knows storm tracks, so check the drive against the reflectivity on screen.
+function say(a, p, t, foot) {
+  let [kind, head, sub] = words(a, p, t); const f = panes.find(x => x.prod === "N0B")?.frame, on = f?.d && Math.abs(f.t - t) < 10 * 60e3;
+  if (a.route && a.route.min > (t - a.start) / 60e3 + 1) {
+    if (!on) sub += " Turn on REF to check the drive for heavy rain.";
+    else if (worstEcho(a, t, (y, x) => read(f.d, y, x)?.value) >= 50) { if (a.act === "view") { kind = "move"; head = "Don't take this drive"; sub = "Heavy rain or hail is on the blue line right now. You could drive into a tornado you can't see."; } else sub += " Heavy rain or hail is on the blue line."; }
+  }
+  card(kind, head, sub, foot);
+}
 // Live: a new look each time the warnings or the phone's place are refreshed.
 function think() {
   if (!spotOn || past || !roads) return;
@@ -216,18 +225,19 @@ function run() { const P = practicing(); if (!P || !roads || !you) return; steps
 function spot() {
   if (!spotOn) return;
   const P = practicing(); $("place").hidden = !P; $("place").textContent = placing ? "Cancel" : "Change start";
-  if (placing) return card("wait", "Tap the map", "That's where you'll start in this past storm.");
+  if (placing) { const f = panes[0].frames[at]; warnings = P && f ? boxes(P, f.t) : []; for (const p of panes) p.map.getSource("warn")?.setData(fc(warnings)); paint(fc([])); }
+  if (placing) return card("wait", "Tap where you want to start", "The storm is back at the beginning. After you tap, press Play.");
   if (past) {
     if (storms && !P) { paint(fc([])); return card("wait", "No practice for this date", "Pick Greenfield, Rolling Fork or the SD derecho in Options."); }
     const f = panes[0].frames[at]; if (!steps || !f) return card("wait", "Getting ready", "Loading the past storm.");
     const s = replayAt(steps, f.t), d = realTornado(P.tor, s.p, f.t), min = Math.min(...steps.filter(x => x.t <= f.t).map(x => realTornado(P.tor, x.p, x.t) ?? 1e9), d ?? 1e9), mi = x => x < 1 ? "under 1 mile" : x < 1.5 ? "1 mile" : `${Math.round(x)} miles`;
     warnings = boxes(P, f.t); for (const p of panes) p.map.getSource("warn")?.setData(fc(warnings));
     paint(shapes(s.plan, s.p, f.t, { you: true, tor: P.tor }));
-    return card(...words(s.plan, s.p, f.t), `What really happened: ${d == null ? "no tornado on the ground now" : `nearest tornado ${mi(d)} away`}${min < 1e9 ? `, closest so far ${mi(min)}` : ""}.`);
+    return say(s.plan, s.p, f.t, `What really happened: ${d == null ? "no tornado on the ground now" : `nearest tornado ${mi(d)} away`}${min < 1e9 ? `, closest so far ${mi(min)}` : ""}.`);
   }
   if (!roads) return card("wait", "Getting ready", "Loading the highway map.");
   if (spotBad || !plan) { paint(fc([])); return card("wait", "No advice right now", spotBad || "Checking the warnings."); }
-  paint(shapes(plan, here(), Date.now())); card(...words(plan, here(), Date.now()));
+  paint(shapes(plan, here(), Date.now())); say(plan, here(), Date.now());
 }
 function newSpot() { plan = steps = null; fitted = false; placing = false; const P = practicing(); if (P) { const c = past.from || [past.at[0] + .55, past.at[1] - .12]; you = { lat: c[1], lon: c[0] }; run(); } }
 async function toggleSpot() {
@@ -263,7 +273,8 @@ new ResizeObserver(() => { for (const p of panes) p.map.resize(); }).observe($("
 setTimeout(() => document.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show"), 6000);  // folds into the (i) button
 
 $("spotgo").onclick = toggleSpot;
-$("place").onclick = () => { placing = !placing; stop(); spot(); };
+// A new start always goes back to the first scan, so you pick your place knowing where the storm began.
+$("place").onclick = () => { placing = !placing; stop(); if (placing) { moved = true; at = 0; for (const p of panes) { p.popup?.remove(); p.popup = null; } } draw(); };
 $("two").onclick = () => split(panes.length < 2);
 $("site").onchange = () => { const v = $("site").value; if (past) { site = v; } else { auto = v === "auto"; store.set("site", v); site = auto ? me ? nearest(me[1], me[0]) : "FSD" : v; } home(); start(); };
 const live = () => { const s = store.get("site", "auto"); auto = s === "auto"; site = auto ? me ? nearest(me[1], me[0]) : "FSD" : s; };

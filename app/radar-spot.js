@@ -6,7 +6,7 @@ export const milesApart = hav;
 
 // Miles to keep from where a storm should be. It grows with the minutes since its last known
 // position, because storms turn and speed up, most often to the right of the expected path.
-export const RULES = { front: 10, gf: .2, back: 2, gb: .03, right: 6, gr: .12, left: 8, look: 12, stay: 10, plan: [12, 18, 25, 35, 45, 60], early: 2, near: 130 };
+export const RULES = { front: 10, gf: .2, back: 2, gb: .03, right: 6, gr: .12, left: 8, look: 12, stay: 10, plan: [12, 18, 25, 35, 45, 60], early: 2, near: 130, apart: 12 };
 
 /** Highway map with a point at least every 3 miles. */
 export function buildRoads(g) {
@@ -92,10 +92,12 @@ export function nearStorms(list, p, t, P = RULES) {
 export function advise(R, list, p, t, plan, P = RULES) {
   const storms = nearStorms(list, p, t, P); if (!storms.length) return { act: "clear", storms };
   const used = plan?.route ? (t - plan.start) / MIN : 0, left = plan?.route ? Math.max(0, plan.route.min - used) : 0;
-  const here = leastRoom(P, storms, stay(p), t, 0, P.look), now = plan?.route && left > 0 ? leastRoom(P, storms, plan.route, t, used, Math.max(P.look, left + 5)) : here;
+  const here = leastRoom(P, storms, stay(p), t, 0, P.look); here.near = storms[0].d;
+  const now = plan?.route && left > 0 ? leastRoom(P, storms, plan.route, t, used, Math.max(P.look, left + 5)) : here;
   if (plan?.route && now.spare >= 0 && (left > 0 || (plan.act === "view" && t < plan.view))) return { ...plan, storms, spare: now.spare, left, here };
   const got = reach(R, p, 58); let best = null;
-  for (const s of storms.slice(0, 4)) for (const h of P.plan) {
+  // With a warned storm already this close, don't set up for another look: new storms often form beside it.
+  if (here.near >= P.apart) for (const s of storms.slice(0, 4)) for (const h of P.plan) {
     if (best && h >= best.h) break;
     const at = t + h * MIN, c = [];
     for (const n of got.done) { const m = got.T.get(n); if (m > h - P.early) continue; const q = { lat: R.la[n], lon: R.lo[n] }, v = room(P, s, at, q); if (v.spare > .3 && v.spare < 7 && v.right > 0 && v.ahead > -10 && v.ahead < 8) c.push([v.spare + m * .03, n]); }

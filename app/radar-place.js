@@ -1,6 +1,6 @@
 // The View spot card and map drawing. TEST ONLY. The rules are in radar-spot.js.
 // It never says a place is safe, and it shows nothing at all when its information is old.
-import { advise, along, buildRoads, milesApart, readMotion, stormAt, RULES } from "./radar-spot.js?r=14";
+import { advise, along, buildRoads, milesApart, readMotion, stormAt, RULES } from "./radar-spot.js?r=17";
 
 const MIN = 60000, RAD = Math.PI / 180, WAY = ["north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest"];
 const way = (a, b) => WAY[Math.round(((Math.atan2((b.lon - a.lon) * Math.cos(a.lat * RAD), b.lat - a.lat) / RAD + 360) % 360) / 45) % 8];
@@ -44,7 +44,8 @@ export function catchUp(plan, p, t) {
 export function words(a, p, t) {
   const s = a.storms?.[0], near = s && stormAt(s, t), storm = near ? `Nearest tornado-warned storm: ${miles(dist(p, near))} ${way(p, near)}.` : "";
   if (a.act === "clear") return ["clear", "No tornado-warned storms close by", `None within ${RULES.near} miles.`];
-  if (a.act === "none" && near && dist(p, near) < 12) return ["move", "Too close to this storm", `No good spot here. Get farther away, or into a sturdy building. ${storm}`];
+  if (a.act === "none" && near && dist(p, near) < 6) return ["move", "Too close to this storm", `No good spot here. Get farther away, or into a sturdy building. ${storm}`];
+  if (a.act === "none" && near && dist(p, near) < RULES.apart) return ["none", "Let this storm go", `${storm} Don't follow it. New storms can form right beside it.`];
   if (a.act === "none") return ["none", "No good spot", `${storm} Keep your distance.`];
   if (a.act === "move") return a.route ? ["move", `Move now: ${miles(a.route.mi)} ${way(p, a.route.end)}`, `You could end up too close where you are. ${storm}`]
     : ["move", "Move now", `No highway found that keeps enough distance. If the storm is close, get into a sturdy building. ${storm}`];
@@ -52,6 +53,12 @@ export function words(a, p, t) {
   return ["view", there ? "You're at the view spot" : `View spot: ${miles(dist(p, end))} ${way(p, end)}`, `${there ? "" : `About ${go} min on the blue line. `}Look ${look} about ${time(a.view)}. ${storm}`];
 }
 
+/** Strongest echo on the next 20 minutes of the drive and at the spot. look(lat, lon) gives dBZ or null. */
+export function worstEcho(a, t, look) {
+  let w = 0; if (!a?.route) return w; const u = Math.max(0, (t - a.start) / MIN), end = Math.min(a.route.min, u + 20);
+  for (let m = u + 1; m <= end; m += 1) { const q = along(a.route, m); w = Math.max(w, look(q.lat, q.lon) ?? 0); }
+  return w;
+}
 /** Map shapes: the area to stay out of now, the drive, the spot, and in practice you and the real tornadoes. */
 export function shapes(a, p, t, extra = {}) {
   const o = [], add = (kind, type, coordinates) => o.push({ type: "Feature", properties: { kind }, geometry: { type, coordinates } });
