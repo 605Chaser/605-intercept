@@ -8,7 +8,7 @@ export function setBase(map, base) {
   for (const id of Object.keys(ROADS)) map.setPaintProperty(id, "line-color", shade(id, base === "sat"));
 }
 export const fc = l => ({ type: "FeatureCollection", features: l });
-const USGS = { version: 8, sources: { b: { type: "raster", tiles: ["https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}"], tileSize: 256, maxzoom: 16, attribution: "USGS The National Map" } }, layers: [{ id: "b", type: "raster", source: "b", paint: { "raster-brightness-max": .55, "raster-saturation": -.6 } }] };
+export const USGS = { version: 8, sources: { b: { type: "raster", tiles: ["https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}"], tileSize: 256, maxzoom: 16, attribution: "USGS The National Map" } }, layers: [{ id: "b", type: "raster", source: "b", paint: { "raster-brightness-max": .55, "raster-saturation": -.6 } }] };
 
 let style, data;
 export function mapStyle(base) {
@@ -38,7 +38,7 @@ export function mapStyle(base) {
       layout: { "text-field": ["concat", "Exit ", ref], "text-size": 12, "text-font": font, "text-offset": [0, 1.1], "text-padding": 4 }, paint: { ...halo, "text-color": "#8fe3a8" } },
     { id: "shield", type: "symbol", source: M, "source-layer": "transportation_name", minzoom: 6, filter: ["all", ["!=", ["geometry-type"], "Point"], ["!=", ref, ""], ["<=", ["length", ref], 4], ["match", net, ["us-interstate", "us-highway", "us-state"], true, false], ["any", ["==", net, "us-interstate"], ["all", ["==", net, "us-highway"], [">=", ["zoom"], 7]], [">=", ["zoom"], 8.5]]],
       layout: { "symbol-placement": "line", "symbol-spacing": 230, "text-rotation-alignment": "viewport", "icon-rotation-alignment": "viewport", "symbol-sort-key": ["match", net, "us-interstate", 0, "us-highway", 1, 2],
-        "icon-image": ["concat", net, ["case", [">", ["length", ref], 2], "-wide", ""]], "text-field": ref, "text-size": ["match", net, "us-interstate", 12, 12.5], "text-font": font, "text-offset": [0, ["match", net, "us-interstate", .18, "us-highway", -.02, 0]], "icon-padding": 3, "text-padding": 0 },
+        "icon-image": ["concat", net, ["case", [">", ["length", ref], 2], "-wide", ""]], "text-field": ref, "text-size": ["match", net, "us-interstate", 12, 12.5], "text-font": font, "text-offset": ["match", net, "us-interstate", ["literal", [0, .18]], ["literal", [0, 0]]], "icon-padding": 3, "text-padding": 0 },
       paint: { "text-color": ["match", net, "us-interstate", "#fff", "#111"] } },
     { id: "places", type: "symbol", source: M, "source-layer": "place", minzoom: 10, filter: cls("city", "town", "village", "hamlet"),
       layout: { "text-field": ["coalesce", ["get", "name_en"], ["get", "name"]], "text-font": font, "symbol-sort-key": ["get", "rank"], "text-size": ["match", ["get", "class"], "city", 20, "town", 17, 13], "text-padding": 3 }, paint: halo },

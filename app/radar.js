@@ -3,7 +3,7 @@
 import { SITES } from "./radar-sites.js";
 import { read, stormMotion } from "./radar-decode.js?r=10";
 import { radarLayer } from "./radar-gl.js?r=10";
-import { fc, mapStyle, fillMap, setBase } from "./radar-map.js?r=11";
+import { fc, mapStyle, fillMap, setBase, USGS } from "./radar-map.js?r=11";
 
 const $ = id => document.getElementById(id), BUCKET = "https://unidata-nexrad-level3.s3.amazonaws.com/", FRAMES = 10, CHECK = 15000, KT = 1.943844;
 const PAST = [
@@ -60,7 +60,7 @@ if (!document.createElement("canvas").getContext("webgl2")) { $("time").textCont
 const panes = [];
 class Pane {
   constructor(n, prod, view) {
-    Object.assign(this, { n, prod, frames: [], run: 0, busy: 0, failed: null, colored: "" });
+    Object.assign(this, { n, prod, frames: [], run: 0, busy: 0, failed: null, colored: "", styled: 0 });
     this.box = document.createElement("div"); this.box.className = "pane";
     const el = document.createElement("div"); el.className = "map"; this.tag = document.createElement("div"); this.tag.className = "tag"; this.box.append(el, this.tag); $("panes").append(this.box);
     this.box.addEventListener("pointerdown", () => { if (active !== n && panes.length > 1) { active = n; controls(); } }, true);
@@ -68,10 +68,10 @@ class Pane {
     this.map = new maplibregl.Map({ container: el, style: { version: 8, sources: {}, layers: [{ id: "bg", type: "background", paint: { "background-color": "#0b0d10" } }] }, ...view, minZoom: 3, maxZoom: 15,
       dragRotate: false, pitchWithRotate: false, touchPitch: false, attributionControl: n ? false : { compact: true, customAttribution: "Radar: NOAA NEXRAD data, drawn by 605 Chaser" } });
     this.map.touchZoomRotate.disableRotation(); this.map.keyboard.disableRotation?.();
-    this.map.on("style.load", () => { this.addLayers(); fillMap(this.map); });
+    this.map.on("style.load", () => { this.styled++; this.addLayers(); fillMap(this.map); });
     this.map.on("click", e => tap(this, e));
     this.map.on("move", () => { if (syncing) return; syncing = true; for (const p of panes) if (p !== this) p.map.jumpTo({ center: this.map.getCenter(), zoom: this.map.getZoom() }); syncing = false; });
-    mapStyle(base).then(s => { if (!this.gone) this.map.setStyle(s, { diff: false }); });
+    mapStyle(base).then(s => { if (this.gone) return; const n = this.styled; this.map.setStyle(s, { diff: false }); setTimeout(() => { if (!this.gone && this.styled === n) this.map.setStyle(USGS, { diff: false }); }, 6000); });   // a broken map must never hide the radar
     this.placeMe();
   }
   get view() { return VIEW[this.prod]; }
