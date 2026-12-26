@@ -3,7 +3,7 @@
 import { SITES } from "./radar-sites.js";
 import { read, stormMotion } from "./radar-decode.js?r=10";
 import { radarLayer } from "./radar-gl.js?r=10";
-import { fc, mapStyle, fillMap, setBase } from "./radar-map.js?r=10";
+import { fc, mapStyle, fillMap, setBase } from "./radar-map.js?r=11";
 
 const $ = id => document.getElementById(id), BUCKET = "https://unidata-nexrad-level3.s3.amazonaws.com/", FRAMES = 10, CHECK = 15000, KT = 1.943844;
 const PAST = [
