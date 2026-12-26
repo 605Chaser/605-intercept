@@ -9,7 +9,7 @@ const dist = (a, b) => milesApart(a.lat, a.lon, b.lat, b.lon);
 export const OLD_WARN = 3 * MIN, OLD_FIX = 1.5 * MIN;
 
 let roads; export const getRoads = () => roads = roads || fetch("roads.json").then(r => { if (!r.ok) throw 0; return r.json(); }).then(buildRoads).catch(e => { roads = null; throw e; });
-let past; export const getPast = () => past = past || fetch("practice-storms.json?r=14").then(r => { if (!r.ok) throw 0; return r.json(); }).catch(e => { past = null; throw e; });
+let past; export const getPast = () => past = past || fetch("practice-storms.json?r=15").then(r => { if (!r.ok) throw 0; return r.json(); }).catch(e => { past = null; throw e; });
 
 /** Live tornado warnings in the form the rules need. unknown: warned areas with no storm track. */
 export function liveStorms(features, now) {
@@ -78,10 +78,12 @@ export const LAYERS = [
   { id: "spot-dot", type: "circle", filter: ["==", ["geometry-type"], "Point"], paint: { "circle-radius": ["match", ["get", "kind"], "tornado", 9, 10], "circle-color": ["match", ["get", "kind"], "spot", "#e8b723", "away", "#ff7a1a", "tornado", "#ff4fd8", "#2d8cff"], "circle-stroke-color": "#fff", "circle-stroke-width": 3 } }
 ];
 
+const lastWord = (P, t) => { const m = new Map(); for (const w of P.warn) if (w.t <= t) m.set(w.id, w); return [...m.values()].filter(w => w.exp >= t && w.act !== "CAN" && w.act !== "EXP"); };
+/** Tornado warnings as they stood at a time in a past storm. */
+export const boxes = (P, t) => lastWord(P, t).filter(w => w.poly?.length > 2).map(w => ({ type: "Feature", properties: { event: "Tornado Warning" }, geometry: { type: "Polygon", coordinates: [[...w.poly, w.poly[0]]] } }));
 /** Replays a past storm from a starting place, two minutes at a time, as if the advice were followed. */
 export function replay(R, P, from) {
-  const lines = new Map(), steps = []; for (const w of P.warn) { if (!lines.has(w.id)) lines.set(w.id, []); lines.get(w.id).push(w); }
-  const known = t => [...lines.values()].map(l => l.filter(w => w.t + MIN <= t).at(-1)).filter(w => w && w.exp >= t && w.act !== "CAN" && w.act !== "EXP");
+  const steps = [], known = t => lastWord(P, t - MIN).filter(w => w.exp >= t);
   let p = from, plan = null;
   for (let t = P.from; t <= P.to; t += 2 * MIN) { plan = advise(R, known(t), p, t, plan); steps.push({ t, p, plan }); p = plan.route ? along(plan.route, (t + 2 * MIN - plan.start) / MIN) : p; }
   return steps;

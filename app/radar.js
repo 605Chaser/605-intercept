@@ -4,7 +4,7 @@ import { SITES } from "./radar-sites.js";
 import { read, stormMotion } from "./radar-decode.js?r=10";
 import { radarLayer } from "./radar-gl.js?r=10";
 import { fc, mapStyle, fillMap, setBase, USGS } from "./radar-map.js?r=13";
-import { advise, catchUp, getPast, getRoads, LAYERS, liveStorms, OLD_FIX, OLD_WARN, realTornado, replay, replayAt, shapes, words } from "./radar-place.js?r=14";
+import { advise, catchUp, getPast, getRoads, LAYERS, liveStorms, OLD_FIX, OLD_WARN, realTornado, replay, boxes, replayAt, shapes, words } from "./radar-place.js?r=15";
 import { stormAt } from "./radar-spot.js?r=14";
 
 const $ = id => document.getElementById(id), BUCKET = "https://unidata-nexrad-level3.s3.amazonaws.com/", FRAMES = 10, CHECK = 15000, KT = 1.943844;
@@ -183,14 +183,14 @@ function controls() {
 
 const NWS = { TO: "Tornado Warning", SV: "Severe Thunderstorm Warning", FF: "Flash Flood Warning", SQ: "Snow Squall Warning" };
 async function getWarnings() {
-  const was = past?.end;
+  const was = past?.end; if (practicing()) { warnFail = false; return; }   // practice draws its own, as they were issued
   try {
     const u = past ? `https://mesonet.agron.iastate.edu/geojson/sbw.geojson?ts=${new Date(past.end).toISOString().slice(0, 16)}Z` : `https://api.weather.gov/alerts/active?status=actual&event=${encodeURIComponent(Object.keys(WARN).join(","))}`;
     const r = await fetch(u, { headers: past ? {} : { Accept: "application/geo+json" }, signal: AbortSignal.timeout(15000) }); if (!r.ok) throw 0;
-    let l = (await r.json()).features.filter(f => f.geometry); if (past?.end !== was) return;
+    let l = (await r.json()).features.filter(f => f.geometry); if (past?.end !== was || practicing()) return;
     if (past) l = l.filter(f => f.properties.significance === "W" && NWS[f.properties.phenomena]).map(f => ({ type: "Feature", geometry: f.geometry, properties: { event: NWS[f.properties.phenomena] } }));
     warnings = l; warnFail = false; warnAt = Date.now();
-  } catch { if (past?.end !== was) return; warnFail = true; warnings = []; }
+  } catch { if (past?.end !== was || practicing()) return; warnFail = true; warnings = []; }
   for (const p of panes) p.map.getSource("warn")?.setData(fc(warnings)); status(); if (!past) think();
 }
 
@@ -221,6 +221,7 @@ function spot() {
     if (storms && !P) { paint(fc([])); return card("wait", "No practice for this date", "Pick Greenfield, Rolling Fork or the SD derecho in Options."); }
     const f = panes[0].frames[at]; if (!steps || !f) return card("wait", "Getting ready", "Loading the past storm.");
     const s = replayAt(steps, f.t), d = realTornado(P.tor, s.p, f.t), min = Math.min(...steps.filter(x => x.t <= f.t).map(x => realTornado(P.tor, x.p, x.t) ?? 1e9), d ?? 1e9), mi = x => x < 1 ? "under 1 mile" : x < 1.5 ? "1 mile" : `${Math.round(x)} miles`;
+    warnings = boxes(P, f.t); for (const p of panes) p.map.getSource("warn")?.setData(fc(warnings));
     paint(shapes(s.plan, s.p, f.t, { you: true, tor: P.tor }));
     return card(...words(s.plan, s.p, f.t), `What really happened: ${d == null ? "no tornado on the ground now" : `nearest tornado ${mi(d)} away`}${min < 1e9 ? `, closest so far ${mi(min)}` : ""}.`);
   }
