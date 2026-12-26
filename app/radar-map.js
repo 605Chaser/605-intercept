@@ -42,7 +42,9 @@ export function mapStyle(base) {
         "icon-image": ["concat", net, ["case", [">", ["length", ref], 2], "-wide", ""]], "text-field": ref, "text-size": ["match", net, "us-interstate", 12, 12.5], "text-font": font, "text-offset": ["match", net, "us-interstate", ["literal", [0, .18]], ["literal", [0, 0]]], "icon-padding": 3, "text-padding": 0 },
       paint: { "text-color": ["match", net, "us-interstate", "#fff", "#111"] } },
     // US highway numbers for wider views, where the street map leaves them out.
-    { id: "us-far", type: "symbol", source: "us", minzoom: 7, maxzoom: 12, layout: { "icon-image": ["concat", "us-highway", ["case", [">", ["length", ["get", "ref"]], 2], "-wide", ""]], "text-field": ["get", "ref"], "text-size": 12.5, "text-font": font, "icon-padding": ["interpolate", ["linear"], ["zoom"], 7, ["literal", [16]], 10, ["literal", [5]]], "text-padding": 0 }, paint: { "text-color": "#111" } },
+    { id: "us-far", type: "symbol", source: "us", minzoom: 5.5, maxzoom: 12, filter: ["case", ["==", ["get", "k"], "I"], ["<", ["zoom"], 8.5], [">=", ["zoom"], 7]],
+      layout: { "symbol-sort-key": ["match", ["get", "k"], "I", 0, 1], "icon-image": ["concat", ["match", ["get", "k"], "I", "us-interstate", "us-highway"], ["case", [">", ["length", ["get", "ref"]], 2], "-wide", ""]], "text-field": ["get", "ref"], "text-size": 12, "text-font": font,
+        "text-offset": ["match", ["get", "k"], "I", ["literal", [0, .18]], ["literal", [0, 0]]], "icon-padding": ["interpolate", ["linear"], ["zoom"], 6, ["literal", [24]], 8, ["literal", [18]], 10, ["literal", [6]]], "text-padding": 0 }, paint: { "text-color": ["match", ["get", "k"], "I", "#fff", "#111"] } },
     { id: "places", type: "symbol", source: M, "source-layer": "place", minzoom: 10, filter: cls("city", "town", "village", "hamlet"),
       layout: { "text-field": ["coalesce", ["get", "name_en"], ["get", "name"]], "text-font": font, "symbol-sort-key": ["get", "rank"], "text-size": ["match", ["get", "class"], "city", 20, "town", 17, 13], "text-padding": 3 }, paint: halo },
     { id: "towns", type: "symbol", source: "towns", maxzoom: 10, filter: [">=", ["get", "pop"], ["step", ["zoom"], 50000, 5, 15000, 6, 4000, 7, 900, 8, 250, 9, 0]],
@@ -74,6 +76,6 @@ export function fillMap(map) {
       return fc(by.map((c, k) => ({ type: "Feature", properties: { k }, geometry: { type: "MultiLineString", coordinates: c } })));
     }),
     get("counties.json").then(l => fc([{ type: "Feature", properties: {}, geometry: { type: "MultiLineString", coordinates: l.map(a => { const o = []; for (let i = 0, x = 0, y = 0; i < a.length; i += 2) o.push([(x += a[i]) / 500, (y += a[i + 1]) / 500]); return o; }) } }])).catch(() => fc([])),
-    get("us-signs.json").then(o => fc(Object.entries(o).flatMap(([ref, a]) => a.flatMap((v, i) => i % 2 ? [] : [{ type: "Feature", properties: { ref }, geometry: { type: "Point", coordinates: [v, a[i + 1]] } }])))).catch(() => fc([]))]);
+    get("us-signs.json").then(o => fc(Object.entries(o).flatMap(([ref, a]) => a.flatMap((v, i) => i % 2 ? [] : [{ type: "Feature", properties: { ref: ref.slice(1), k: ref[0] }, geometry: { type: "Point", coordinates: [v, a[i + 1]] } }])))).catch(() => fc([]))]);
   data.then(([t, r, c, u]) => { map.getSource("us")?.setData(u); map.getSource("towns")?.setData(t); map.getSource("far")?.setData(r); map.getSource("counties")?.setData(c); }).catch(e => { data = null; console.warn(e.message); });
 }

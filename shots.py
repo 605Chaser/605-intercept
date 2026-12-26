@@ -16,6 +16,7 @@ with sync_playwright() as p:
     def ready(n=1,k=8):
         try: g.wait_for_function("([n,k])=>radarTest.panes.length==n&&radarTest.panes.every(p=>p.frames.length>=k)",arg=[n,k],timeout=60000)
         except Exception as e: say('not ready',info())
-    for nm,z,ce in (('sd',7.1,[-98.3,43.9]),('sd',8.2,[-98.3,43.9]),('sd',9.6,[-98.3,43.75]),('sd',11.2,[-98.43,43.6])):
+    for nm,z,ce in (('sd',6.2,[-98.3,43.9]),('sd',7.1,[-98.3,43.9]),('sd',8.2,[-98.3,43.9]),('sd',9.6,[-98.3,43.75]),('sd',11.2,[-98.43,43.6])):
         g.evaluate("([z,c])=>radarTest.map.jumpTo({zoom:z,center:c})",[z,ce]);g.wait_for_timeout(5000);g.screenshot(path=f'out/{nm}{z}.png')
         say(nm,z,'signs and names shown',g.evaluate("(()=>{const c={};for(const f of radarTest.map.queryRenderedFeatures()){if(['shield','us-far','exit','road-name','county','county-far'].includes(f.layer.id))c[f.layer.id]=(c[f.layer.id]||0)+1}return c})()"))
+    g.goto(B+'?storm=greenfield');g.wait_for_function('window.radarTest&&radarTest.frames.length>=9',timeout=60000);g.evaluate('radarTest.map.jumpTo({zoom:8.4,center:[-94.3,41.4]})');g.wait_for_timeout(6000);g.screenshot(path='out/storm.png')
