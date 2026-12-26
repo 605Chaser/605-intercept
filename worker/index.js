@@ -192,7 +192,7 @@ export class Watcher extends DurableObject {
   }
   async runTests() {
     for (const r of this.sql.exec("SELECT * FROM test WHERE result IS NULL AND due <= ?", Date.now() + 200).toArray()) {
-      const res = await this.push(JSON.parse(r.sub), { title: "Test alert", body: "605 Intercept can reach this phone when the app is closed.", tag: "test" }, 300);
+      const res = await this.push(JSON.parse(r.sub), { title: "Test alert from 605 Intercept", body: "This phone can get alerts when the app is closed.", tag: "test" }, 300);
       this.sql.exec("UPDATE test SET result = ? WHERE endpoint = ?", res, r.endpoint);
     }
   }
