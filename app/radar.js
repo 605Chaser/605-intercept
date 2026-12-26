@@ -138,7 +138,7 @@ async function getMotion(first) {
 const srvOn = () => panes.some(p => p.view.srv);
 
 function tap(p, e) {
-  if (placing) { you = { lat: e.lngLat.lat, lon: e.lngLat.lng }; placing = false; run(); return; }
+  if (placing) { you = { lat: e.lngLat.lat, lon: e.lngLat.lng }; placing = false; fitted = false; run(); return; }
   const f = p.frame, v = f?.d && read(f.d, e.lngLat.lat, e.lngLat.lng), w = warnings.filter(x => inside(e.lngLat, x));
   if (!v && !w.length) return;
   const file = p.view.file; let val = v?.value;
@@ -216,7 +216,7 @@ function run() { const P = practicing(); if (!P || !roads || !you) return; steps
 function spot() {
   if (!spotOn) return;
   const P = practicing(); $("place").hidden = !P; $("place").textContent = placing ? "Cancel" : "Change start";
-  if (placing) return card("wait", "Tap the map", "That's where you'll start in this past storm.");
+  if (placing) return card("wait", "Tap where you want to start", "The storm is back at the beginning. After you tap, press Play.");
   if (past) {
     if (storms && !P) { paint(fc([])); return card("wait", "No practice for this date", "Pick Greenfield, Rolling Fork or the SD derecho in Options."); }
     const f = panes[0].frames[at]; if (!steps || !f) return card("wait", "Getting ready", "Loading the past storm.");
@@ -263,7 +263,8 @@ new ResizeObserver(() => { for (const p of panes) p.map.resize(); }).observe($("
 setTimeout(() => document.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show"), 6000);  // folds into the (i) button
 
 $("spotgo").onclick = toggleSpot;
-$("place").onclick = () => { placing = !placing; stop(); spot(); };
+// A new start always goes back to the first scan, so you pick your place knowing where the storm began.
+$("place").onclick = () => { placing = !placing; stop(); if (placing) { moved = true; at = 0; for (const p of panes) { p.popup?.remove(); p.popup = null; } } draw(); };
 $("two").onclick = () => split(panes.length < 2);
 $("site").onchange = () => { const v = $("site").value; if (past) { site = v; } else { auto = v === "auto"; store.set("site", v); site = auto ? me ? nearest(me[1], me[0]) : "FSD" : v; } home(); start(); };
 const live = () => { const s = store.get("site", "auto"); auto = s === "auto"; site = auto ? me ? nearest(me[1], me[0]) : "FSD" : s; };
