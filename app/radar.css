@@ -32,3 +32,4 @@ header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:cen
 .panel{z-index:3;background:var(--bg)}
 @media (orientation:landscape){#panes.two{flex-direction:row}}
 .key{font-size:14px;color:var(--mut)}.key b{color:#e0b070}
+@media (orientation:portrait) and (max-width:899px){#more.open{position:absolute;left:0;right:0;bottom:100%;background:var(--bg);padding:10px 12px;border-top:1px solid var(--line);max-height:60dvh;overflow-y:auto}.panel{overflow:visible}}
