@@ -275,7 +275,9 @@ setTimeout(() => document.querySelector(".maplibregl-ctrl-attrib")?.classList.re
 $("spotgo").onclick = toggleSpot;
 // A new start always goes back to the first scan, so you pick your place knowing where the storm began.
 $("place").onclick = () => { placing = !placing; stop(); if (placing) { moved = true; at = 0; for (const p of panes) { p.popup?.remove(); p.popup = null; } } draw(); };
-$("two").onclick = () => split(panes.length < 2);
+// On a phone the Options panel covers the map, so get it out of the way once there is something to look at.
+const closeOptions = () => { $("more").classList.remove("open"); $("opt").setAttribute("aria-expanded", false); };
+$("two").onclick = () => { closeOptions(); split(panes.length < 2); };
 $("site").onchange = () => { const v = $("site").value; if (past) { site = v; } else { auto = v === "auto"; store.set("site", v); site = auto ? me ? nearest(me[1], me[0]) : "FSD" : v; } home(); start(); };
 const live = () => { const s = store.get("site", "auto"); auto = s === "auto"; site = auto ? me ? nearest(me[1], me[0]) : "FSD" : s; };
 const ownTime = () => { const t = new Date($("own").value).getTime(); return Number.isFinite(t) && t <= Date.now() && t >= Date.UTC(2022, 4, 1) ? t : null; };
@@ -284,7 +286,7 @@ $("when").onchange = () => {
   if (v === "own") { if (!$("own").value) { $("own").value = "2024-05-21T15:41"; site = "DMX"; } past = { id: "own", end: new Date(ownTime() || Date.now()).toISOString() }; }
   else { past = PAST.find(p => p.id === v) || null; if (past) site = past.site; else live(); }
   if (past?.at) fly(past.at, past.zoom); else home();
-  siteList(); newSpot(); start();
+  siteList(); newSpot(); start(); if (v !== "own") closeOptions();
 };
 $("own").onchange = () => { const t = ownTime(); badDate = !t; if (!t) { stop(); return status(); } past = { id: "own", end: new Date(t).toISOString() }; start(); };
 const baseName = () => { $("base").textContent = base === "sat" ? "Black map" : "Satellite"; };
@@ -292,7 +294,7 @@ baseName();
 $("base").onclick = () => { base = base === "sat" ? "dark" : "sat"; store.set("map", base); baseName(); for (const p of panes) setBase(p.map, base); };
 for (const b of document.querySelectorAll("[data-p]")) b.onclick = () => { const p = panes[active]; if (p.prod === b.dataset.p) return; stop(); const same = VIEW[p.prod].file === VIEW[b.dataset.p].file; p.prod = b.dataset.p; controls(); if (same) { draw(); if (p.view.srv) getMotion(true).then(draw); } else p.start(); };
 $("smooth").onchange = () => { store.set("smooth-" + panes[active].prod, $("smooth").checked ? "1" : "0"); for (const p of panes) p.smooth(); };
-$("play").onclick = () => { if (playing) return stop(); if (panes[0].frames.length < 2) return; moved = true; $("play").textContent = "Stop"; step(); };
+$("play").onclick = () => { if (playing) return stop(); if (panes[0].frames.length < 2) return; closeOptions(); moved = true; $("play").textContent = "Stop"; step(); };
 $("slide").oninput = () => { stop(); moved = true; at = +$("slide").value; draw(); };
 $("opt").onclick = () => { const o = $("more").classList.toggle("open"); $("opt").setAttribute("aria-expanded", o); };
 $("me").onclick = () => me && panes[0].map.easeTo({ center: me, zoom: Math.max(panes[0].map.getZoom(), 8) });
