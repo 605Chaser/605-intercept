@@ -1,0 +1,4 @@
+2026-12-26 2026-12-26T22:00:00+00:00 {'tornado': [], 'hail': [], 'wind': [], 'winter': [('Yosemite Valley, CA', 85), ('Sun Valley, ID', 68), ('Darrington, WA', 62)]}
+  highest SPC odds: {'tornado': 0.0, 'hail': 0.0, 'wind': 0.0} snow ensemble: 2026-12-26T18:00:00+00:00
+2026-12-27 2026-12-26T18:00:00+00:00 {'tornado': [('Buxton, NC', 25), ('Maysville, NC', 16)], 'hail': [], 'wind': [('Buxton, NC', 33), ('Swansboro, NC', 20), ('Elizabeth City, NC', 12)], 'winter': [('Belmont Estates, VA', 74), ('Buchanan, VA', 62), ('Mount Shasta, CA', 44)]}
+  highest SPC odds: {'tornado': 2.0, 'hail': 0.0, 'wind': 5.0} snow ensemble: 2026-12-26T18:00:00+00:00
