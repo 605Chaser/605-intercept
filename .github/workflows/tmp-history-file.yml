@@ -1,0 +1,26 @@
+name: Temporary storm history file
+
+# One-off: builds the storm history file and keeps it as a download for an offline replay check. Safe to delete.
+on:
+  push:
+    branches: [tmp-history-file]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r engine/requirements.txt
+      - run: python engine/climo.py build /tmp/climo.npz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: climo
+          path: /tmp/climo.npz
+          retention-days: 1
