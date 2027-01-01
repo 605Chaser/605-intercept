@@ -224,3 +224,34 @@ def test_region_names_read_plainly():
     near = lambda a, o: (np.hypot(lat - a, (lon - o) * 0.78) < 1.2) & land
     assert r.name(near(41.5, -99.7)) == "central Nebraska"
     assert r.name(near(43.5, -97.0)).startswith("southeastern South Dakota")
+
+
+def test_storm_history_marks_paths_and_dates():
+    import climo
+    tor = [dict(yr="2010", mo="5", dy="24", slat="44.0", slon="-97.0", elat="44.3", elon="-96.2"),
+           dict(yr="1970", mo="5", dy="24", slat="35.0", slon="-97.0", elat="0", elon="0")]       # too old
+    hail = [dict(yr="2011", mo="6", dy="10", slat="44.0", slon="-97.0", mag="2.5"),
+            dict(yr="2012", mo="6", dy="10", slat="33.0", slon="-90.0", mag="0.75")]             # not severe
+    layers, years = climo.build_from(tor, hail)
+    assert years == (climo.FIRST_YEAR, 2012)
+    when = dt.datetime(2026, 5, 24)
+    near, far = climo.chance(layers["tornado"], when, A([44.1, 35.0]), A([-96.6, -97.0]))
+    assert near > 0 and far == 0
+    assert climo.chance(layers["tornado"], dt.datetime(2026, 5, 24), A(44.1), A(-96.6)) > \
+        climo.chance(layers["tornado"], dt.datetime(2026, 11, 24), A(44.1), A(-96.6))
+    assert climo.chance(layers["sighail"], dt.datetime(2026, 6, 10), A(44.0), A(-97.0)) > 0
+    assert climo.chance(layers["hail"], dt.datetime(2026, 6, 10), A(33.0), A(-90.0)) == 0
+
+
+def test_storm_history_only_nudges():
+    b = sci.climo_boost(A([[0.0, 0.02, 0.08]]))
+    assert np.isclose(b.max(), 1.1) and np.isclose(b.min(), 0.9) and b[0, 1] < b[0, 2]
+    assert np.all(sci.climo_boost(np.zeros((2, 2))) == 1)
+
+
+def test_spc_file_links_are_found():
+    import climo
+    page = ('<a href="data/1950-2022_actual_tornadoes.csv">x</a><a href="data/1950-2023_actual_tornadoes.csv">x</a>'
+            '<a href="data/1955-2023_hail.csv.zip">x</a><a href="data/2000-2004_hail.csv">x</a>')
+    t, h = climo._files(page)
+    assert t.endswith("1950-2023_actual_tornadoes.csv") and h.endswith("1955-2023_hail.csv.zip")

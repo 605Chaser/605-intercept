@@ -33,6 +33,19 @@ jobs:
         run: |
           mkdir -p out
           git fetch --depth 1 origin data && git archive FETCH_HEAD | tar -x -C out || echo "First run"
+      - name: Storm history key
+        id: climo
+        run: echo "key=climo-v1-$(date -u +%Y)-${{ hashFiles('engine/climo.py') }}" >> "$GITHUB_OUTPUT"
+      - name: Storm history from SPC's records (cached, built once a year)
+        id: climo-cache
+        uses: actions/cache@v4
+        with:
+          path: engine/data/climo.npz
+          key: ${{ steps.climo.outputs.key }}
+      - name: Build storm history
+        if: steps.climo-cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        run: python engine/climo.py build
       - name: Score
         run: |
           set -o pipefail

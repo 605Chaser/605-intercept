@@ -5,3 +5,4 @@ out/
 .env
 .dev.vars
 *.grib2
+engine/data/climo.npz

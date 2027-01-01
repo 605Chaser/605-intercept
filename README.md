@@ -13,6 +13,14 @@ Near storms, go by live radar and National Weather Service warnings.
 4. The phone app in `app/` reads that file, ranks targets by your location, and hands off to your maps app.
 
 Shear, helicity, CAPE and updraft helicity are HRRR's own values, not estimates.
+
+**Storm history.** Tornado and hail targets also get a small nudge from SPC's Severe Weather Database (tornadoes and hail
+since 1990, public domain). `engine/climo.py` counts, for each 80 km box and each day of the year, how often a tornado,
+1 inch hail or 2 inch hail was reported, smoothed over about 15 days and 120 km. A place with the most history on that date
+in the country scores up to 10% higher, the least up to 10% lower (`CLIMO_WEIGHT` in `engine/science.py`), so history can
+break close calls but never overrule the day's weather. Cards say how often the hazard has happened nearby on that date.
+The file is built in GitHub Actions once a year and kept in its cache. If SPC's files can't be read, scoring runs as before.
+Check: the "Check storm history" workflow.
 The scoring rules are in `engine/science.py`.
 
 ## Alerts
