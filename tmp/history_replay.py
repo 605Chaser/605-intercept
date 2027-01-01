@@ -90,3 +90,23 @@ for f in files:
                 check[0] += bool(ts) and ts[0]["score"] == saved[m][0]["score"]
 print("days", len(files), "replica check (top score matches saved run):", check)
 print(json.dumps(res, indent=0))
+
+# Top 3: does any of the first three targets get a hit? (all saved days, nudge off vs on)
+t3 = {v: {m: [0, 0] for m in SEV} for v in ("before", "after")}
+for f in files:
+    z = np.load(f)
+    if "P_tornado" not in z.files:
+        continue
+    day = os.path.basename(f)[:10]
+    lat, lon = z["lat"].astype(float), z["lon"].astype(float)
+    run = dt.datetime.strptime(day, "%Y-%m-%d").replace(hour=12, tzinfo=tg.UTC)
+    valid = [run + dt.timedelta(hours=h) for h in range(1, 25)]
+    for m in SEV:
+        R = z[f"R_{m}"]
+        if not len(R):
+            continue
+        for v in ("before", "after"):
+            ts = pick(m, z[f"S_{m}"], z[f"P_{m}"].astype(float), lat, lon, mask, valid, v == "after")[:3]
+            t3[v][m][1] += 1
+            t3[v][m][0] += any(hit(t, R) for t in ts)
+print("TOP3", json.dumps(t3))

@@ -26,4 +26,4 @@ jobs:
           git fetch -q --depth 1 origin more-replays && git archive FETCH_HEAD | tar -x -C /tmp/rep/b
           ls /tmp/rep/a | wc -l; ls /tmp/rep/b | wc -l
           python tmp/history_replay.py engine /tmp/climo.npz /tmp/rep/a /tmp/rep/b
-          echo SPLIT-FIRST-SET; python tmp/history_replay.py engine /tmp/climo.npz /tmp/rep/a
+          echo DONE
