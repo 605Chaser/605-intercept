@@ -11,13 +11,13 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" sizes="180x180" href="gold-icon-180.png">
 <link rel="icon" href="gold-icon-192.png">
-<link rel="stylesheet" href="app.css?v=34">
+<link rel="stylesheet" href="app.css?v=35">
 </head>
 <body data-mode="tornado">
 <div class="bar">
 <header>
   <div class="brand"><b>605</b> Intercept</div>
-  <button id="age" class="age" type="button" aria-live="polite">Loading</button>
+  <div class="hdr"><button id="age" class="age" type="button" aria-live="polite">Loading</button><button id="help" class="help" type="button" aria-label="How 605 Intercept works">?</button></div>
 </header>
 <nav class="modes" aria-label="What are you chasing?">
   <button data-m="tornado">Tornado</button><button data-m="hail">Hail</button>
@@ -63,12 +63,34 @@
     <p>Model data: NOAA HRRR, RRFS ensemble and National Blend of Models. Outlooks: Storm Prediction Center. Warnings: National Weather Service. Towns: GeoNames. Highways: Natural Earth.</p>
   </section>
 </main>
-<script src="app.js?v=34"></script>
-<script src="chase.js?v=34"></script>
-<script src="ahead.js?v=34"></script>
-<script src="roads.js?v=34"></script>
-<script src="practice.js?v=34"></script>
-<script src="alerts.js?v=34"></script>
+<div id="intro" role="dialog" aria-modal="true" aria-labelledby="introtitle" tabindex="-1" hidden>
+  <div class="ibox">
+    <div class="itop"><span id="introtitle"><b>605</b> Intercept quick start</span><button type="button" id="iskip">Skip</button></div>
+    <div class="slides" id="slides">
+      <section class="slide"><p class="step">1 of 4</p><h2>Pick your chase</h2>
+        <p>Tap <b>Tornado</b>, <b>Hail</b>, <b>Wind</b> or <b>Winter</b> at the top.</p>
+        <p>Then pick the day, just above the map. <b>Ahead</b> is an early look at days 3 to 7.</p></section>
+      <section class="slide"><p class="step">2 of 4</p><h2>Set how far you'll drive</h2>
+        <p><b>Within</b> shows targets up to 300, 600 or 1,000 miles from you. Pick <b>No limit</b> to see the best spots anywhere in the U.S.</p>
+        <p>Your start comes from GPS. Tap <b>Change</b> under the map to start from a town instead.</p></section>
+      <section class="slide"><p class="step">3 of 4</p><h2>Read the targets</h2>
+        <p>You get up to 3 targets, best first, numbered on the map. Look at all 3, not just number 1.</p>
+        <p>The big number is the score out of 100, with a word like Good or Long shot. Under the town is the time window and when storms should peak. Below that, a box says what to do now, like Go now, Hold or Stay home.</p>
+        <p>Tap <b>Why this spot</b> for the reasons and the storm history there.</p></section>
+      <section class="slide"><p class="step">4 of 4</p><h2>Go</h2>
+        <p><b>Navigate</b> opens directions to the staging town. <b>Radar (test)</b> opens live radar for that target.</p>
+        <p><b>Watch this target</b> alerts you to warnings near it, or if it moves or drops, even with the app closed.</p>
+        <p>This picks a target. Near storms, go by live radar and NWS warnings. You make the call.</p></section>
+    </div>
+    <div class="ibot"><div class="dots" id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div><button type="button" class="btn main" id="inext">Next</button></div>
+  </div>
+</div>
+<script src="app.js?v=35"></script>
+<script src="chase.js?v=35"></script>
+<script src="ahead.js?v=35"></script>
+<script src="roads.js?v=35"></script>
+<script src="practice.js?v=35"></script>
+<script src="alerts.js?v=35"></script>
 <script>start();</script>
 </body>
 </html>
