@@ -14,12 +14,11 @@ Near storms, go by live radar and National Weather Service warnings.
 
 Shear, helicity, CAPE and updraft helicity are HRRR's own values, not estimates.
 
-**Storm history.** Tornado, hail and wind targets also get a small nudge from SPC's Severe Weather Database (tornadoes,
-hail and damaging wind since 1990, public domain). `engine/climo.py` counts, for each 80 km box and each day of the year, how often a tornado,
-1 inch hail, 2 inch hail or damaging wind was reported, smoothed over about 15 days and 120 km. A place with the most history on that date
-in the country scores up to 10% higher, the least up to 10% lower (`CLIMO_WEIGHT` in `engine/science.py`), so history can
-break close calls but never overrule the day's weather. Cards say how often the hazard has happened nearby on that date. Wind reports lean toward wooded and populated areas,
-since most come from downed trees, which is one more reason the nudge is kept small.
+**Storm history.** Tornado, hail and wind cards say how often that hazard has happened nearby on that date, from SPC's
+Severe Weather Database (tornadoes, hail and damaging wind since 1990, public domain). `engine/climo.py` counts, for each 80 km box and each day of the year, how often a tornado,
+1 inch hail, 2 inch hail or damaging wind was reported, smoothed over about 15 days and 120 km. History does not change scores. A nudge of up to
+10% either way was tried and turned off (`CLIMO_WEIGHT` in `engine/science.py` is 0), because it did not raise hits on past
+days (see Replay results). Wind reports lean toward wooded and populated areas, since most come from downed trees.
 The file is built in GitHub Actions once a year and kept in its cache. If SPC's files can't be read, scoring runs as before.
 Check: the "Check storm history" workflow.
 The scoring rules are in `engine/science.py`.
@@ -226,3 +225,22 @@ Hidden unless the page is opened with `?spot=1`.
 `app/radar-spot.js` holds the rules and `app/radar-place.js` the card and map shapes. For tornado-warned storms with a stated track, it looks for a highway spot ahead and to the right of the storm, no more than 60 minutes out, and checks every warned storm along the whole drive. It answers View spot, Move now or No good spot, and never says a place is safe. With old warnings, an old location or a nearby warning that has no storm track, it gives no advice.
 
 The rules were set on half of 154 tornado days (2019 to 2025) and graded on the other half (graded twice, after one rule change), driving real highways at usual speeds with advice every two minutes (5,397 chases): a tornado within 1.5 to 10 miles for three minutes or more on 12.9% of chases against 11.6% for staying put; within 1 mile, 0.65% against 0.69%; within 2 miles, 1.35% against 1.45%; within 3 miles, 2.0% against 2.6%. The close-range differences are small, so it is not shown to be safer. It does not plan a new spot when a warned storm is already within 12 miles, because new storms often form beside it. If reflectivity is on screen, it also warns when the drive crosses 50 dBZ or more; that check was not part of the grading. It does not know about closed or flooded roads, traffic, hail, wind, darkness, trees or tornadoes with no warning. Past-storm practice uses National Weather Service warnings and NOAA Storm Events tornado tracks (`app/practice-storms.json`).
+
+### Storm history and tuning tests (Jan 1, 2027)
+
+Targets were picked again from the saved grids of all 220 replay days (`replays` and `more-replays` branches), with and
+without the storm history nudge. A hit is a report of that type within 50 miles, from an hour before the target window to
+an hour after. Days with reports of that type:
+
+| Type | Days | Top target hit, no history | With history | Hit in top 3, no history | With history |
+|---|---|---|---|---|---|
+| Tornado | 118 | 33 | 30 | 48 | 47 |
+| Hail | 157 | 70 | 69 | 112 | 110 |
+| Wind | 182 | 98 | 100 | 132 | 133 |
+
+The differences are about what chance would give, so the nudge is off. One of the top 3 targets hits far more often than
+the first one alone, so it pays to look at all three cards.
+
+Retuning the STP, SHIP and storm thresholds and the model weight was also tried on 157 days (each day's peak values):
+tuned on 2022 and 2024 and checked on 2021, 2023 and 2025, then the other way round. It did not hold up on the days it
+was not tuned on (hail 20 to 17 and wind 29 to 25 of the held-out days in the second split), so the thresholds are unchanged.

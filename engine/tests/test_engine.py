@@ -244,9 +244,10 @@ def test_storm_history_marks_paths_and_dates():
 
 
 def test_storm_history_only_nudges():
-    b = sci.climo_boost(A([[0.0, 0.02, 0.08]]))
+    b = sci.climo_boost(A([[0.0, 0.02, 0.08]]), weight=0.2)
     assert np.isclose(b.max(), 1.1) and np.isclose(b.min(), 0.9) and b[0, 1] < b[0, 2]
     assert np.all(sci.climo_boost(np.zeros((2, 2))) == 1)
+    assert np.all(sci.climo_boost(A([[0.0, 0.02, 0.08]])) == 1)      # off by default: scores are not changed
 
 
 def test_spc_file_links_are_found():

@@ -177,10 +177,11 @@ def anchored_rank(mode, model, odds):
 
 
 # Storm history only nudges the ranking, so it can break close calls but never overrule the day's weather.
-CLIMO_WEIGHT = 0.2           # a place with the most history that date scores up to 10% higher, the least up to 10% lower
+# Off since Jan 1 2027: on 220 past days a 0.2 nudge (up to 10% either way) did not raise hits. The card lines stay.
+CLIMO_WEIGHT = 0.0
 
 
-def climo_boost(chance, mask=None):
+def climo_boost(chance, mask=None, weight=None):
     """Multiplier from storm history. chance: yearly chance of a report nearby on this date (2-D).
 
     Compared with the best place in the country that day, so the season does not matter.
@@ -191,7 +192,7 @@ def climo_boost(chance, mask=None):
     if top <= 0:
         return np.ones(c.shape)
     rel = np.sqrt(np.clip(c / top, 0, 1))      # square root, so quiet but not empty places are not hit hard
-    return 1 + CLIMO_WEIGHT * (rel - 0.5)
+    return 1 + (CLIMO_WEIGHT if weight is None else weight) * (rel - 0.5)
 
 
 def solar_elevation(lat, lon, when):
