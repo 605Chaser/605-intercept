@@ -8,11 +8,11 @@
 <title>605 radar test</title>
 <link rel="icon" href="gold-icon-192.png">
 <link rel="stylesheet" href="vendor/maplibre-gl.css">
-<link rel="stylesheet" href="radar.css?r=15">
+<link rel="stylesheet" href="radar.css?r=16">
 </head>
 <body>
 <header>
-  <div class="t"><b>605</b> Radar test</div>
+  <div class="t"><a id="back" href="./" hidden>&lsaquo; Targets</a><b>605</b> Radar test</div>
   <div class="scan"><strong id="time">Loading</strong><span id="age"></span></div>
 </header>
 <div id="banner" role="alert" hidden></div>
@@ -29,10 +29,11 @@
     <label class="chk"><span>Smooth</span><input type="checkbox" id="smooth"></label>
     <p id="note"></p>
     <p class="key">Zoomed in close, <b>tan</b> roads are marked unpaved. Not every gravel or dirt road is marked, and road conditions are not shown.</p>
+    <p class="key" id="aimkey" hidden>The <b>gold ring</b> is the target you opened this from.</p>
     <p class="key" id="spotkey" hidden><b>View spot</b> uses highways only, and storms with a tornado warning. The dashed red line marks the area it tries to stay out of. In past storms, pink is where the tornado really was.</p>
   </div>
 </section>
 <script src="vendor/maplibre-gl.js"></script>
-<script type="module" src="radar.js?r=20"></script>
+<script type="module" src="radar.js?r=21"></script>
 </body>
 </html>

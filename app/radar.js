@@ -29,6 +29,9 @@ const WARN = { "Tornado Warning": "#ff2a2a", "Severe Thunderstorm Warning": "#ff
 const store = { get(k, d) { try { return localStorage.getItem("radar-" + k) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem("radar-" + k, v); } catch { /* private mode */ } } };
 const q = new URLSearchParams(location.search);
 let past = PAST.find(x => x.id === q.get("storm")) || null, auto = store.get("site", "auto") === "auto", site = auto ? "FSD" : store.get("site");
+// Opened from a target card in the app: center on that target, mark it, and let "Nearest" mean the radar nearest the target.
+const tLat = +q.get("lat"), tLon = +q.get("lon");
+const target = !past && q.get("lat") && q.get("lon") && Math.abs(tLat) <= 90 && Math.abs(tLon) <= 180 ? [tLon, tLat] : null, targetName = (q.get("name") || "").slice(0, 60);
 if (!SITES.some(s => s[0] === site)) site = "FSD";
 let base = store.get("map", "dark"), at = 0, playing = null, me = null, warnFail = false, warnings = [], motion = null, active = 0, badDate = false;
 let spotOn = false, roads = null, storms = null, plan = null, steps = null, you = null, placing = false, warnAt = 0, meAt = 0, spotBad = "", moved = false, spotData = fc([]);
@@ -76,7 +79,7 @@ class Pane {
     this.map.on("click", e => tap(this, e));
     this.map.on("move", () => { if (syncing) return; syncing = true; for (const p of panes) if (p !== this) p.map.jumpTo({ center: this.map.getCenter(), zoom: this.map.getZoom() }); syncing = false; });
     mapStyle(base).then(s => { if (this.gone) return; const n = this.styled; this.map.setStyle(s, { diff: false }); setTimeout(() => { if (!this.gone && this.styled === n) this.map.setStyle(USGS, { diff: false }); }, 6000); });   // a broken map must never hide the radar
-    this.placeMe();
+    this.placeMe(); this.placeTarget();
   }
   get view() { return VIEW[this.prod]; }
   // The first picture sets the clock; the other shows its scan nearest that time.
@@ -99,6 +102,7 @@ class Pane {
     this.tag.textContent = this.view.name + (f && this.view.srv && !motion?.kt ? " (no storms to track, same as VEL)" : "") + (f ? lead && Math.abs(f.t - lead.t) > 5e3 ? `, ${clock(f.t)}` : "" : this.failed ? ": not loaded" : this.frames.length ? ": no scan for this time" : ": loading");
   }
   smooth() { const on = store.get("smooth-" + this.prod, this.view.smooth ? "1" : "0") === "1"; this.layer.smooth(on); return on; }
+  placeTarget() { if (!target || this.aim) return; const e = document.createElement("div"); e.className = "aim"; e.title = targetName ? `Target: ${targetName}` : "Target"; this.aim = new maplibregl.Marker({ element: e }).setLngLat(target).addTo(this.map); }
   placeMe() { if (!me) return; if (!this.dot) { const e = document.createElement("div"); e.className = "dot"; this.dot = new maplibregl.Marker({ element: e }).setLngLat(me).addTo(this.map); } else this.dot.setLngLat(me); }
   async start() { const id = ++this.run; this.frames = []; this.failed = null; this.layer.show(null); this.layer.keep([]); this.smooth(); if (this === panes[0]) at = 0; draw(); await this.more(id, true); }
   async more(id = this.run, first = !this.frames.length) {
@@ -254,11 +258,13 @@ setInterval(() => { if (spotOn && !past && !document.hidden) { askPlace(); getWa
 
 /* ---- controls ---- */
 const nearest = (la, lo) => SITES.reduce((b, s) => { const d = Math.hypot(s[2] - la, (s[3] - lo) * Math.cos(la * Math.PI / 180)); return d < b[0] ? [d, s[0]] : b; }, [1e9])[1];
-function siteList() { const fixed = past && past.id !== "own"; $("site").replaceChildren(...(past ? [] : [new Option("Nearest", "auto")]), ...SITES.map(s => new Option(s[1], s[0]))); $("site").value = !past && auto ? "auto" : site; $("site").disabled = !!fixed; $("ownrow").hidden = past?.id !== "own"; }
+const autoSite = () => target ? nearest(target[1], target[0]) : me ? nearest(me[1], me[0]) : "FSD";
+if (auto && target) site = autoSite();
+function siteList() { const fixed = past && past.id !== "own"; $("site").replaceChildren(...(past ? [] : [new Option(target ? "Nearest to target" : "Nearest", "auto")]), ...SITES.map(s => new Option(s[1], s[0]))); $("site").value = !past && auto ? "auto" : site; $("site").disabled = !!fixed; $("ownrow").hidden = past?.id !== "own"; }
 $("when").replaceChildren(new Option("Live now", ""), ...PAST.map(p => new Option(p.name, p.id)), new Option("Pick a date and time", "own")); $("when").value = past?.id || "";
 if (past) site = past.site;
 const fly = (c, z) => panes[0].map.jumpTo({ center: c, zoom: z });
-const home = () => { const s = SITES.find(x => x[0] === site); fly(!past && auto && me ? me : [s[3], s[2]], 7); };
+const home = () => { const s = SITES.find(x => x[0] === site); fly(!past && auto && target ? target : !past && auto && me ? me : [s[3], s[2]], target && !past ? 7.5 : 7); };
 function split(on) {
   if (on === panes.length > 1) return;
   if (on) { const m = panes[0].map; panes.push(new Pane(1, panes[0].prod === "SRV" ? "N0B" : "SRV", { center: m.getCenter(), zoom: m.getZoom() })); active = 1; }
@@ -267,7 +273,8 @@ function split(on) {
   for (const p of panes) p.map.resize();
   controls(); if (on) panes[1].start(); else draw();
 }
-panes.push(new Pane(0, VIEW[q.get("p")] ? q.get("p") : "N0B", { center: past?.at || [-96.73, 43.59], zoom: past?.zoom || 6.6 }));
+panes.push(new Pane(0, VIEW[q.get("p")] ? q.get("p") : "N0B", { center: past?.at || target || [-96.73, 43.59], zoom: past?.zoom || (target ? 7.5 : 6.6) }));
+if (target) { $("back").hidden = false; $("aimkey").hidden = false; }
 siteList(); controls();
 new ResizeObserver(() => { for (const p of panes) p.map.resize(); }).observe($("panes"));
 setTimeout(() => document.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show"), 6000);  // folds into the (i) button
@@ -278,8 +285,8 @@ $("place").onclick = () => { placing = !placing; stop(); if (placing) { moved = 
 // On a phone the Options panel covers the map, so get it out of the way once there is something to look at.
 const closeOptions = () => { $("more").classList.remove("open"); $("opt").setAttribute("aria-expanded", false); };
 $("two").onclick = () => { closeOptions(); split(panes.length < 2); };
-$("site").onchange = () => { const v = $("site").value; if (past) { site = v; } else { auto = v === "auto"; store.set("site", v); site = auto ? me ? nearest(me[1], me[0]) : "FSD" : v; } home(); start(); };
-const live = () => { const s = store.get("site", "auto"); auto = s === "auto"; site = auto ? me ? nearest(me[1], me[0]) : "FSD" : s; };
+$("site").onchange = () => { const v = $("site").value; if (past) { site = v; } else { auto = v === "auto"; store.set("site", v); site = auto ? autoSite() : v; } home(); start(); };
+const live = () => { const s = store.get("site", "auto"); auto = s === "auto"; site = auto ? autoSite() : s; };
 const ownTime = () => { const t = new Date($("own").value).getTime(); return Number.isFinite(t) && t <= Date.now() && t >= Date.UTC(2022, 4, 1) ? t : null; };
 $("when").onchange = () => {
   const v = $("when").value;
@@ -300,7 +307,7 @@ $("opt").onclick = () => { const o = $("more").classList.toggle("open"); $("opt"
 $("me").onclick = () => me && panes[0].map.easeTo({ center: me, zoom: Math.max(panes[0].map.getZoom(), 8) });
 if (navigator.geolocation) navigator.geolocation.watchPosition(p => {
   const first = !me; me = [p.coords.longitude, p.coords.latitude]; meAt = p.timestamp || Date.now(); $("me").hidden = false; for (const x of panes) x.placeMe();
-  if (auto && !past) { const n = nearest(me[1], me[0]); if (first) fly(me, 7); if (n !== site) { site = n; start(); } }
+  if (auto && !past && !target) { const n = nearest(me[1], me[0]); if (first) fly(me, 7); if (n !== site) { site = n; start(); } }
 }, () => {}, { enableHighAccuracy: true, maximumAge: 15000 });
 
 setInterval(status, 1000);
