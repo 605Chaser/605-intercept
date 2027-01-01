@@ -169,7 +169,7 @@ function card(p, i) {
   ${danger(t)}
   ${recheck(state.data.days[state.day], p)}
   ${practice.on ? `<div class="acts">${pickBtn(i)}</div>` : `<div class="acts"><a class="go" href="${navUrl(s)}" target="_blank" rel="noopener">Navigate to ${esc(s.name)}</a>
-  <a class="btn radar" href="radar.html?lat=${t.lat}&lon=${t.lon}&name=${encodeURIComponent(t.near)}">Radar (test)</a>
+  <a class="btn radar" href="${esc(radarUrl(t))}">Radar (test)</a>
   ${driveBtn(p, i)}<button type="button" class="btn watch" data-i="${i}">Watch this target</button>
   ${isMine(t) ? `<p class="sub">This is your target</p>` : `<button type="button" class="btn" data-lock="${i}">Lock as my target</button>`}</div>`}
   <details><summary>Why this spot</summary><ul>${t.why.map(w => `<li>${esc(w)}</li>`).join("")}</ul>${practice.on ? "" : `
@@ -177,6 +177,8 @@ function card(p, i) {
   ${state.mode === "winter" ? `<a href="https://www.google.com/search?q=511+road+conditions+${esc(s.name.slice(-2))}" target="_blank" rel="noopener">Road conditions</a>` : `<a href="https://www.spc.noaa.gov/products/outlook/" target="_blank" rel="noopener">SPC outlooks</a><a href="https://www.spc.noaa.gov/exper/mesoanalysis/" target="_blank" rel="noopener">SPC mesoanalysis</a>`}`}</details></article>`;
 }
 
+// The hazard and day go along so a target set on the radar lands on the right tab.
+function radarUrl(t) { const d = state.data.days[state.day]; return `radar.html?${new URLSearchParams({ lat: t.lat, lon: t.lon, name: t.near, m: state.mode, date: d.date, day: dayName(d) })}`; }
 function dayName(d) {
   const today = new Date(nowMs()), k = x => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`;
   if (d.date === k(today)) return today.getHours() >= 18 ? "Tonight" : "Today";
@@ -369,6 +371,7 @@ async function load() {
     if (!state.data) { $("age").textContent = "Offline"; $("list").innerHTML = `<div class="empty"><h2>Could not load targets</h2><p>Check your signal, then tap the button.</p><button type="button" id="again">Try again</button></div>`; $("again").onclick = load; return; }
   }
   render();
+  takePick();
 }
 function setRange(v) { state.range = +v; store.set("range", state.range); render(); }
 function setMe(me) { if (practice.on) { store.set("me", me); practice.keep.me = me; return; } state.me = me; store.set("me", me); $("locform").hidden = true; render(); checkHere(); }

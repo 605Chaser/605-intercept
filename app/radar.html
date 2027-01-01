@@ -8,7 +8,7 @@
 <title>605 radar test</title>
 <link rel="icon" href="gold-icon-192.png">
 <link rel="stylesheet" href="vendor/maplibre-gl.css">
-<link rel="stylesheet" href="radar.css?r=16">
+<link rel="stylesheet" href="radar.css?r=17">
 </head>
 <body>
 <header>
@@ -29,11 +29,12 @@
     <label class="chk"><span>Smooth</span><input type="checkbox" id="smooth"></label>
     <p id="note"></p>
     <p class="key">Zoomed in close, <b>tan</b> roads are marked unpaved. Not every gravel or dirt road is marked, and road conditions are not shown.</p>
+    <p class="key" id="holdkey"><b>Press and hold</b> the map to set your own target there.</p>
     <p class="key" id="aimkey" hidden>The <b>gold ring</b> is the target you opened this from.</p>
     <p class="key" id="spotkey" hidden><b>View spot</b> uses highways only, and storms with a tornado warning. The dashed red line marks the area it tries to stay out of. In past storms, pink is where the tornado really was.</p>
   </div>
 </section>
 <script src="vendor/maplibre-gl.js"></script>
-<script type="module" src="radar.js?r=21"></script>
+<script type="module" src="radar.js?r=22"></script>
 </body>
 </html>
