@@ -407,6 +407,44 @@ $("navpick").hidden = !isApple;
 $("navapp").value = state.nav;
 $("navapp").onchange = e => { state.nav = e.target.value; store.set("nav", state.nav); render(); };
 
+// Quick start: four swipeable cards, shown once per phone, reopened with the ? button.
+const INTRO = 1;   // raise to show a rewritten quick start to everyone again
+const intro = { back: null };
+function introAt() { const el = $("slides"); return Math.round(el.scrollLeft / Math.max(el.clientWidth, 1)); }
+function introPaint() {
+  const i = introAt(), n = $("slides").children.length;
+  document.querySelectorAll("#dots i").forEach((d, k) => d.classList.toggle("on", k === i));
+  $("inext").textContent = i >= n - 1 ? "Got it" : "Next";
+}
+function openIntro() {
+  intro.back = document.activeElement;
+  $("intro").hidden = false;
+  document.body.classList.add("intro-open");
+  $("slides").scrollLeft = 0;
+  introPaint();
+  $("intro").focus();
+}
+function closeIntro() {
+  $("intro").hidden = true;
+  document.body.classList.remove("intro-open");
+  store.set("intro", INTRO);
+  if (intro.back && intro.back.focus) intro.back.focus();
+}
+$("help").onclick = openIntro;
+$("iskip").onclick = closeIntro;
+$("slides").addEventListener("scroll", introPaint, { passive: true });
+$("inext").onclick = () => {
+  const el = $("slides"), i = introAt();
+  if (i >= el.children.length - 1) return closeIntro();
+  el.scrollTo({ left: (i + 1) * el.clientWidth, behavior: "smooth" });
+};
+$("intro").addEventListener("keydown", e => {
+  if (e.key === "Escape") closeIntro();
+  else if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+    const el = $("slides"); el.scrollTo({ left: (introAt() + (e.key === "ArrowRight" ? 1 : -1)) * el.clientWidth, behavior: "smooth" });
+  }
+});
+
 function start() {
 render();
 fetch("map.json").then(r => r.json()).then(m => { state.map = m; render(); }).catch(() => {});
@@ -416,4 +454,5 @@ setInterval(freshness, 3e4);
 setInterval(() => { load(); checkHere(); }, 3e5);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) { load(); checkHere(); } });
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+if (store.get("intro", 0) < INTRO) openIntro();
 }

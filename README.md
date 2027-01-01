@@ -44,6 +44,10 @@ Each card says what to do now (Go now, Get closer, Hold, Stay home and so on), f
 
 You can lock any target, or any town, as your own. The app then only suggests a switch, and alerts for a locked target stay with that spot. A town with no app target within 60 miles gets warnings but no score.
 
+## Quick start screen
+
+The first time a phone opens the app, four swipeable cards explain it: pick a hazard and day, set the Within range, read the target cards, and go (Navigate, Radar (test), Watch this target). Skip or Got it closes it, and the phone remembers that. The ? button at the top opens it again. To show a rewritten quick start to everyone once more, raise `INTRO` in `app/app.js`.
+
 ## Practice
 
 30 past days (22 storm days, 8 winter days, `app/practice/`) picked to include outbreaks, days near home and busts. Each has
