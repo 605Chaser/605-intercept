@@ -11,6 +11,7 @@ from scipy.ndimage import gaussian_filter, maximum_filter, uniform_filter
 from shapely import contains_xy, make_valid
 from shapely.geometry import shape
 
+import climo
 import extended
 import hrrr
 import rrfs
@@ -23,7 +24,7 @@ SEVERE = ("tornado", "hail", "wind")
 MIN_SCORE = {"tornado": 12, "hail": 15, "wind": 15, "winter": 15}
 SEPARATION_MI = 80
 MAX_TARGETS = 12
-VERSION = 7                  # raise when scoring changes, so saved results are not mixed
+VERSION = 8                  # raise when scoring changes, so saved results are not mixed
 UTC = dt.timezone.utc
 warnings.filterwarnings("ignore", message="All-NaN")
 warnings.filterwarnings("ignore", message="Mean of empty")
@@ -222,6 +223,34 @@ def snow_words(x):
     return w
 
 
+def history(mode, valid, lat, lon):
+    """Storm history for this date: (yearly chance of a report nearby, first and last year), or None."""
+    h = climo.load() if mode in ("tornado", "hail") else None
+    if h is None:
+        return None
+    when = valid[len(valid) // 2] - dt.timedelta(hours=6)       # about the local date
+    if mode == "tornado":
+        c = climo.chance(h["tornado"], when, lat, lon)
+    else:                                                      # 1 inch hail, with extra weight on 2 inch
+        c = 0.5 * climo.chance(h["hail"], when, lat, lon) + 0.5 * climo.chance(h["sighail"], when, lat, lon)
+    return c, climo.chance(h["sighail" if mode == "hail" else "tornado"], when, lat, lon), h["years"]
+
+
+def history_words(mode, hist, j, i):
+    if hist is None:
+        return []
+    c, first, last = hist[1], hist[2][0], hist[2][1]
+    p, top = float(c[j, i]), float(c.max())
+    what = "tornadoes" if mode == "tornado" else "2 inch hail"
+    if top <= 0 or p < 0.0005:
+        return [f"Storm history: {what} are rare near here this time of year (SPC records {first} to {last})."]
+    rel = p / top
+    area = ("one of the most active areas in the country" if rel >= 0.6 else "an active area" if rel >= 0.3 else
+            "a less common area" if rel >= 0.1 else "a rare area")
+    return [f"Storm history: {area} for {what} this time of year. A report within about 25 miles on this date "
+            f"happens about 1 year in {max(1, round(1 / p))} (SPC records {first} to {last})."]
+
+
 def day_score(S):
     """One model score per place for the whole period: mostly the best hour, partly the best three."""
     top = np.sort(S, axis=0)[-3:]
@@ -238,6 +267,9 @@ def find_targets(mode, S, hours, ex, valid, lat, lon, mask, places, odds=None, s
     if odds is not None:
         comb = sci.anchored_rank(mode, comb, odds)
         floor = max(0.25 * comb[mask].max(), 1)
+    hist = history(mode, valid, lat, lon)
+    if hist is not None:
+        comb = comb * sci.climo_boost(hist[0], mask)
     if mode == "winter":
         ice_in = np.nan_to_num(hours[-1]["frzr"] - hours[0]["frzr"]) / 25.4
         ice = np.where(ice_in >= 0.1, comb, 0)
@@ -304,7 +336,7 @@ def find_targets(mode, S, hours, ex, valid, lat, lon, mask, places, odds=None, s
             start=(valid[a] - dt.timedelta(hours=1)).isoformat(), peak=valid[k].isoformat(),
             end=valid[b].isoformat(), dark=bool(sun < -4), staging=st, motion=motion,
             kind=kind,
-            why=spc_words(mode, odds, j, i) + (blizzard_words(x) if kind == "blizzard" else []) + (snow_words(x) if snow is not None else []) + describe(mode, x) + (setup_words(ln) if mode in SEVERE else []), values=x))
+            why=spc_words(mode, odds, j, i) + (blizzard_words(x) if kind == "blizzard" else []) + (snow_words(x) if snow is not None else []) + describe(mode, x) + (setup_words(ln) if mode in SEVERE else []) + history_words(mode, hist, j, i), values=x))
         comb = np.where(sci.miles(la, lo, lat, lon) < SEPARATION_MI, 0, comb)
     return out
 

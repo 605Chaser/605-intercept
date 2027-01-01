@@ -1,0 +1,38 @@
+name: Check storm history
+
+# Builds the storm history from SPC's files to make sure it still reads them. It publishes nothing.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ["engine/climo.py", ".github/workflows/climo.yml", ".github/workflows/score.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: engine/requirements.txt
+      - run: pip install -r engine/requirements.txt pytest
+      - run: python -m pytest -q engine/tests
+      - run: python engine/climo.py build /tmp/climo.npz
+      - name: Spot checks
+        working-directory: engine
+        run: |
+          python - <<'PY'
+          import datetime as dt, numpy as np, climo
+          h = climo.load("/tmp/climo.npz")
+          assert h is not None
+          for name, lat, lon, m, d in [("Sioux Falls", 43.55, -96.73, 6, 15), ("Norman", 35.22, -97.44, 5, 10),
+                                       ("Sioux Falls", 43.55, -96.73, 1, 15), ("Denver", 39.74, -104.99, 6, 15)]:
+              when = dt.datetime(2026, m, d)
+              print(name, when.strftime("%b %d"), {k: round(float(climo.chance(h[k], when, np.array(lat), np.array(lon))), 3)
+                                                   for k in climo.LAYERS})
+          PY

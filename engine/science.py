@@ -176,6 +176,24 @@ def anchored_rank(mode, model, odds):
     return 100 * np.interp(odds.max(), *SPC_CEILING[mode]) * p * (1 - MODEL_WEIGHT + MODEL_WEIGHT * c)
 
 
+# Storm history only nudges the ranking, so it can break close calls but never overrule the day's weather.
+CLIMO_WEIGHT = 0.2           # a place with the most history that date scores up to 10% higher, the least up to 10% lower
+
+
+def climo_boost(chance, mask=None):
+    """Multiplier from storm history. chance: yearly chance of a report nearby on this date (2-D).
+
+    Compared with the best place in the country that day, so the season does not matter.
+    Returns 1 everywhere when there is no history to go on.
+    """
+    c = np.nan_to_num(np.asarray(chance, float))
+    top = c[mask].max() if mask is not None and mask.any() else c.max()
+    if top <= 0:
+        return np.ones(c.shape)
+    rel = np.sqrt(np.clip(c / top, 0, 1))      # square root, so quiet but not empty places are not hit hard
+    return 1 + CLIMO_WEIGHT * (rel - 0.5)
+
+
 def solar_elevation(lat, lon, when):
     """Sun height in degrees. Good to about half a degree, plenty for daylight."""
     doy = when.timetuple().tm_yday
