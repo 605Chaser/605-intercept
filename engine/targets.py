@@ -239,13 +239,16 @@ def history(mode, valid, lat, lon):
 def history_words(mode, hist, j, i):
     if hist is None:
         return []
-    p, first, last = float(hist[1][j, i]), hist[2][0], hist[2][1]
-    what = "a tornado" if mode == "tornado" else "hail 2 inches or larger"
-    if p < 0.01:
-        return [f"Storm history: {what} within about 25 miles is rare here on this date (SPC records {first} to {last})."]
-    every = max(1, round(1 / p))
-    often = "most years" if p >= 0.5 else "about every other year" if every == 2 else f"about 1 year in {every}"
-    return [f"Storm history: {what} within about 25 miles on this date {often} (SPC records {first} to {last})."]
+    c, first, last = hist[1], hist[2][0], hist[2][1]
+    p, top = float(c[j, i]), float(c.max())
+    what = "tornado" if mode == "tornado" else "2 inch hail"
+    if top <= 0 or p < 0.0005:
+        return [f"Storm history: {what} reports are rare near here this time of year (SPC records {first} to {last})."]
+    rel = p / top
+    area = ("one of the most active areas in the country" if rel >= 0.6 else "an active area" if rel >= 0.3 else
+            "a less common area" if rel >= 0.1 else "a rare area")
+    return [f"Storm history: {area} for {what} this time of year. A report within about 25 miles on this date "
+            f"happens about 1 year in {max(1, round(1 / p))} (SPC records {first} to {last})."]
 
 
 def day_score(S):
