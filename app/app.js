@@ -169,6 +169,7 @@ function card(p, i) {
   ${danger(t)}
   ${recheck(state.data.days[state.day], p)}
   ${practice.on ? `<div class="acts">${pickBtn(i)}</div>` : `<div class="acts"><a class="go" href="${navUrl(s)}" target="_blank" rel="noopener">Navigate to ${esc(s.name)}</a>
+  <a class="btn radar" href="radar.html?lat=${t.lat}&lon=${t.lon}&name=${encodeURIComponent(t.near)}">Radar (test)</a>
   ${driveBtn(p, i)}<button type="button" class="btn watch" data-i="${i}">Watch this target</button>
   ${isMine(t) ? `<p class="sub">This is your target</p>` : `<button type="button" class="btn" data-lock="${i}">Lock as my target</button>`}</div>`}
   <details><summary>Why this spot</summary><ul>${t.why.map(w => `<li>${esc(w)}</li>`).join("")}</ul>${practice.on ? "" : `
