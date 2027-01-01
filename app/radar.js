@@ -184,7 +184,8 @@ function holdToPick(p) {
   p.box.addEventListener("contextmenu", e => e.preventDefault());
 }
 async function askPick(p, at) {
-  stop(); closePick(); for (const x of panes) { x.popup?.remove(); x.popup = null; }
+  stop(); closePick(); closeOptions();   // an open Options panel would cover the buttons
+  for (const x of panes) { x.popup?.remove(); x.popup = null; }
   const box = document.createElement("div"), add = (tag, text, cls = "") => { const n = document.createElement(tag); n.textContent = text; n.className = cls; box.append(n); return n; };
   box.className = "pick"; const head = add("b", "Finding the nearest town");
   const mine = pick = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 8, maxWidth: "270px" }).setLngLat(at).setDOMContent(box).addTo(p.map);
