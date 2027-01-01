@@ -241,9 +241,9 @@ def history_words(mode, hist, j, i):
         return []
     c, first, last = hist[1], hist[2][0], hist[2][1]
     p, top = float(c[j, i]), float(c.max())
-    what = "tornado" if mode == "tornado" else "2 inch hail"
+    what = "tornadoes" if mode == "tornado" else "2 inch hail"
     if top <= 0 or p < 0.0005:
-        return [f"Storm history: {what} reports are rare near here this time of year (SPC records {first} to {last})."]
+        return [f"Storm history: {what} are rare near here this time of year (SPC records {first} to {last})."]
     rel = p / top
     area = ("one of the most active areas in the country" if rel >= 0.6 else "an active area" if rel >= 0.3 else
             "a less common area" if rel >= 0.1 else "a rare area")
