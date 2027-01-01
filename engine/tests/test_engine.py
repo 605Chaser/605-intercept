@@ -253,5 +253,28 @@ def test_spc_file_links_are_found():
     import climo
     page = ('<a href="data/1950-2022_actual_tornadoes.csv">x</a><a href="data/1950-2023_actual_tornadoes.csv">x</a>'
             '<a href="data/1955-2023_hail.csv.zip">x</a><a href="data/2000-2004_hail.csv">x</a>')
-    t, h = climo._files(page)
-    assert t.endswith("1950-2023_actual_tornadoes.csv") and h.endswith("1955-2023_hail.csv.zip")
+    t, h, w = climo._files(page)
+    assert t.endswith("1950-2023_actual_tornadoes.csv") and h.endswith("1955-2023_hail.csv.zip") and w is None
+    t, h, w = climo._files(page + '<a href="data/1955-2025_wind.csv.zip">x</a>')
+    assert w == climo.BASE + "data/1955-2025_wind.csv.zip"
+
+
+def test_wind_history_and_old_files_without_it(tmp_path, monkeypatch):
+    import climo
+    tor = [dict(yr="2010", mo="5", dy="24", slat="44.0", slon="-97.0", elat="0", elon="0")]
+    hail = [dict(yr="2011", mo="6", dy="10", slat="44.0", slon="-97.0", mag="1.5")]
+    wind = [dict(yr="2015", mo="7", dy="4", slat="41.0", slon="-96.0", mag="60")]
+    layers, years = climo.build_from(tor, hail, wind)
+    assert years == (climo.FIRST_YEAR, 2015)
+    assert climo.chance(layers["wind"], dt.datetime(2026, 7, 4), A(41.0), A(-96.0)) > 0
+    assert "wind" not in climo.build_from(tor, hail)[0]
+    # A file saved before wind was added still gives tornado and hail history, and wind simply has none.
+    path = str(tmp_path / "old.npz")
+    old = {k: (v * 1e4).round().astype("uint16") for k, v in layers.items() if k != "wind"}
+    np.savez_compressed(path, years=np.array(years), **old)
+    monkeypatch.setattr(climo, "load", lambda p=path, _l=climo.load: _l(p))
+    lat, lon = A([[41.0]]), A([[-96.0]])
+    when = [dt.datetime(2026, 7, 4, 21)]
+    assert tg.history("wind", when, lat, lon) is None and tg.history("tornado", when, lat, lon) is not None
+    words = tg.history_words("wind", (None, A([[0.02]]), (1990, 2025)), 0, 0)[0]
+    assert "damaging thunderstorm wind" in words

@@ -24,7 +24,7 @@ SEVERE = ("tornado", "hail", "wind")
 MIN_SCORE = {"tornado": 12, "hail": 15, "wind": 15, "winter": 15}
 SEPARATION_MI = 80
 MAX_TARGETS = 12
-VERSION = 8                  # raise when scoring changes, so saved results are not mixed
+VERSION = 9                  # raise when scoring changes, so saved results are not mixed
 UTC = dt.timezone.utc
 warnings.filterwarnings("ignore", message="All-NaN")
 warnings.filterwarnings("ignore", message="Mean of empty")
@@ -224,16 +224,16 @@ def snow_words(x):
 
 
 def history(mode, valid, lat, lon):
-    """Storm history for this date: (yearly chance of a report nearby, first and last year), or None."""
-    h = climo.load() if mode in ("tornado", "hail") else None
-    if h is None:
+    """Storm history for this date: (ranking grid, grid for the card line, (first, last year)), or None."""
+    h = climo.load() if mode in SEVERE else None
+    if h is None or mode not in h:
         return None
     when = valid[len(valid) // 2] - dt.timedelta(hours=6)       # about the local date
-    if mode == "tornado":
-        c = climo.chance(h["tornado"], when, lat, lon)
-    else:                                                      # 1 inch hail, with extra weight on 2 inch
-        c = 0.5 * climo.chance(h["hail"], when, lat, lon) + 0.5 * climo.chance(h["sighail"], when, lat, lon)
-    return c, climo.chance(h["sighail" if mode == "hail" else "tornado"], when, lat, lon), h["years"]
+    c = climo.chance(h[mode], when, lat, lon)
+    if mode != "hail":
+        return c, c, h["years"]
+    sig = climo.chance(h["sighail"], when, lat, lon)            # 1 inch hail, with extra weight on 2 inch
+    return 0.5 * c + 0.5 * sig, sig, h["years"]
 
 
 def history_words(mode, hist, j, i):
@@ -241,7 +241,7 @@ def history_words(mode, hist, j, i):
         return []
     c, first, last = hist[1], hist[2][0], hist[2][1]
     p, top = float(c[j, i]), float(c.max())
-    what = "tornadoes" if mode == "tornado" else "2 inch hail"
+    what = {"tornado": "tornadoes", "hail": "2 inch hail", "wind": "damaging thunderstorm wind"}[mode]
     if top <= 0 or p < 0.0005:
         return [f"Storm history: {what} {'are' if mode == 'tornado' else 'is'} rare near here this time of year (SPC records {first} to {last})."]
     rel = p / top
