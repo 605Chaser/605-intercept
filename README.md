@@ -222,6 +222,8 @@ No license is granted. All rights reserved by 605 Chaser.
 
 `app/radar.html` is a separate test page. It downloads NOAA's public NEXRAD Level III super-resolution scans straight to the phone and draws them there with WebGL, on an OpenFreeMap / OpenStreetMap base map (USGS as the backup). No map key and no paid service. MapLibre GL JS is included under its BSD license (`app/vendor/maplibre-LICENSE.txt`). Radar pictures are drawn by this app from NOAA data and are not official NOAA products. Highway number positions come from Natural Earth and county lines from the U.S. Census Bureau (via us-atlas), both public data.
 
+Press and hold the live radar to set your own target at that spot. The nearest town is where directions go. The page leaves the pick in the phone's storage and the app page saves it (`takePick` in `app/chase.js`) under the hazard and day the radar was opened from. Stopping a live loop returns to the newest scan, and the location arrow switches to the radar nearest you unless you picked a radar yourself.
+
 ### View spot (test only)
 
 Hidden unless the page is opened with `?spot=1`.

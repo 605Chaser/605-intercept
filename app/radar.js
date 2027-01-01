@@ -76,7 +76,8 @@ class Pane {
       dragRotate: false, pitchWithRotate: false, touchPitch: false, attributionControl: n ? false : { compact: true, customAttribution: "Radar: NOAA NEXRAD data, drawn by 605 Chaser" } });
     this.map.touchZoomRotate.disableRotation(); this.map.keyboard.disableRotation?.();
     this.map.on("style.load", () => { this.styled++; this.addLayers(); fillMap(this.map); });
-    this.map.on("click", e => tap(this, e));
+    this.map.on("click", e => { if (Date.now() < heldTill) return; closePick(); tap(this, e); });
+    holdToPick(this);
     this.map.on("move", () => { if (syncing) return; syncing = true; for (const p of panes) if (p !== this) p.map.jumpTo({ center: this.map.getCenter(), zoom: this.map.getZoom() }); syncing = false; });
     mapStyle(base).then(s => { if (this.gone) return; const n = this.styled; this.map.setStyle(s, { diff: false }); setTimeout(() => { if (!this.gone && this.styled === n) this.map.setStyle(USGS, { diff: false }); }, 6000); });   // a broken map must never hide the radar
     this.placeMe(); this.placeTarget();
@@ -152,8 +153,57 @@ function tap(p, e) {
   line(s, "b");
   if (v) { const h = v.km * 1000 * Math.sin((f.d.tilt * Math.PI) / 180) + (v.km * 1000) ** 2 / (2 * 1.21 * 6371000); line(`${Math.round(v.km * .6214)} mi from radar, beam about ${(Math.round(h * 3.2808 / 100) * 100).toLocaleString()} ft up`); }
   for (const x of w) line(x.properties.event);
+  if (canPick()) { line("Press and hold to set your target"); box.lastChild.className = "hint"; }
   p.popup?.remove(); p.popFor = (f?.key || "") + p.prod;
   p.popup = new maplibregl.Popup({ closeButton: false, offset: 8 }).setLngLat(e.lngLat).setDOMContent(box).addTo(p.map);
+}
+
+/* ---- press and hold to set your own target ---- */
+// The app page does the saving (see takePick in chase.js), so the target works the same as one typed in by town.
+let heldTill = 0, pick = null, towns = null;
+const canPick = () => !past && !placing;
+const closePick = () => { pick?.remove(); pick = null; };
+const getTowns = async () => towns ||= await (async () => { const r = await fetch("places.json"); if (!r.ok) throw new Error("towns " + r.status); return r.json(); })();
+const apart = (a, b, c, d) => { const r = Math.PI / 180, h = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2; return 7917.6 * Math.asin(Math.sqrt(h)); };
+const WAY = ["north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest"];
+function holdToPick(p) {
+  let timer = null, from = null;
+  const off = () => { clearTimeout(timer); timer = null; };
+  p.box.addEventListener("pointerdown", e => {
+    if (!e.isPrimary || e.button) return off();      // a second finger is a zoom
+    if (!canPick() || pick?.getElement()?.contains(e.target) || e.target.closest(".maplibregl-ctrl")) return;
+    const read = p.popup?.getElement()?.contains(e.target) ? p.popup.getLngLat() : null;   // holding the reading box means the spot it points to
+    off(); from = [e.clientX, e.clientY];
+    timer = setTimeout(() => { timer = null; heldTill = Infinity; const b = p.box.getBoundingClientRect(); askPick(p, read || p.map.unproject([from[0] - b.left, from[1] - b.top])); }, 550);
+  }, true);
+  p.box.addEventListener("pointermove", e => { if (timer && Math.hypot(e.clientX - from[0], e.clientY - from[1]) > 10) off(); }, true);
+  // Lifting the finger also counts as a tap on the map, so ignore that one.
+  for (const n of ["pointerup", "pointercancel"]) window.addEventListener(n, () => { off(); if (heldTill === Infinity) heldTill = Date.now() + 400; }, true);
+  // The box can open right under the finger. Lifting it must not press a button there.
+  p.box.addEventListener("click", e => { if (Date.now() < heldTill) { e.stopPropagation(); e.preventDefault(); } }, true);
+  p.box.addEventListener("contextmenu", e => e.preventDefault());
+}
+async function askPick(p, at) {
+  stop(); closePick(); for (const x of panes) { x.popup?.remove(); x.popup = null; }
+  const box = document.createElement("div"), add = (tag, text, cls = "") => { const n = document.createElement(tag); n.textContent = text; n.className = cls; box.append(n); return n; };
+  box.className = "pick"; const head = add("b", "Finding the nearest town");
+  const mine = pick = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 8, maxWidth: "270px" }).setLngLat(at).setDOMContent(box).addTo(p.map);
+  const no = () => { const b = add("button", "Cancel"); b.type = "button"; b.onclick = closePick; };
+  let t, best = 1e9;
+  try { for (const x of await getTowns()) { if (Math.abs(x[2] - at.lat) > 1.5) continue; const d = apart(at.lat, at.lng, x[2], x[3]); if (d < best) { best = d; t = x; } } }
+  catch { if (pick === mine) { head.textContent = "Towns didn't load. Check your signal and try again."; no(); } return; }
+  if (pick !== mine) return;
+  if (!t || best > 60) { head.textContent = "No U.S. town near there"; no(); return; }
+  const town = `${t[0]}, ${t[1]}`, r = Math.PI / 180, turn = Math.atan2((at.lng - t[3]) * Math.cos(at.lat * r), at.lat - t[2]) / r;
+  head.textContent = best < 2 ? town : `${Math.round(best)} mi ${WAY[Math.round((turn + 360) / 45) % 8]} of ${town}`;
+  const kind = { tornado: "tornado", hail: "hail", wind: "wind", winter: "winter" }[q.get("m")], day = (q.get("day") || "").slice(0, 12);
+  add("p", `${kind ? `Your ${kind} target` : "Your target"}${day ? ` for ${/^(Today|Tonight|Overnight)$/.test(day) ? day.toLowerCase() : day}` : ""}. Directions go to ${town}.`);
+  const go = add("button", "Set as my target", "go"); go.type = "button"; no();
+  go.onclick = () => {
+    try { localStorage.setItem("pick", JSON.stringify({ made: Date.now(), mode: kind || null, date: q.get("date"), near: town, lat: +at.lat.toFixed(3), lon: +at.lng.toFixed(3), staging: { name: town, lat: t[2], lon: t[3] } })); }
+    catch { head.textContent = "This phone wouldn't save it. Use Set my own target on the main screen."; return; }
+    location.href = "./";
+  };
 }
 const inside = (p, f) => (f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates).some(([r]) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if (r[i][1] > p.lat !== r[j][1] > p.lat && p.lng < ((r[j][0] - r[i][0]) * (p.lat - r[i][1])) / (r[j][1] - r[i][1]) + r[i][0]) c = !c; return c; });
 
@@ -165,7 +215,7 @@ function status() {
   const p0 = panes[0], f = p0.frames[at], newest = p0.frames.at(-1), behind = newest ? (Date.now() - newest.t) / 1000 : 0, old = !past && newest && behind > 900, failed = panes.find(p => p.failed)?.failed;
   $("time").textContent = f ? clock(f.t) : failed ? "No radar" : "Loading";
   $("age").textContent = f ? past ? new Date(f.t).toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" }) : ago(Math.max(0, Math.round((Date.now() - f.t) / 1000))) : "";
-  document.querySelector(".scan").classList.toggle("old", !!old);
+  document.querySelector(".scan").classList.toggle("old", !!old || (!past && !playing && !!f && Date.now() - f.t > 9e5));
   $("slide").max = Math.max(0, p0.frames.length - 1); $("slide").value = at; $("nth").textContent = p0.frames.length ? `${at + 1} of ${p0.frames.length}` : "";
   const name = SITES.find(s => s[0] === site)[1];
   const say = badDate && past?.id === "own" ? "That date can't be used. Pick a time between May 2022 and now." : failed ? failed + (past ? "" : " Trying again.") : old ? `This radar is ${Math.round(behind / 60)} minutes old. It may be down. Try another radar.` : warnFail ? "Warnings didn't load, so they are not on this map." : "";
@@ -173,7 +223,8 @@ function status() {
   $("note").textContent = !f ? `${failed ? "Nothing to show for" : "Getting"} ${name} radar.` : `${name} radar, ${f.d.tilt}° tilt. ` + (past ? "Past storm. " : `NOAA posted this scan ${Math.max(0, Math.round((f.posted - f.t) / 1000))} s after it started. `) + (srvOn() && motion?.kt ? `SRV uses NOAA's average storm motion: ${Math.round(motion.kt)} kt from ${Math.round(motion.from)}°.` : "");
 }
 const start = () => { stop(); moved = false; motionFor = ""; motion = null; getWarnings(); return Promise.all(panes.map(p => p.start())); };
-function stop() { clearTimeout(playing); playing = null; $("play").textContent = "Play"; }
+// Stopping a live loop goes back to the newest scan, so an old one is never left up by accident. Past storms pause where they are.
+function stop() { const was = playing; clearTimeout(playing); playing = null; $("play").textContent = "Play"; if (was && !past && panes[0].frames.length) { at = panes[0].frames.length - 1; draw(); } }
 function step() { const n = panes[0].frames.length; at = (at + 1) % Math.max(1, n); draw(); playing = setTimeout(step, at === n - 1 ? 1200 : 280); }
 // Buttons and color bar follow the picture you last touched.
 function controls() {
@@ -258,13 +309,14 @@ setInterval(() => { if (spotOn && !past && !document.hidden) { askPlace(); getWa
 
 /* ---- controls ---- */
 const nearest = (la, lo) => SITES.reduce((b, s) => { const d = Math.hypot(s[2] - la, (s[3] - lo) * Math.cos(la * Math.PI / 180)); return d < b[0] ? [d, s[0]] : b; }, [1e9])[1];
-const autoSite = () => target ? nearest(target[1], target[0]) : me ? nearest(me[1], me[0]) : "FSD";
+let follow = target ? "target" : "me";   // what "nearest" is measured from. The location arrow switches it to you.
+const autoSite = () => follow === "target" ? nearest(target[1], target[0]) : me ? nearest(me[1], me[0]) : "FSD";
 if (auto && target) site = autoSite();
-function siteList() { const fixed = past && past.id !== "own"; $("site").replaceChildren(...(past ? [] : [new Option(target ? "Nearest to target" : "Nearest", "auto")]), ...SITES.map(s => new Option(s[1], s[0]))); $("site").value = !past && auto ? "auto" : site; $("site").disabled = !!fixed; $("ownrow").hidden = past?.id !== "own"; }
+function siteList() { const fixed = past && past.id !== "own"; $("site").replaceChildren(...(past ? [] : [...(target ? [new Option("Nearest to target", "auto")] : []), ...(!target || me ? [new Option(target ? "Nearest to me" : "Nearest", target ? "me" : "auto")] : [])]), ...SITES.map(s => new Option(s[1], s[0]))); $("site").value = !past && auto ? (target && follow === "me" ? "me" : "auto") : site; $("site").disabled = !!fixed; $("ownrow").hidden = past?.id !== "own"; }
 $("when").replaceChildren(new Option("Live now", ""), ...PAST.map(p => new Option(p.name, p.id)), new Option("Pick a date and time", "own")); $("when").value = past?.id || "";
 if (past) site = past.site;
 const fly = (c, z) => panes[0].map.jumpTo({ center: c, zoom: z });
-const home = () => { const s = SITES.find(x => x[0] === site); fly(!past && auto && target ? target : !past && auto && me ? me : [s[3], s[2]], target && !past ? 7.5 : 7); };
+const home = () => { const s = SITES.find(x => x[0] === site); fly(!past && auto && follow === "target" ? target : !past && auto && me ? me : [s[3], s[2]], target && !past ? 7.5 : 7); };
 function split(on) {
   if (on === panes.length > 1) return;
   if (on) { const m = panes[0].map; panes.push(new Pane(1, panes[0].prod === "SRV" ? "N0B" : "SRV", { center: m.getCenter(), zoom: m.getZoom() })); active = 1; }
@@ -275,6 +327,7 @@ function split(on) {
 }
 panes.push(new Pane(0, VIEW[q.get("p")] ? q.get("p") : "N0B", { center: past?.at || target || [-96.73, 43.59], zoom: past?.zoom || (target ? 7.5 : 6.6) }));
 if (target) { $("back").hidden = false; $("aimkey").hidden = false; }
+if (past) $("holdkey").hidden = true;
 siteList(); controls();
 new ResizeObserver(() => { for (const p of panes) p.map.resize(); }).observe($("panes"));
 setTimeout(() => document.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show"), 6000);  // folds into the (i) button
@@ -285,7 +338,7 @@ $("place").onclick = () => { placing = !placing; stop(); if (placing) { moved = 
 // On a phone the Options panel covers the map, so get it out of the way once there is something to look at.
 const closeOptions = () => { $("more").classList.remove("open"); $("opt").setAttribute("aria-expanded", false); };
 $("two").onclick = () => { closeOptions(); split(panes.length < 2); };
-$("site").onchange = () => { const v = $("site").value; if (past) { site = v; } else { auto = v === "auto"; store.set("site", v); site = auto ? autoSite() : v; } home(); start(); };
+$("site").onchange = () => { const v = $("site").value; if (past) { site = v; } else { auto = v === "auto" || v === "me"; if (auto && target) follow = v === "me" ? "me" : "target"; store.set("site", auto ? "auto" : v); site = auto ? autoSite() : v; } home(); start(); };
 const live = () => { const s = store.get("site", "auto"); auto = s === "auto"; site = auto ? autoSite() : s; };
 const ownTime = () => { const t = new Date($("own").value).getTime(); return Number.isFinite(t) && t <= Date.now() && t >= Date.UTC(2022, 4, 1) ? t : null; };
 $("when").onchange = () => {
@@ -293,7 +346,7 @@ $("when").onchange = () => {
   if (v === "own") { if (!$("own").value) { $("own").value = "2024-05-21T15:41"; site = "DMX"; } past = { id: "own", end: new Date(ownTime() || Date.now()).toISOString() }; }
   else { past = PAST.find(p => p.id === v) || null; if (past) site = past.site; else live(); }
   if (past?.at) fly(past.at, past.zoom); else home();
-  siteList(); newSpot(); start(); if (v !== "own") closeOptions();
+  closePick(); $("holdkey").hidden = !!past; siteList(); newSpot(); start(); if (v !== "own") closeOptions();
 };
 $("own").onchange = () => { const t = ownTime(); badDate = !t; if (!t) { stop(); return status(); } past = { id: "own", end: new Date(t).toISOString() }; start(); };
 const baseName = () => { $("base").textContent = base === "sat" ? "Black map" : "Satellite"; };
@@ -304,10 +357,16 @@ $("smooth").onchange = () => { store.set("smooth-" + panes[active].prod, $("smoo
 $("play").onclick = () => { if (playing) return stop(); if (panes[0].frames.length < 2) return; closeOptions(); moved = true; $("play").textContent = "Stop"; step(); };
 $("slide").oninput = () => { stop(); moved = true; at = +$("slide").value; draw(); };
 $("opt").onclick = () => { const o = $("more").classList.toggle("open"); $("opt").setAttribute("aria-expanded", o); };
-$("me").onclick = () => me && panes[0].map.easeTo({ center: me, zoom: Math.max(panes[0].map.getZoom(), 8) });
+$("me").onclick = () => {
+  if (!me) return;
+  panes[0].map.easeTo({ center: me, zoom: Math.max(panes[0].map.getZoom(), 8) });
+  if (past || !auto) return;                       // a past storm or a radar you picked yourself stays put
+  follow = "me"; const n = autoSite(); if (n !== site) { site = n; start(); } siteList();
+};
 if (navigator.geolocation) navigator.geolocation.watchPosition(p => {
   const first = !me; me = [p.coords.longitude, p.coords.latitude]; meAt = p.timestamp || Date.now(); $("me").hidden = false; for (const x of panes) x.placeMe();
-  if (auto && !past && !target) { const n = nearest(me[1], me[0]); if (first) fly(me, 7); if (n !== site) { site = n; start(); } }
+  if (first) siteList();
+  if (auto && !past && follow === "me") { const n = nearest(me[1], me[0]); if (first && !target) fly(me, 7); if (n !== site) { site = n; start(); } }
 }, () => {}, { enableHighAccuracy: true, maximumAge: 15000 });
 
 setInterval(status, 1000);

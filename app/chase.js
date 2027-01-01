@@ -157,6 +157,7 @@ function mineCard(p, near, i) {
   <dl>${driveRows(p)}${was}</dl>
   <p class="tw" hidden></p><div class="nws quiet">Checking NWS warnings</div><div class="nws drive" hidden></div>${danger(t)}
   <div class="acts"><a class="go" href="${navUrl(t.staging)}" target="_blank" rel="noopener">Navigate to ${esc(t.staging.name)}</a>${sw}
+  <a class="btn radar" href="${esc(radarUrl(t))}">Radar (test)</a>
   ${driveBtn(p, i)}<button type="button" class="btn watch" data-i="${i}">Watch this target</button><button type="button" class="btn" data-unlock="1">Clear my target</button></div></article>`;
 }
 function lockShown(i) {
@@ -173,6 +174,22 @@ document.addEventListener("click", e => {
   setMine(null);
   if (window.syncLock) syncLock(old, null);
 });
+// A target set by pressing and holding on the radar page, which leaves it here for this page to save.
+function takePick() {
+  const k = store.get("pick", null);
+  if (!k || practice.on) return;
+  store.set("pick", null);
+  if (!(Date.now() - k.made < 6e5) || !Number.isFinite(k.lat) || !Number.isFinite(k.lon) || !k.staging) return;
+  const days = state.data.days, i = k.date ? days.findIndex(d => d.date === k.date) : 0, day = days[i];
+  if (!day) { $("minetext").textContent = "That day is over. Set your target again."; return; }
+  if (NAMES[k.mode]) { state.mode = k.mode; store.set("mode", k.mode); }
+  state.day = i;
+  const old = state.mine;
+  setMine({ mode: state.mode, date: day.date, near: k.near, lat: k.lat, lon: k.lon, staging: k.staging, score: 0, end: day.end });
+  // The alert service has to answer first, or it isn't known which targets are being watched.
+  if (window.syncLock) refresh().then(() => syncLock(old, state.mine)).catch(() => {});
+  $("list").scrollIntoView({ block: "start" });
+}
 function paintMine() {
   const m = state.mine;
   $("minetext").textContent = m ? `Your target: ${m.near} (${NAMES[m.mode]})` : "Have your own spot in mind?";
