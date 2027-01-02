@@ -1,0 +1,4 @@
+2027-01-02 2027-01-02T12:00:00+00:00 {'tornado': [('Meade, KS', 34), ('Canadian, TX', 29), ('Ness City, KS', 22)], 'hail': [('Canadian, TX', 37), ('Meade, KS', 36), ('Mooreland, OK', 22)], 'wind': [('Ashland, KS', 63), ('Canadian, TX', 53), ('Dighton, KS', 49)], 'winter': [('Mount Shasta, CA', 94), ('Silverton, CO', 92), ('Shady Cove, OR', 79)]}
+  highest SPC odds: {'tornado': 2.0, 'hail': 5.0, 'wind': 15.0} snow ensemble: 2027-01-02T06:00:00+00:00
+2027-01-03 2027-01-02T06:00:00+00:00 {'tornado': [('Eastwood, LA', 29), ('San Augustine, TX', 22), ('Camden, AR', 17)], 'hail': [('Linden, TX', 26), ('Hickory Creek, TX', 26), ('Logansport, LA', 23)], 'wind': [('Ashdown, AR', 40), ('Eastwood, LA', 33), ('Mount Vernon, TX', 32)], 'winter': [('Greenville, CA', 93), ('Arnold, CA', 93), ('West Bishop, CA', 90)]}
+  highest SPC odds: {'tornado': 2.0, 'hail': 5.0, 'wind': 5.0} snow ensemble: 2027-01-02T06:00:00+00:00
